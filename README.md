@@ -4,9 +4,11 @@ Forkpoint finds where a failing coding-agent run went wrong by aligning it step 
 passing run of the same task. It is the CS2680 final project (product track; course extension
 of Assignments 2 and 3). The proposal is [docs/proposal.pdf](docs/proposal.pdf).
 
-**Status (2026-11-30):** the data import, pair listing, trace listing and timed-session tooling
-are done. Alignment, ranking and the HTML view are not built yet. They come after the manual
-baseline is timed (see [docs/protocol.md](docs/protocol.md)).
+**Status (2026-12-01):** the data import, pair listing, trace listing and timed-session tooling
+are done. Step signatures, alignment, candidates and ranking are built, with weights that are
+priors and not yet fitted. The fit on the development labels, the HTML view, the model baselines
+and the patch-transplant check are not built yet. No result exists yet
+(see [docs/protocol.md](docs/protocol.md)).
 
 ## Requirements
 
@@ -38,8 +40,14 @@ python3 -m forkpoint plan                   # the 7 timed manual sessions and th
 python3 -m forkpoint session                # run the next planned session (timer + label)
 python3 -m forkpoint show a3-t4-run1_v1     # numbered steps of one trace
 python3 -m forkpoint show a3-t4-run1_v1 --step 12
-python3 -m unittest discover tests          # smoke tests
+python3 -m forkpoint diff <pair>            # top 3 steps where the failing run went wrong
+python3 -m unittest discover tests          # tests
 ```
+
+`diff` follows the protocol's blinding rules. It refuses a development pair until all 7 manual
+sessions are recorded, and a held-out pair until the repository has a `frozen` tag. Setting
+`FORKPOINT_UNBLIND=1` overrides this, for automated runs whose output is not read.
+`diff --method textdiff`, `--without <groups>` and `--rule` are the ablations.
 
 Measurements go to `data/sessions.csv` (timed diagnoses), `data/labels.csv` (development labels) and
 `data/labels_heldout.csv` (held-out labels).

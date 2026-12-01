@@ -4,6 +4,7 @@
     python3 -m forkpoint plan                        the development-set timed sessions and their progress
     python3 -m forkpoint show a3-t4-run1_v1 [--step N]
     python3 -m forkpoint session [PAIR] [--condition manual]   (no PAIR: the next unfinished planned pair)
+    python3 -m forkpoint diff PAIR [--top 3]         rank the steps where the failing run went wrong
 """
 from __future__ import annotations
 
@@ -70,6 +71,11 @@ def cmd_session(args) -> None:
     run_session(pair, args.condition)
 
 
+def cmd_diff(args) -> None:
+    from .diffcmd import run        # imported here, so the other commands never load the ranking code
+    run(args)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="forkpoint", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -88,6 +94,16 @@ def main(argv=None) -> None:
     p.add_argument("pair", nargs="?", help="pair id (default: next planned development pair)")
     p.add_argument("--condition", default="manual")
     p.set_defaults(fn=cmd_session)
+    p = sub.add_parser("diff", help="rank the steps where the failing run of a pair went wrong")
+    p.add_argument("pair", help="pair id, as printed by `pairs`")
+    p.add_argument("--top", type=int, default=3, help="how many steps to print (default 3)")
+    p.add_argument("--all", action="store_true", help="print every ranked step")
+    p.add_argument("--method", choices=["nw", "textdiff"], help="alignment (nw) or a plain diff of the tool calls")
+    p.add_argument("--rule", choices=["max", "sum", "earliest"], help="ranking rule")
+    p.add_argument("--without", metavar="GROUPS",
+                   help="comma-separated signal groups to switch off: actions, outcomes, file_state, phase")
+    p.add_argument("--config", help="a JSON file with weights and k (see forkpoint/config.py)")
+    p.set_defaults(fn=cmd_diff)
     args = ap.parse_args(argv)
     try:
         args.fn(args)

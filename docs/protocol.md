@@ -57,8 +57,9 @@ The development set is fixed: 17 pairs from runs 1 to 5, with 7 distinct failing
 
 After the 7 sessions:
 
-- **Second labeller.** A classmate labels 6 development failing runs blind, using the same
-  materials and this file. Agreement means the two labelled steps fall within each other's windows.
+- **One labeller.** I write every label myself. No second labeller is available, so agreement
+  between labellers is not measured (see the change log). This is reported as a limitation. The
+  patch-transplant check below is the independent check on labels with a patch-content cause.
 - **Trace-tool capability check.** Pairs A and B go through LangSmith, Langfuse and Docent. The
   question: does the tool use the passing run to lead to the decisive step? These sessions are
   recorded with `--condition langsmith` (or langfuse, docent). They are not fresh diagnoses, so the
@@ -116,8 +117,21 @@ candidates in the failing run, each with a cause from the list above.
 | B2 both | Both traces, every step in full (the proposal's baseline) |
 | B3 condensed | Only the stretches Forkpoint marks as divergent, with a few matched steps of context on each side |
 
-Three samples per condition per pair, at the API's default settings. Record input and output tokens
-and the cost of each call. The prompts live in `prompts/` and are committed before the freeze.
+**Models.**
+- Claude Opus 5.5 (`claude-opus-5-5`) is the primary baseline. It is the model named in the
+  proposal's claim. It runs in all three conditions, three samples per pair.
+- Claude Fable 5.2 (`claude-fable-5-2`), Anthropic's most capable widely released model at the time
+  of writing, runs in B2 and B3, three samples per pair. It checks that the claim does not depend
+  on a weak baseline.
+- Claude Haiku 5.5 (`claude-haiku-5-5`), the current Haiku-tier model and the cheapest of the
+  three, runs in B2 and B3, three samples per pair. It shows how the result changes with a weaker
+  model, and whether the condensed input lets a cheap model match a large one given full traces.
+
+All three are Anthropic models; no model from another vendor is tested. All three run through the
+Anthropic API (Message Batches) with effort set to `high` and every
+other setting at its default. Record input and output tokens and the cost of each call. The prompts
+live in `prompts/` and are committed before the freeze. The `opus` condition of the timing pilot
+uses the Opus 5.5 answer from B2.
 
 ## Patch transplant (addition C)
 
@@ -157,3 +171,12 @@ medians.
   - Held-out labels are blind, and timing is a separate pilot.
   - Opus runs in three conditions.
   - The patch-transplant check is added.
+- 2026-11-30, before any session or result: the second labeller is dropped, because no second
+  person is available. The proposal and the first version of this file had a classmate label 6
+  development failing runs. All labels now come from one person, who also wrote the tool.
+- 2026-12-01, before any session, model call or result:
+  - Claude Fable 5.2 is added in B2 and B3 as a strongest-model check.
+  - Claude Haiku 5.5 is added in B2 and B3 as the low end of the model range.
+  - Effort is set to `high` for every model, instead of the API default. The default for Opus 5.5
+    and Haiku 5.5 is `medium`, which would have run the baseline below full strength.
+  - Calls go through the Message Batches API.
