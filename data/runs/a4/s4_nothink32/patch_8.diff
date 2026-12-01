@@ -1,0 +1,208 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..a012391 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -380,6 +380,20 @@ func getDefsByPackNameFromOvalDB(r *models.ScanResult, driver ovaldb.DB) (relate
+ var modularVersionPattern = regexp.MustCompile(`.+\.module(?:\+el|_f)\d{1,2}.*`)
+ 
+ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release string, running models.Kernel, enabledMods []string) (affected, notFixedYet bool, fixState, fixedIn string, err error) {
++	if family == constant.Alpine {
++		if !req.isSrcPack {
++			// For binary packages, always report as not affected
++			return false, false, "", "", nil
++		}
++		// For source packages, match packName against def.AffectedPacks
++		for _, ovalPack := range def.AffectedPacks {
++			if req.packName == ovalPack.Name {
++				return true, false, "", ovalPack.Version, nil
++			}
++		}
++		return false, false, "", "", nil
++	}
++
+ 	if family == constant.Amazon && release == "2" {
+ 		if def.Advisory.AffectedRepository == "" {
+ 			def.Advisory.AffectedRepository = "amzn2-core"
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..8fdefab 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -2,6 +2,7 @@ package scanner
+ 
+ import (
+ 	"bufio"
++	"regexp"
+ 	"strings"
+ 
+ 	"github.com/future-architect/vuls/config"
+@@ -135,8 +136,8 @@ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	installedPackages, srcPackages, err := parseApkInstalledList(stdout)
++	return installedPackages, srcPackages, err
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+@@ -161,12 +162,12 @@ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+ }
+ 
+ func (o *alpine) scanUpdatablePackages() (models.Packages, error) {
+-	cmd := util.PrependProxyEnv("apk version")
++	cmd := util.PrependProxyEnv("apk list --upgradable")
+ 	r := o.exec(cmd, noSudo)
+ 	if !r.isSuccess() {
+ 		return nil, xerrors.Errorf("Failed to SSH: %s", r)
+ 	}
+-	return o.parseApkVersion(r.Stdout)
++	return parseApkUpgradableList(r.Stdout)
+ }
+ 
+ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+@@ -188,3 +189,144 @@ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	}
+ 	return packs, nil
+ }
++
++// apkListInstalledRE matches lines like:
++// <name>-<version> <arch> {<origin>} (<license>) [installed]
++var apkListInstalledRE = regexp.MustCompile(`^(.+)-(.+?) (\S+) \{(.+?)\} \(.*?\) \[installed\]$`)
++
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++		matches := apkListInstalledRE.FindStringSubmatch(line)
++		if matches == nil {
++			// Skip lines that don't match (including WARNING: advisory lines)
++			continue
++		}
++		name := matches[1]
++		version := matches[2]
++		arch := matches[3]
++		origin := matches[4]
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		// Check if we already have this source package
++		if src, ok := srcPacks[origin]; ok {
++			src.AddBinaryName(name)
++			srcPacks[origin] = src
++		} else {
++			srcPacks[origin] = models.SrcPackage{
++				Name:        origin,
++				Version:     version,
++				BinaryNames: []string{name},
++			}
++		}
++	}
++	return packs, srcPacks, nil
++}
++
++// parseApkIndex parses APKINDEX input (records separated by blank lines).
++// P: is the binary name, V: is the version, A: is the arch, o: is the origin.
++func parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	var currentName, currentVersion, currentArch, currentOrigin string
++	hasCurrent := false
++
++	for scanner.Scan() {
++		line := strings.TrimSpace(scanner.Text())
++		if line == "" {
++			// Blank line separates records
++			if hasCurrent && currentName != "" {
++				packs[currentName] = models.Package{
++					Name:    currentName,
++					Version: currentVersion,
++					Arch:    currentArch,
++				}
++				if src, ok := srcPacks[currentOrigin]; ok {
++					src.AddBinaryName(currentName)
++					srcPacks[currentOrigin] = src
++				} else {
++					srcPacks[currentOrigin] = models.SrcPackage{
++						Name:        currentOrigin,
++						Version:     currentVersion,
++						BinaryNames: []string{currentName},
++					}
++				}
++			}
++			currentName, currentVersion, currentArch, currentOrigin = "", "", "", ""
++			hasCurrent = false
++			continue
++		}
++
++		// Parse key: value lines
++		if strings.HasPrefix(line, "P:") {
++			currentName = strings.TrimSpace(line[2:])
++			hasCurrent = true
++		} else if strings.HasPrefix(line, "V:") {
++			currentVersion = strings.TrimSpace(line[2:])
++		} else if strings.HasPrefix(line, "A:") {
++			currentArch = strings.TrimSpace(line[2:])
++		} else if strings.HasPrefix(line, "o:") {
++			currentOrigin = strings.TrimSpace(line[2:])
++		}
++	}
++	// Handle the last record (no trailing blank line)
++	if hasCurrent && currentName != "" {
++		packs[currentName] = models.Package{
++			Name:    currentName,
++			Version: currentVersion,
++			Arch:    currentArch,
++		}
++		if src, ok := srcPacks[currentOrigin]; ok {
++			src.AddBinaryName(currentName)
++			srcPacks[currentOrigin] = src
++		} else {
++			srcPacks[currentOrigin] = models.SrcPackage{
++				Name:        currentOrigin,
++				Version:     currentVersion,
++				BinaryNames: []string{currentName},
++			}
++		}
++	}
++
++	return packs, srcPacks, nil
++}
++
++// apkUpgradableRE matches lines like:
++// <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++var apkUpgradableRE = regexp.MustCompile(`^(.+)-(.+?) \S+ \{.*?\} \(.*?\) \[upgradable from: .+?\]$`)
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++		matches := apkUpgradableRE.FindStringSubmatch(line)
++		if matches == nil {
++			continue
++		}
++		name := matches[1]
++		newVersion := matches[2]
++
++		packs[name] = models.Package{
++			Name:       name,
++			NewVersion: newVersion,
++		}
++	}
++	return packs, nil
++}

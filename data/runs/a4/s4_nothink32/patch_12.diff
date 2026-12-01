@@ -1,0 +1,134 @@
+diff --git a/openlibrary/plugins/upstream/table_of_contents.py b/openlibrary/plugins/upstream/table_of_contents.py
+index 3c730f710..fc0a977c9 100644
+--- a/openlibrary/plugins/upstream/table_of_contents.py
++++ b/openlibrary/plugins/upstream/table_of_contents.py
+@@ -1,8 +1,11 @@
+ from dataclasses import dataclass
++from functools import cached_property
+ from typing import Required, TypeVar, TypedDict
+ 
+ from openlibrary.core.models import ThingReferenceDict
+ 
++import json
++
+ import web
+ 
+ 
+@@ -51,6 +54,18 @@ class AuthorRecord(TypedDict, total=False):
+     author: ThingReferenceDict | None
+ 
+ 
++class InfogamiThingEncoder(json.JSONEncoder):
++    def default(self, obj):
++        if hasattr(obj, 'key') and hasattr(obj, 'type'):
++            return {
++                'key': obj.key,
++                'type': {'key': obj.type.key if hasattr(obj.type, 'key') else str(obj.type)},
++            }
++        if hasattr(obj, '__str__'):
++            return str(obj)
++        return super().default(obj)
++
++
+ @dataclass
+ class TocEntry:
+     level: int
+@@ -77,6 +92,17 @@ class TocEntry:
+     def to_dict(self) -> dict:
+         return {key: value for key, value in self.__dict__.items() if value is not None}
+ 
++    @cached_property
++    def extra_fields(self) -> dict:
++        result = {}
++        if self.authors is not None:
++            result['authors'] = self.authors
++        if self.subtitle is not None:
++            result['subtitle'] = self.subtitle
++        if self.description is not None:
++            result['description'] = self.description
++        return result
++
+     @staticmethod
+     def from_markdown(line: str) -> 'TocEntry':
+         """
+@@ -97,25 +123,67 @@ class TocEntry:
+         >>> f("1.1 | Apple")
+         (0, '1.1', 'Apple', None)
+         """
+-        RE_LEVEL = web.re_compile(r"(\**)(.*)")
+-        level, text = RE_LEVEL.match(line.strip()).groups()
++        if "|" not in line:
++            return TocEntry(level=0, title=line.strip() or None)
+ 
+-        if "|" in text:
+-            tokens = text.split("|", 2)
+-            label, title, page = pad(tokens, 3, '')
+-        else:
+-            title = text
+-            label = page = ""
++        parts = line.split("|", 3)
++        if len(parts) < 4:
++            parts.extend([""] * (4 - len(parts)))
++
++        level_label, title, pagenum, metadata_json = parts
++
++        RE_LEVEL = web.re_compile(r"(\**)(.*)")
++        level_str, rest = RE_LEVEL.match(level_label.strip()).groups()
++
++        label = rest.strip() if rest.strip() else ""
++        title = title.strip() if title.strip() else ""
++        pagenum = pagenum.strip() if pagenum.strip() else ""
++
++        # Parse optional metadata from fourth column
++        authors = None
++        subtitle = None
++        description = None
++        if metadata_json.strip():
++            try:
++                meta = json.loads(metadata_json.strip())
++                if isinstance(meta, dict):
++                    if 'authors' in meta and meta['authors'] is not None:
++                        authors = meta['authors']
++                    if 'subtitle' in meta and meta['subtitle'] is not None:
++                        subtitle = meta['subtitle']
++                    if 'description' in meta and meta['description'] is not None:
++                        description = meta['description']
++            except json.JSONDecodeError:
++                pass
+ 
+         return TocEntry(
+-            level=len(level),
+-            label=label.strip() or None,
+-            title=title.strip() or None,
+-            pagenum=page.strip() or None,
++            level=len(level_str),
++            label=label if label else None,
++            title=title if title else None,
++            pagenum=pagenum if pagenum else None,
++            authors=authors,
++            subtitle=subtitle,
++            description=description,
+         )
+ 
+     def to_markdown(self) -> str:
+-        return f"{'*' * self.level} {self.label or ''} | {self.title or ''} | {self.pagenum or ''}"
++        # Build the level-and-label segment
++        if self.label:
++            level_label = ('*' * self.level) + self.label
++        else:
++            level_label = '*' * self.level
++
++        # Build the base three columns
++        parts = [level_label, self.title or '', self.pagenum or '']
++        result = ' | '.join(parts)
++
++        # Append optional metadata as fourth JSON column
++        extra = self.extra_fields
++        if extra:
++            meta_json = json.dumps(extra, cls=InfogamiThingEncoder)
++            result = result + ' | ' + meta_json
++
++        return result
+ 
+     def is_empty(self) -> bool:
+         return all(

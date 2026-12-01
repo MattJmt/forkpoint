@@ -1,0 +1,310 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..5c3768e 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -380,6 +380,21 @@ func getDefsByPackNameFromOvalDB(r *models.ScanResult, driver ovaldb.DB) (relate
+ var modularVersionPattern = regexp.MustCompile(`.+\.module(?:\+el|_f)\d{1,2}.*`)
+ 
+ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release string, running models.Kernel, enabledMods []string) (affected, notFixedYet bool, fixState, fixedIn string, err error) {
++	// For Alpine, differentiate between source and binary packages
++	if family == constant.Alpine {
++		if !req.isSrcPack {
++			// Binary packages are not affected; only source packages should be checked
++			return false, false, "", "", nil
++		}
++		// For source packages, match against AffectedPacks by name
++		for _, pack := range def.AffectedPacks {
++			if req.packName == pack.Name {
++				return true, false, "", pack.Version, nil
++			}
++		}
++		return false, false, "", "", nil
++	}
++
+ 	if family == constant.Amazon && release == "2" {
+ 		if def.Advisory.AffectedRepository == "" {
+ 			def.Advisory.AffectedRepository = "amzn2-core"
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..866e725 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -188,3 +188,279 @@ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	}
+ 	return packs, nil
+ }
++
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func (o *alpine) parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++	originOrder := []string{} // track first-seen order for origins
++	srcVersionSeen := map[string]string{}
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++		name, version, arch, origin, _, err := parseApkLine(line)
++		if err != nil {
++			// skip non-matching lines (e.g., WARNING lines)
++			continue
++		}
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		// Track source package by origin
++		if origin != "" {
++			if _, exists := srcPacks[origin]; !exists {
++				srcPacks[origin] = models.SrcPackage{
++					Name:        origin,
++					BinaryNames: []string{},
++				}
++				originOrder = append(originOrder, origin)
++			}
++			p := srcPacks[origin]
++			p.AddBinaryName(name)
++			srcPacks[origin] = p
++			if srcVersionSeen[origin] == "" {
++				srcVersionSeen[origin] = version
++			}
++		}
++	}
++	// Set version for each source package (version of first binary under that origin)
++	for _, origin := range originOrder {
++		p := srcPacks[origin]
++		p.Version = srcVersionSeen[origin]
++		srcPacks[origin] = p
++	}
++	return packs, srcPacks, nil
++}
++
++// parseApkLine parses a single `apk list --installed` line.
++// Returns name, version, arch, origin, license or an error if the line doesn't match.
++func parseApkLine(line string) (name, version, arch, origin, license string, err error) {
++	line = strings.TrimSpace(line)
++	if line == "" {
++		return "", "", "", "", "", xerrors.New("empty line")
++	}
++
++	// Match the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++	// Find [installed] marker
++	instIdx := strings.Index(line, "[installed]")
++	if instIdx == -1 {
++		// Also accept [wontfix] or other similar markers
++		return "", "", "", "", "", xerrors.New("line does not match expected package format")
++	}
++
++	// Everything before [installed]
++	beforeInstalled := strings.TrimSpace(line[:instIdx])
++
++	// Find {origin} - extract from { to }
++	originStart := strings.Index(beforeInstalled, "{")
++	originEnd := strings.Index(beforeInstalled, "}")
++	if originStart != -1 && originEnd != -1 && originEnd > originStart {
++		origin = beforeInstalled[originStart+1 : originEnd]
++		beforeInstalled = strings.TrimSpace(strings.Replace(beforeInstalled, beforeInstalled[originStart:originEnd+1], "", 1))
++	}
++
++	// Find (license) - extract from ( to )
++	licStart := strings.Index(beforeInstalled, "(")
++	licEnd := strings.Index(beforeInstalled, ")")
++	if licStart != -1 && licEnd != -1 && licEnd > licStart {
++		license = beforeInstalled[licStart+1 : licEnd]
++		beforeInstalled = strings.TrimSpace(strings.Replace(beforeInstalled, beforeInstalled[licStart:licEnd+1], "", 1))
++	}
++
++	// Remaining should be: <name>-<version> <arch>
++	fields := strings.Fields(beforeInstalled)
++	if len(fields) != 2 {
++		return "", "", "", "", "", xerrors.New("not enough fields")
++	}
++
++	// The first field contains <name>-<version> - parse it
++	nameVersion := fields[0]
++	// Find the last hyphen that separates version from name
++	// The name can contain hyphens, version is after the last hyphen
++	// But version might also contain hyphens, so we look for arch (second field)
++	// The name-version combo is like: musl-1.1.16-r14 or linux-lts-5.10.132-r0
++	arch = fields[1]
++
++	// Split name-version: find the right split point
++	// The version starts after the name, which ends before the last hyphen that is followed by the version pattern
++	// We need to find where name ends and version starts
++	// The version typically starts with a digit
++	lastHyphen := strings.LastIndex(nameVersion, "-")
++	if lastHyphen == -1 {
++		return "", "", "", "", "", xerrors.New("no hyphen in name-version")
++	}
++
++	name = nameVersion[:lastHyphen]
++	version = nameVersion[lastHyphen+1:]
++
++	return name, version, arch, origin, license, nil
++}
++
++// parseApkIndex parses APKINDEX format output.
++// Records are separated by blank lines, with P: (name), V: (version), A: (arch), o: (origin) fields.
++func (o *alpine) parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++	originOrder := []string{}
++	srcVersionSeen := map[string]string{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	var currentP, currentV, currentA, currentO string
++	inRecord := false
++
++	for scanner.Scan() {
++		line := strings.TrimSpace(scanner.Text())
++		if line == "" {
++			// End of record, process it
++			if inRecord && currentP != "" {
++				packs[currentP] = models.Package{
++					Name:    currentP,
++					Version: currentV,
++					Arch:    currentA,
++				}
++
++				if currentO != "" {
++					if _, exists := srcPacks[currentO]; !exists {
++						srcPacks[currentO] = models.SrcPackage{
++							Name:        currentO,
++							BinaryNames: []string{},
++						}
++						originOrder = append(originOrder, currentO)
++					}
++					p := srcPacks[currentO]
++					p.AddBinaryName(currentP)
++					srcPacks[currentO] = p
++					if srcVersionSeen[currentO] == "" {
++						srcVersionSeen[currentO] = currentV
++					}
++				}
++				inRecord = false
++				currentP, currentV, currentA, currentO = "", "", "", ""
++				continue
++			}
++			continue
++		}
++
++		inRecord = true
++		switch {
++		case strings.HasPrefix(line, "P:"):
++			currentP = strings.TrimSpace(strings.TrimPrefix(line, "P:"))
++		case strings.HasPrefix(line, "V:"):
++			currentV = strings.TrimSpace(strings.TrimPrefix(line, "V:"))
++		case strings.HasPrefix(line, "A:"):
++			currentA = strings.TrimSpace(strings.TrimPrefix(line, "A:"))
++		case strings.HasPrefix(line, "o:"):
++			currentO = strings.TrimSpace(strings.TrimPrefix(line, "o:"))
++		}
++	}
++
++	// Process last record if file doesn't end with blank line
++	if inRecord && currentP != "" {
++		packs[currentP] = models.Package{
++			Name:    currentP,
++			Version: currentV,
++			Arch:    currentA,
++		}
++
++		if currentO != "" {
++			if _, exists := srcPacks[currentO]; !exists {
++				srcPacks[currentO] = models.SrcPackage{
++					Name:        currentO,
++					BinaryNames: []string{},
++				}
++				originOrder = append(originOrder, currentO)
++			}
++			p := srcPacks[currentO]
++			p.AddBinaryName(currentP)
++			srcPacks[currentO] = p
++			if srcVersionSeen[currentO] == "" {
++				srcVersionSeen[currentO] = currentV
++			}
++		}
++	}
++
++	// Set version for each source package
++	for _, origin := range originOrder {
++		p := srcPacks[origin]
++		p.Version = srcVersionSeen[origin]
++		srcPacks[origin] = p
++	}
++	return packs, srcPacks, nil
++}
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func (o *alpine) parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++		parsed, err := parseApkUpgradableLine(line)
++		if err != nil {
++			// skip non-matching lines
++			continue
++		}
++		packs[parsed.name] = models.Package{
++			Name:       parsed.name,
++			NewVersion: parsed.newVersion,
++		}
++	}
++	return packs, nil
++}
++
++type upgradableLine struct {
++	name       string
++	newVersion string
++}
++
++func parseApkUpgradableLine(line string) (*upgradableLine, error) {
++	line = strings.TrimSpace(line)
++	if line == "" {
++		return nil, xerrors.New("empty line")
++	}
++
++	// Find [upgradable from: ...] marker
++	fromIdx := strings.Index(line, "[upgradable from:")
++	if fromIdx == -1 {
++		return nil, xerrors.New("line does not match expected upgradable format")
++	}
++
++	// Everything before [upgradable from:
++	beforeFrom := strings.TrimSpace(line[:fromIdx])
++
++	// Extract {origin} if present
++	originStart := strings.Index(beforeFrom, "{")
++	originEnd := strings.Index(beforeFrom, "}")
++	if originStart != -1 && originEnd != -1 && originEnd > originStart {
++		beforeFrom = strings.TrimSpace(strings.Replace(beforeFrom, beforeFrom[originStart:originEnd+1], "", 1))
++	}
++
++	// Extract (license) if present
++	licStart := strings.Index(beforeFrom, "(")
++	licEnd := strings.Index(beforeFrom, ")")
++	if licStart != -1 && licEnd != -1 && licEnd > licStart {
++		beforeFrom = strings.TrimSpace(strings.Replace(beforeFrom, beforeFrom[licStart:licEnd+1], "", 1))
++	}
++
++	// Remaining should be: <name>-<newversion> <arch>
++	fields := strings.Fields(beforeFrom)
++	if len(fields) != 2 {
++		return nil, xerrors.New("not enough fields")
++	}
++
++	nameVersion := fields[0]
++	// Find the right split: name ends before the last hyphen that precedes the version
++	lastHyphen := strings.LastIndex(nameVersion, "-")
++	if lastHyphen == -1 {
++		return nil, xerrors.New("no hyphen in name-version")
++	}
++
++	return &upgradableLine{
++		name:       nameVersion[:lastHyphen],
++		newVersion: nameVersion[lastHyphen+1:],
++	}, nil
++}

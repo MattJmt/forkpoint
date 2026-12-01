@@ -1,0 +1,95 @@
+diff --git a/log/formatters.go b/log/formatters.go
+index 5cc1ca41..af8b03c7 100644
+--- a/log/formatters.go
++++ b/log/formatters.go
+@@ -1,10 +1,66 @@
+ package log
+ 
+ import (
++	"io"
+ 	"strings"
+ 	"time"
+ )
+ 
++// crlfWriter wraps an io.Writer and converts bare line feeds (\n) to
++// carriage-return + line feed (\r\n) sequences. Existing \r\n sequences
++// are passed through unchanged, including when the pair is split across
++// separate Write calls.
++type crlfWriter struct {
++	w      io.Writer
++	prevCR bool
++}
++
++// Write implements io.Writer. It returns the number of bytes from p that
++// were consumed (len(p)) and a nil error on success.
++func (c *crlfWriter) Write(p []byte) (n int, err error) {
++	n = len(p)
++	if len(p) == 0 {
++		return
++	}
++
++	for i := 0; i < len(p); i++ {
++		b := p[i]
++		if b == '\n' && c.prevCR {
++			// Already preceded by \r, pass through unchanged
++			_, err = c.w.Write(p[i : i+1])
++			if err != nil {
++				return
++			}
++			c.prevCR = false
++			continue
++		}
++		if b == '\n' {
++			// Bare \n, prepend \r
++			_, err = c.w.Write([]byte{'\r'})
++			if err != nil {
++				return
++			}
++		}
++		_, err = c.w.Write(p[i : i+1])
++		if err != nil {
++			return
++		}
++		if b == '\r' {
++			c.prevCR = true
++		} else {
++			c.prevCR = false
++		}
++	}
++	return
++}
++
++// CRLFWriter wraps a writer so that bare line-feed bytes are converted to
++// carriage-return + line-feed on write, while preserving existing
++// \r\n sequences (including across separate Write calls).
++func CRLFWriter(w io.Writer) io.Writer {
++	return &crlfWriter{w: w}
++}
++
+ func ShortDur(d time.Duration) string {
+ 	var s string
+ 	switch {
+diff --git a/log/log.go b/log/log.go
+index fdb29595..167b4d95 100644
+--- a/log/log.go
++++ b/log/log.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/http"
+ 	"os"
+ 	"reflect"
+@@ -153,6 +154,11 @@ func SetDefaultLogger(l *logrus.Logger) {
+ 	defaultLogger = l
+ }
+ 
++// SetOutput sets the writer that the default logger sends its output to.
++func SetOutput(w io.Writer) {
++	defaultLogger.SetOutput(CRLFWriter(w))
++}
++
+ func CurrentLevel() Level {
+ 	return currentLevel
+ }

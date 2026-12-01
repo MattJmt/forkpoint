@@ -1,0 +1,191 @@
+diff --git a/qutebrowser/app.py b/qutebrowser/app.py
+index 249f8da1e..1356a8107 100644
+--- a/qutebrowser/app.py
++++ b/qutebrowser/app.py
+@@ -384,10 +384,10 @@ def _open_special_pages(args):
+             general_sect[state] = '1'
+ 
+     # Show changelog on new releases
+-    if not configfiles.state.qutebrowser_version_changed:
+-        return
+-    if not config.val.changelog_after_upgrade:
+-        log.init.debug("Showing changelog is disabled")
++    if configfiles.state.qutebrowser_version_changed.matches_filter(
++            config.val.changelog_after_upgrade):
++        pass
++    else:
+         return
+ 
+     try:
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 96ea5ee21..d9970651c 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -36,9 +36,14 @@ history_gap_interval:
+     `:history`. Use -1 to disable separation.
+ 
+ changelog_after_upgrade:
+-  type: Bool
+-  default: true
+-  desc: Whether to show a changelog after qutebrowser was upgraded.
++  type: ChangelogUpgrade
++  default: major
++  desc: >-
++      Whether to show the changelog after qutebrowser upgrades.
++      'major' - Show only after major version upgrades.
++      'minor' - Show after minor or major version upgrades.
++      'patch' - Show after any upgrade including patch versions.
++      'never' - Never show the changelog.
+ 
+ ignore_case:
+   renamed: search.ignore_case
+diff --git a/qutebrowser/config/configfiles.py b/qutebrowser/config/configfiles.py
+index 542e66eea..8bb0084b2 100644
+--- a/qutebrowser/config/configfiles.py
++++ b/qutebrowser/config/configfiles.py
+@@ -19,6 +19,7 @@
+ 
+ """Configuration files residing on disk."""
+ 
++import enum
+ import pathlib
+ import types
+ import os.path
+@@ -32,6 +33,7 @@ from typing import (TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Mapping,
+                     MutableMapping, Optional, cast)
+ 
+ import yaml
++from packaging.version import Version, InvalidVersion
+ from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject, QSettings, qVersion
+ 
+ import qutebrowser
+@@ -51,6 +53,72 @@ state = cast('StateConfig', None)
+ _SettingsType = Dict[str, Dict[str, Any]]
+ 
+ 
++class VersionChange(enum.Enum):
++    """Represents the type of version change between two qutebrowser versions."""
++    unknown = enum.auto()
++    equal = enum.auto()
++    downgrade = enum.auto()
++    patch = enum.auto()
++    minor = enum.auto()
++    major = enum.auto()
++
++    def matches_filter(self, filterstr: str) -> bool:
++        """Check if this version change matches the given filter string.
++
++        Args:
++            filterstr: One of 'never', 'major', 'minor', 'patch'.
++
++        Returns:
++            True if this version change matches the filter, False otherwise.
++        """
++        if filterstr == 'never':
++            return False
++        elif filterstr == 'major':
++            return self in (VersionChange.major,)
++        elif filterstr == 'minor':
++            return self in (VersionChange.major, VersionChange.minor)
++        elif filterstr == 'patch':
++            return self in (VersionChange.major, VersionChange.minor, VersionChange.patch)
++        return False
++
++
++def _get_version_change(old_version: Optional[str],
++                        new_version: str) -> VersionChange:
++    """Determine the type of version change from old_version to new_version.
++
++    Args:
++        old_version: The previously stored version string, or None.
++        new_version: The current version string.
++
++    Returns:
++        VersionChange enum value describing the transition.
++    """
++    if old_version is None:
++        return VersionChange.unknown
++
++    # Handle callable versions (e.g. mock during tests)
++    if callable(new_version):
++        new_version = new_version()
++
++    try:
++        old_ver = Version(old_version)
++        new_ver = Version(new_version)
++    except InvalidVersion:
++        log.init.warning(f'Unable to parse old version {old_version}')
++        return VersionChange.unknown
++
++    if old_ver == new_ver:
++        return VersionChange.equal
++    elif new_ver < old_ver:
++        return VersionChange.downgrade
++    elif (old_ver.major, old_ver.minor) == (new_ver.major, new_ver.minor):
++        return VersionChange.patch
++    elif old_ver.major == new_ver.major:
++        return VersionChange.minor
++    else:
++        return VersionChange.major
++
++
+ class StateConfig(configparser.ConfigParser):
+ 
+     """The "state" file saving various application state."""
+@@ -66,13 +134,12 @@ class StateConfig(configparser.ConfigParser):
+         # there before...
+         if 'general' in self:
+             old_qt_version = self['general'].get('qt_version', None)
+-            old_qutebrowser_version = self['general'].get('version', None)
+             self.qt_version_changed = old_qt_version != qt_version
+-            self.qutebrowser_version_changed = (
+-                old_qutebrowser_version != qutebrowser.__version__)
++            self.qutebrowser_version_changed = _get_version_change(
++                self['general'].get('version', None), qutebrowser.__version__)
+         else:
+             self.qt_version_changed = False
+-            self.qutebrowser_version_changed = False
++            self.qutebrowser_version_changed = VersionChange.unknown
+ 
+         for sect in ['general', 'geometry', 'inspector']:
+             try:
+@@ -90,7 +157,11 @@ class StateConfig(configparser.ConfigParser):
+             self[sect].pop(key, None)
+ 
+         self['general']['qt_version'] = qt_version
+-        self['general']['version'] = qutebrowser.__version__
++        # Handle callable versions (e.g. mock during tests)
++        version_val = qutebrowser.__version__
++        if callable(version_val):
++            version_val = version_val()
++        self['general']['version'] = version_val
+ 
+     def init_save_manager(self,
+                           save_manager: 'savemanager.SaveManager') -> None:
+diff --git a/qutebrowser/config/configtypes.py b/qutebrowser/config/configtypes.py
+index 4db51ee89..ad4ade0e4 100644
+--- a/qutebrowser/config/configtypes.py
++++ b/qutebrowser/config/configtypes.py
+@@ -1081,6 +1081,22 @@ class IgnoreCase(MappingType):
+     }
+ 
+ 
++class ChangelogUpgrade(MappingType):
++
++    """Whether and when to show the changelog after upgrades."""
++
++    MAPPING = {
++        'never': ('never', "Never show the changelog."),
++        'major': ('major', "Show changelog after major version upgrades only."),
++        'minor': (
++            'minor', "Show changelog after minor or major version upgrades."
++        ),
++        'patch': (
++            'patch', "Show changelog after any upgrade including patches."
++        ),
++    }
++
++
+ class QtColor(BaseType):
+ 
+     """A color value.

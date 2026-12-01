@@ -1,0 +1,136 @@
+diff --git a/lib/benchmark/benchmark.go b/lib/benchmark/benchmark.go
+new file mode 100644
+index 00000000..fe55b5c1
+--- /dev/null
++++ b/lib/benchmark/benchmark.go
+@@ -0,0 +1,130 @@
++/*
++Copyright 2017 Gravitational, Inc.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++// Package benchmark provides tools to run progressive or independent
++// benchmarks against teleport services.
++package benchmark
++
++import (
++	"fmt"
++	"os"
++	"time"
++)
++
++// Config specifies benchmark requests to run including threads, rate,
++// command, and duration settings.
++type Config struct {
++	// Threads is amount of concurrent execution threads to run
++	Threads int
++	// Rate is requests per second origination rate
++	Rate int
++	// Command is a command to run
++	Command []string
++	// Interactive turns on interactive sessions
++	Interactive bool
++	// MinimumWindow is minimum measurement window
++	MinimumWindow time.Duration
++	// MinimumMeasurements is minimum number of measurements
++	MinimumMeasurements int
++}
++
++// Result contains the result of a benchmark including requests originated,
++// failed, histogram, and duration.
++type Result struct {
++	// RequestsOriginated is amount of requests originated
++	RequestsOriginated int
++	// RequestsFailed is amount of requests failed
++	RequestsFailed int
++	// Histogram is a duration histogram
++	Histogram *Histogram
++	// LastError contains last recorded error
++	LastError error
++	// Duration is the total duration
++	Duration time.Duration
++}
++
++// Linear is a linear benchmark generator with configurable bounds, step,
++// and measurement settings.
++type Linear struct {
++	// LowerBound is the starting request rate
++	LowerBound int
++	// UpperBound is the maximum request rate
++	UpperBound int
++	// Step is the increment between successive rates
++	Step int
++	// MinimumMeasurements is the minimum number of measurements
++	MinimumMeasurements int
++	// MinimumWindow is the minimum measurement window
++	MinimumWindow time.Duration
++	// Threads is the number of concurrent threads
++	Threads int
++	// config holds the initial settings (seed values)
++	config *Config
++	// currentRPS tracks the current rate in the progression
++	currentRPS int
++}
++
++// GetBenchmark returns the next benchmark configuration in the linear
++// sequence, or nil when exceeding UpperBound.
++func (lg *Linear) GetBenchmark() *Config {
++	// If currentRPS is 0, we haven't started yet. Initialize to LowerBound.
++	if lg.currentRPS == 0 {
++		lg.currentRPS = lg.LowerBound
++	}
++
++	// Check if the current rate has already exceeded UpperBound
++	if lg.currentRPS > lg.UpperBound {
++		return nil
++	}
++
++	rate := lg.currentRPS
++
++	// Calculate the next rate
++	nextRate := rate + lg.Step
++
++	if nextRate > lg.UpperBound {
++		// Next rate would exceed UpperBound, so this is the last call.
++		// Mark as exhausted so subsequent calls return nil.
++		lg.currentRPS = lg.UpperBound + 1
++	} else {
++		lg.currentRPS = nextRate
++	}
++
++	// Create config from the seed values, only overriding Rate
++	cfg := &Config{
++		Threads:             lg.config.Threads,
++		Rate:                rate,
++		Command:             lg.config.Command,
++		Interactive:         lg.config.Interactive,
++		MinimumWindow:       lg.config.MinimumWindow,
++		MinimumMeasurements: lg.config.MinimumMeasurements,
++	}
++	return cfg
++}
++
++// validateConfig validates the Linear generator configuration.
++// It is a package-level function, not a method.
++func validateConfig(lg *Linear) error {
++	if lg.LowerBound > lg.UpperBound {
++		return fmt.Errorf("lower bound (%d) must be <= upper bound (%d)", lg.LowerBound, lg.UpperBound)
++	}
++
++	if lg.MinimumMeasurements == 0 {
++		return fmt.Errorf("minimum measurements must be > 0")
++	}
++
++	return nil
++}

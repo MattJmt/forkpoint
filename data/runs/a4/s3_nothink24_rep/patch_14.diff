@@ -1,0 +1,173 @@
+diff --git a/qutebrowser/app.py b/qutebrowser/app.py
+index 249f8da1e..65ea583e5 100644
+--- a/qutebrowser/app.py
++++ b/qutebrowser/app.py
+@@ -54,6 +54,7 @@ import qutebrowser.resources
+ from qutebrowser.commands import runners
+ from qutebrowser.config import (config, websettings, configfiles, configinit,
+                                 qtargs)
++from qutebrowser.config.configfiles import VersionChange
+ from qutebrowser.browser import (urlmarks, history, browsertab,
+                                  qtnetworkdownloads, downloads, greasemonkey)
+ from qutebrowser.browser.network import proxy
+@@ -384,11 +385,21 @@ def _open_special_pages(args):
+             general_sect[state] = '1'
+ 
+     # Show changelog on new releases
+-    if not configfiles.state.qutebrowser_version_changed:
++    if configfiles.state.qutebrowser_version_changed == VersionChange.equal:
+         return
+-    if not config.val.changelog_after_upgrade:
++    if configfiles.state.qutebrowser_version_changed == VersionChange.unknown:
++        log.init.debug("Not showing changelog due to unknown version change")
++        return
++    filterval = config.val.changelog_after_upgrade
++    if filterval == 'never':
+         log.init.debug("Showing changelog is disabled")
+         return
++    if not configfiles.state.qutebrowser_version_changed.matches_filter(
++            filterval):
++        log.init.debug(
++            f"Version change {configfiles.state.qutebrowser_version_changed} "
++            f"does not match filter '{filterval}'")
++        return
+ 
+     try:
+         changelog = utils.read_file('html/doc/changelog.html')
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 96ea5ee21..170695705 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -36,8 +36,8 @@ history_gap_interval:
+     `:history`. Use -1 to disable separation.
+ 
+ changelog_after_upgrade:
+-  type: Bool
+-  default: true
++  type: String
++  default: major
+   desc: Whether to show a changelog after qutebrowser was upgraded.
+ 
+ ignore_case:
+diff --git a/qutebrowser/config/configfiles.py b/qutebrowser/config/configfiles.py
+index 542e66eea..baf77ba95 100644
+--- a/qutebrowser/config/configfiles.py
++++ b/qutebrowser/config/configfiles.py
+@@ -19,6 +19,7 @@
+ 
+ """Configuration files residing on disk."""
+ 
++import enum
+ import pathlib
+ import types
+ import os.path
+@@ -51,6 +52,48 @@ state = cast('StateConfig', None)
+ _SettingsType = Dict[str, Dict[str, Any]]
+ 
+ 
++class VersionChange(enum.Enum):
++    """Type of qutebrowser version change.
++
++    Members:
++        unknown: The previous version could not be determined.
++        equal: The previous version is the same as the current version.
++        downgrade: The previous version is higher than the current version.
++        patch: Major and minor segments are equal, but patch differs.
++        minor: Major segment is equal but minor differs.
++        major: Otherwise (both major differs or other cases).
++    """
++
++    unknown = 1
++    equal = 2
++    downgrade = 3
++    patch = 4
++    minor = 5
++    major = 6
++
++    def matches_filter(self, filterstr: str) -> bool:
++        """Check if this version change matches a filter.
++
++        Args:
++            filterstr: One of 'never', 'major', 'minor', 'patch'.
++
++        Returns:
++            True if the version change should trigger the filter action,
++            False otherwise.
++        """
++        if filterstr == 'never':
++            return self in (VersionChange.unknown, VersionChange.equal)
++        elif filterstr == 'major':
++            return self == VersionChange.major
++        elif filterstr == 'minor':
++            return self in (VersionChange.major, VersionChange.minor)
++        elif filterstr == 'patch':
++            return self in (VersionChange.major, VersionChange.minor,
++                            VersionChange.patch)
++        else:
++            return False
++
++
+ class StateConfig(configparser.ConfigParser):
+ 
+     """The "state" file saving various application state."""
+@@ -68,11 +111,11 @@ class StateConfig(configparser.ConfigParser):
+             old_qt_version = self['general'].get('qt_version', None)
+             old_qutebrowser_version = self['general'].get('version', None)
+             self.qt_version_changed = old_qt_version != qt_version
+-            self.qutebrowser_version_changed = (
+-                old_qutebrowser_version != qutebrowser.__version__)
++            self.qutebrowser_version_changed = self._classify_version_change(
++                old_qutebrowser_version)
+         else:
+             self.qt_version_changed = False
+-            self.qutebrowser_version_changed = False
++            self.qutebrowser_version_changed = VersionChange.unknown
+ 
+         for sect in ['general', 'geometry', 'inspector']:
+             try:
+@@ -106,6 +149,45 @@ class StateConfig(configparser.ConfigParser):
+         with open(self._filename, 'w', encoding='utf-8') as f:
+             self.write(f)
+ 
++    def _classify_version_change(
++            self, old_version: Optional[str]) -> VersionChange:
++        """Classify the change from old_version to the current version.
++
++        Args:
++            old_version: Previously stored version string, or None.
++
++        Returns:
++            A VersionChange enum value describing the change.
++        """
++        if old_version is None:
++            return VersionChange.unknown
++
++        try:
++            old_parsed = utils.parse_version(old_version)
++            cur_parsed = utils.parse_version(qutebrowser.__version__)
++        except Exception:
++            log.init.warning(f'Unable to parse old version {old_version}')
++            return VersionChange.unknown
++
++        if old_parsed == cur_parsed:
++            return VersionChange.equal
++
++        if old_parsed > cur_parsed:
++            return VersionChange.downgrade
++
++        old_major, old_minor, old_micro = (
++            old_parsed.majorVersion(), old_parsed.minorVersion(),
++            old_parsed.microVersion())
++        cur_major, cur_minor, cur_micro = (
++            cur_parsed.majorVersion(), cur_parsed.minorVersion(),
++            cur_parsed.microVersion())
++
++        if old_major != cur_major:
++            return VersionChange.major
++        if old_minor != cur_minor:
++            return VersionChange.minor
++        return VersionChange.patch
++
+ 
+ class YamlConfig(QObject):
+ 

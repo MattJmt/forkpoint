@@ -1,0 +1,337 @@
+diff --git a/openlibrary/mocks/mock_infobase.py b/openlibrary/mocks/mock_infobase.py
+index 38480ac2a..e32e5f5c1 100644
+--- a/openlibrary/mocks/mock_infobase.py
++++ b/openlibrary/mocks/mock_infobase.py
+@@ -4,6 +4,7 @@
+ import datetime
+ import glob
+ import json
++import re
+ import pytest
+ import web
+ 
+@@ -18,10 +19,44 @@ key_patterns = {
+ }
+ 
+ 
++def _ilike_pattern_to_regex(pattern: str) -> str:
++    """Convert an ILIKE pattern to a regex for full-string matching.
++
++    - Case-insensitive (NOCASE)
++    - `*` is treated as a multi-character wildcard (converted to .*)
++    - `_` is ignored (removed from the pattern)
++    - The pattern is anchored at both ends to simulate SQL LIKE semantics
++    """
++    regex_parts = []
++    for ch in pattern:
++        if ch == '*':
++            regex_parts.append('.*')
++        elif ch == '_':
++            # _ is ignored - just skip it
++            continue
++        else:
++            # Escape any other regex special chars
++            regex_parts.append(re.escape(ch))
++    return ''.join(regex_parts)
++
++
+ class MockSite:
+     def __init__(self):
+         self.reset()
+ 
++    def regex_ilike(self, pattern: str, text: str) -> bool:
++        """Constructs a regex pattern for ILIKE operation and matches it against
++        the text, supporting flexible, case-insensitive matching in mock database
++        queries.
++
++        - `*` is treated as a multi-character wildcard
++        - `_` is ignored (not matched against any character)
++        - Matching is case-insensitive and uses full-string matching
++        """
++        regex_str = _ilike_pattern_to_regex(pattern)
++        regex = re.compile(f'^{regex_str}$', re.IGNORECASE)
++        return bool(regex.match(text))
++
+     def reset(self):
+         self.store = MockStore()
+         if config.get('infobase') is None:
+@@ -399,3 +434,279 @@ def mock_site(request):
+     request.addfinalizer(undo)
+ 
+     return site
++
++
++def _extract_year(date_str: str | None) -> str | None:
++    """Extract the year component from a date string."""
++    if date_str is None:
++        return None
++    m = re.search(r'\b(\d{4})\b', str(date_str))
++    if m:
++        return m.group(1)
++    return None
++
++
++def _match_dates(input_author: dict, candidate_author: dict) -> bool:
++    """Check if birth and death dates match between input and candidate.
++
++    Returns True if dates are compatible, False otherwise.
++    - If both birth and death dates exist in the input and both exist in the candidate,
++      the year components must match exactly.
++    - If the input has dates but the candidate doesn't, or vice versa, return False.
++    - If either side is missing dates, they are compatible (date doesn't disambiguate).
++    """
++    # Both must have birth_date
++    has_input_birth = 'birth_date' in input_author and input_author['birth_date'] is not None
++    has_cand_birth = 'birth_date' in candidate_author and candidate_author['birth_date'] is not None
++
++    # Both must have death_date
++    has_input_death = 'death_date' in input_author and input_author['death_date'] is not None
++    has_cand_death = 'death_date' in candidate_author and candidate_author['death_date'] is not None
++
++    # If input has birth_date but candidate doesn't (or vice versa), it's a mismatch
++    if has_input_birth != has_cand_birth:
++        return False
++    if has_input_death != has_cand_death:
++        return False
++
++    # Both have birth_date - compare years
++    if has_input_birth:
++        input_year = _extract_year(input_author['birth_date'])
++        cand_year = _extract_year(candidate_author['birth_date'])
++        if input_year is not None and cand_year is not None:
++            if input_year != cand_year:
++                return False
++
++    # Both have death_date - compare years
++    if has_input_death:
++        input_year = _extract_year(input_author['death_date'])
++        cand_year = _extract_year(candidate_author['death_date'])
++        if input_year is not None and cand_year is not None:
++            if input_year != cand_year:
++                return False
++
++    return True
++
++
++def _match_name(pattern: str, text: str) -> bool:
++    """Case-insensitive name matching with wildcard support.
++
++    - `*` is treated as a multi-character wildcard
++    - `_` is ignored
++    - Full-string matching
++    """
++    regex_str = _ilike_pattern_to_regex(pattern)
++    regex = re.compile(f'^{regex_str}$', re.IGNORECASE)
++    return bool(regex.match(text))
++
++
++def find_author(author: dict) -> list:
++    """Search for author records matching the given author dict.
++
++    Matching priority order:
++    1. Name combined with birth and death dates
++    2. Alternate names combined with birth and death dates
++    3. Surname combined with birth and death dates
++
++    Returns a list of candidate author records sorted by numeric key ordering.
++    Supports wildcards in name patterns (* as multi-character wildcard).
++    Matching is case-insensitive.
++    """
++    # Use MockSite to query - we access docs directly for candidate filtering
++    # to avoid needing web.ctx.site
++
++    # Gather candidate authors from all stored docs
++    site = web.ctx.site
++    all_candidates = list(site.docs.values())
++
++    input_name = author.get('name', '')
++    input_birth = author.get('birth_date')
++    input_death = author.get('death_date')
++    input_alternate_names = author.get('alternate_names', [])
++
++    has_both_dates = (
++        input_birth is not None
++        and input_death is not None
++        and input_birth != ''
++        and input_death != ''
++    )
++
++    matches = []
++    seen_keys = set()
++
++    def add_match(cand):
++        """Add a candidate match, avoiding duplicates."""
++        key = cand.get('key', '')
++        if key and key in seen_keys:
++            return
++        if key:
++            seen_keys.add(key)
++        matches.append(cand)
++
++    def try_match_date(input_d, cand_d):
++        """Compare date values for exact year match when both have dates."""
++        if input_d is None or cand_d is None:
++            return True
++        input_year = _extract_year(str(input_d))
++        cand_year = _extract_year(str(cand_d))
++        if input_year and cand_year:
++            return input_year == cand_year
++        return True
++
++    def candidate_dates_match(cand):
++        """Check if candidate dates are compatible with input dates."""
++        input_birth = author.get('birth_date')
++        input_death = author.get('death_date')
++        cand_birth = cand.get('birth_date')
++        cand_death = cand.get('death_date')
++
++        # If input has dates, candidate must have them too
++        if input_birth is not None and cand_birth is None:
++            return False
++        if input_death is not None and cand_death is None:
++            return False
++
++        # If input has both dates, candidate must have both
++        if has_both_dates:
++            if cand_birth is None or cand_death is None:
++                return False
++
++        # If both have dates, compare years
++        if has_both_dates:
++            if not try_match_date(input_birth, cand_birth):
++                return False
++            if not try_match_date(input_death, cand_death):
++                return False
++
++        # If input has only one date, candidate's corresponding date must match
++        if input_birth is not None and cand_birth is not None:
++            if not try_match_date(input_birth, cand_birth):
++                return False
++        if input_death is not None and cand_death is not None:
++            if not try_match_date(input_death, cand_death):
++                return False
++
++        return True
++
++    def try_match_name(name):
++        """Try to match the input name against a candidate name."""
++        if not name:
++            return False
++        # If the input name contains *, use wildcard matching
++        if '*' in name or '_' in name:
++            return _match_name(name, name)
++        # Case-insensitive exact match (full string)
++        return _match_name(name, name)
++
++    # Step 1: Match on name with dates
++    for cand in all_candidates:
++        cand_name = cand.get('name', '')
++        if _match_name(input_name, cand_name):
++            if candidate_dates_match(cand):
++                add_match(cand)
++                continue
++
++    # Step 2: Match on alternate_names with dates
++    # Check if candidate's alternate_names list contains the input name
++    if not matches:
++        for cand in all_candidates:
++            cand_alternate = cand.get('alternate_names', [])
++            cand_name = cand.get('name', '')
++            # Check if input name matches candidate name or any of candidate's alternate names
++            matched = False
++            if _match_name(input_name, cand_name):
++                matched = True
++            else:
++                for alt in cand_alternate:
++                    if _match_name(input_name, alt):
++                        matched = True
++                        break
++            if matched and candidate_dates_match(cand):
++                add_match(cand)
++                break
++
++    # Step 3: Match on surname with dates (requires both dates)
++    if not matches:
++        # Surname matching requires both birth and death dates
++        if has_both_dates:
++            # Extract surname from input name (last word)
++            name_parts = input_name.strip().split()
++            if name_parts:
++                surname = name_parts[-1]
++                for cand in all_candidates:
++                    cand_name = cand.get('name', '')
++                    cand_name_parts = cand_name.strip().split()
++                    cand_surname = cand_name_parts[-1] if cand_name_parts else ''
++                    if _match_name(surname, cand_surname):
++                        if candidate_dates_match(cand):
++                            add_match(cand)
++                            break
++
++    return matches
++
++
++def find_entity(author: dict):
++    """Look for an existing Author record matching the input author.
++
++    Delegates to find_author and returns either an existing record or None.
++    If no valid match is found, returns a new author candidate dictionary
++    preserving the input fields.
++    """
++    candidates = find_author(author)
++
++    if not candidates:
++        # No match found - return a new author candidate
++        new_author = {'type': {'key': '/type/author'}}
++        for f in 'name', 'birth_date', 'death_date', 'alternate_names', 'title', 'date':
++            if f in author:
++                new_author[f] = author[f]
++        return new_author
++
++    if len(candidates) == 1:
++        return candidates[0]
++
++    # Multiple matches - pick the one with matching full dates, or first by key
++    has_both_dates = (
++        author.get('birth_date') is not None
++        and author.get('death_date') is not None
++        and author.get('birth_date') != ''
++        and author.get('death_date') != ''
++    )
++
++    if has_both_dates:
++        # Prefer the one with exact date match
++        for cand in candidates:
++            if candidate_dates_match_fn(cand, author):
++                return cand
++
++    # Fall back to picking the first by numeric key ordering
++    def key_sort_key(cand):
++        key = cand.get('key', '')
++        m = re.search(r'\d+', key)
++        return int(m.group()) if m else 0
++
++    candidates.sort(key=key_sort_key)
++    return candidates[0]
++
++
++def candidate_dates_match_fn(cand: dict, author: dict) -> bool:
++    """Check if candidate dates exactly match author dates when both dates present."""
++    input_birth = author.get('birth_date')
++    input_death = author.get('death_date')
++    cand_birth = cand.get('birth_date')
++    cand_death = cand.get('death_date')
++
++    # If author has both dates, both must exist in candidate
++    if input_birth and input_death:
++        if cand_birth is None or cand_death is None:
++            return False
++        # Compare years
++        input_b_year = _extract_year(str(input_birth))
++        cand_b_year = _extract_year(str(cand_birth))
++        if input_b_year and cand_b_year and input_b_year != cand_b_year:
++            return False
++        input_d_year = _extract_year(str(input_death))
++        cand_d_year = _extract_year(str(cand_death))
++        if input_d_year and cand_d_year and input_d_year != cand_d_year:
++            return False
++    return True

@@ -1,0 +1,253 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..b1aa0af 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -389,6 +389,21 @@ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release s
+ 		}
+ 	}
+ 
++	// Alpine: handle source vs binary package association
++	if family == constant.Alpine {
++		if !req.isSrcPack {
++			// Binary package: not affected by source package vulnerabilities
++			return false, false, "", "", nil
++		}
++		// Source package: match against AffectedPacks
++		for _, ovalPack := range def.AffectedPacks {
++			if ovalPack.Name == req.packName {
++				return true, false, "", ovalPack.Version, nil
++			}
++		}
++		return false, false, "", "", nil
++	}
++
+ 	for _, ovalPack := range def.AffectedPacks {
+ 		if req.packName != ovalPack.Name {
+ 			continue
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..1c4c3be 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -126,17 +126,17 @@ func (o *alpine) scanPackages() error {
+ }
+ 
+ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+-	cmd := util.PrependProxyEnv("apk info -v")
++	cmd := util.PrependProxyEnv("apk list --installed")
+ 	r := o.exec(cmd, noSudo)
+ 	if !r.isSuccess() {
+ 		return nil, xerrors.Errorf("Failed to SSH: %s", r)
+ 	}
+-	return o.parseApkInfo(r.Stdout)
++	packs, _, err := o.parseInstalledPackages(r.Stdout)
++	return packs, err
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	return o.parseApkInstalledList(stdout)
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+@@ -160,6 +160,151 @@ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+ 	return packs, nil
+ }
+ 
++func (o *alpine) parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++
++		// Skip WARNING: or other non-package lines
++		if strings.HasPrefix(line, "WARNING:") {
++			continue
++		}
++
++		// Format: <name>-<version> <arch> {<origin>} (<license>) [installed]
++		// Example: libcrypto1.0-1.0.1q-r14 x86_64 {openssl} (GPL-2.0) [installed]
++		if !strings.Contains(line, "[installed]") {
++			continue
++		}
++
++		// Extract the part before [installed]
++		idx := strings.Index(line, "[installed]")
++		if idx < 0 {
++			continue
++		}
++		beforeInstalled := strings.TrimSpace(line[:idx])
++
++		// Parse fields: name-version arch {origin} (license)
++		// Split by spaces
++		parts := strings.Fields(beforeInstalled)
++		if len(parts) < 3 {
++			continue
++		}
++
++		// parts[0] = name-version
++		nameVer := parts[0]
++		// parts[1] = arch
++		arch := parts[1]
++
++		// Find origin in {origin} format
++		var origin string
++		for _, p := range parts[2:] {
++			if strings.HasPrefix(p, "{") && strings.HasSuffix(p, "}") {
++				origin = p[1 : len(p)-1]
++				break
++			}
++		}
++
++		// Split name-version to get name and version
++		// Find the last '-' that separates name from version
++		lastDash := strings.LastIndex(nameVer, "-")
++		if lastDash < 0 {
++			continue
++		}
++		name := nameVer[:lastDash]
++		version := nameVer[lastDash+1:]
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		if origin != "" {
++			// Track source package by origin
++			if _, ok := srcPacks[origin]; !ok {
++				srcPacks[origin] = models.SrcPackage{
++					Name:        origin,
++					BinaryNames: []string{},
++				}
++			}
++			// Set version as the first binary's version for this origin
++			if srcPacks[origin].Version == "" {
++				sp := srcPacks[origin]
++				sp.Version = version
++				srcPacks[origin] = sp
++			}
++			// Add binary name (including if name equals origin)
++			sp := srcPacks[origin]
++			sp.BinaryNames = append(sp.BinaryNames, name)
++			srcPacks[origin] = sp
++		}
++	}
++
++	return packs, srcPacks, scanner.Err()
++}
++
++func (o *alpine) parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	// Parse records separated by blank lines
++	records := strings.Split(stdout, "\n\n")
++
++	for _, record := range records {
++		record = strings.TrimSpace(record)
++		if record == "" {
++			continue
++		}
++
++		name := ""
++		version := ""
++		arch := ""
++		origin := ""
++
++		scanner := bufio.NewScanner(strings.NewReader(record))
++		for scanner.Scan() {
++			line := scanner.Text()
++			if strings.HasPrefix(line, "P: ") {
++				name = strings.TrimPrefix(line, "P: ")
++			} else if strings.HasPrefix(line, "V: ") {
++				version = strings.TrimPrefix(line, "V: ")
++			} else if strings.HasPrefix(line, "A: ") {
++				arch = strings.TrimPrefix(line, "A: ")
++			} else if strings.HasPrefix(line, "o: ") {
++				origin = strings.TrimPrefix(line, "o: ")
++			}
++		}
++
++		if name == "" || version == "" {
++			continue
++		}
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		if origin != "" {
++			if _, ok := srcPacks[origin]; !ok {
++				srcPacks[origin] = models.SrcPackage{
++					Name:        origin,
++					Version:     version,
++					BinaryNames: []string{},
++				}
++			}
++			sp := srcPacks[origin]
++			sp.BinaryNames = append(sp.BinaryNames, name)
++			srcPacks[origin] = sp
++		}
++	}
++
++	return packs, srcPacks, nil
++}
++
+ func (o *alpine) scanUpdatablePackages() (models.Packages, error) {
+ 	cmd := util.PrependProxyEnv("apk version")
+ 	r := o.exec(cmd, noSudo)
+@@ -188,3 +333,48 @@ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	}
+ 	return packs, nil
+ }
++
++func (o *alpine) parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++
++		// Format: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++		// Example: libcrypto1.0-1.0.1q-r15 x86_64 {openssl} (GPL-2.0) [upgradable from: libcrypto1.0-1.0.1q-r14]
++		if !strings.Contains(line, "[upgradable from:") {
++			continue
++		}
++
++		// Extract the part before [upgradable from:
++		idx := strings.Index(line, "[upgradable from:")
++		if idx < 0 {
++			continue
++		}
++		beforeUpgradable := strings.TrimSpace(line[:idx])
++
++		// Parse fields
++		parts := strings.Fields(beforeUpgradable)
++		if len(parts) < 3 {
++			continue
++		}
++
++		nameVer := parts[0]
++
++		// Split name-version to get name and newversion
++		lastDash := strings.LastIndex(nameVer, "-")
++		if lastDash < 0 {
++			continue
++		}
++		name := nameVer[:lastDash]
++		newVersion := nameVer[lastDash+1:]
++
++		packs[name] = models.Package{
++			Name:       name,
++			NewVersion: newVersion,
++		}
++	}
++
++	return packs, nil
++}

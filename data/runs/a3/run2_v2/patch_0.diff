@@ -1,0 +1,353 @@
+diff --git a/openlibrary/catalog/add_book/load_book.py b/openlibrary/catalog/add_book/load_book.py
+index 8dcf682ec..850b80669 100644
+--- a/openlibrary/catalog/add_book/load_book.py
++++ b/openlibrary/catalog/add_book/load_book.py
+@@ -1,4 +1,5 @@
+ from typing import Any, Final
++import re
+ import web
+ from openlibrary.catalog.utils import flip_name, author_dates_match, key_int
+ 
+@@ -131,73 +132,245 @@ def pick_from_matches(author, match):
+     return min(maybe, key=key_int)
+ 
+ 
+-def find_author(name):
++def _ilike_to_regex(pattern: str) -> re.Pattern:
++    """Convert an ILIKE pattern to a compiled regex.
++
++    - Case-insensitive matching
++    - `*` is a multi-character wildcard
++    - `_` characters are ignored in patterns
+     """
+-    Searches OL for an author by name.
++    clean_pattern = pattern.replace("_", "")
++    regex_parts = []
++    for ch in clean_pattern:
++        if ch == "*":
++            regex_parts.append(".*")
++        else:
++            regex_parts.append(re.escape(ch))
++    regex_str = "^" + "".join(regex_parts) + "$"
++    return re.compile(regex_str, re.IGNORECASE)
+ 
+-    :param str name: Author's name
+-    :rtype: list
+-    :return: A list of OL author representations than match name
++
++def _get_year(date_str):
++    """Extract year from a date string."""
++    if date_str is None:
++        return None
++    m = re.search(r'\b(\d{4})\b', str(date_str))
++    return m.group(1) if m else None
++
++
++def _dates_match(input_date, candidate_date):
++    """Check if year components match between input and candidate dates."""
++    if input_date is None or candidate_date is None:
++        return True
++    input_year = _get_year(str(input_date))
++    candidate_year = _get_year(str(candidate_date))
++    if input_year is None or candidate_year is None:
++        return True
++    return input_year == candidate_year
++
++
++def find_author(author):
+     """
++    Searches for author candidates based on the author import dictionary.
++
++    Matches in priority order:
++    1. Name with birth and death dates
++    2. Alternate names with birth and death dates
++    3. Surname with birth and death dates
+ 
+-    def walk_redirects(obj, seen):
+-        seen.add(obj['key'])
+-        while obj['type']['key'] == '/type/redirect':
+-            assert obj['location'] != obj['key']
+-            obj = web.ctx.site.get(obj['location'])
+-            seen.add(obj['key'])
+-        return obj
++    When both birth_date and death_date are present, they are used for
++    disambiguation with exact year matching. When either is absent,
++    case-insensitive name matching alone is used.
+ 
+-    q = {'type': '/type/author', 'name': name}  # FIXME should have no limit
+-    reply = list(web.ctx.site.things(q))
+-    authors = [web.ctx.site.get(k) for k in reply]
+-    if any(a.type.key != '/type/author' for a in authors):
+-        seen = set()
+-        authors = [walk_redirects(a, seen) for a in authors if a['key'] not in seen]
+-    return authors
++    Supports wildcards in name patterns (e.g. "John*") - matches using
++    case-insensitive full-string matching with * as multi-character wildcard.
++
++    If no valid match is found, returns a list with a single new author
++    candidate dictionary preserving the input fields (name, birth_date,
++    death_date, alternate_names).
++
++    :param dict author: Author import dictionary
++    :rtype: list
++    :return: A list of matching candidate author records, or a single
++             new author candidate dict if no match is found
++    """
++    name = author.get('name', '')
++    has_birth = 'birth_date' in author and author.get('birth_date') is not None
++    has_death = 'death_date' in author and author.get('death_date') is not None
++    has_both_dates = has_birth and has_death
++
++    def get_field(obj, field, default=None):
++        if isinstance(obj, dict):
++            return obj.get(field, default)
++        return getattr(obj, field, default) if hasattr(obj, field) else default
++
++    def get_name(obj):
++        """Get name string from a candidate record."""
++        if isinstance(obj, dict):
++            return obj.get('name', '')
++        return str(get_field(obj, 'name', ''))
++
++    def check_dates(candidate):
++        """Check if candidate's dates match input's dates."""
++        if not has_both_dates:
++            return True
++        c_birth = get_field(candidate, 'birth_date')
++        c_death = get_field(candidate, 'death_date')
++        # Must have both dates in candidate too for exact matching
++        if has_birth and (c_birth is None or 'birth_date' not in candidate):
++            return False
++        if has_death and (c_death is None or 'death_date' not in candidate):
++            return False
++        return _dates_match(author.get('birth_date'), c_birth) and \
++               _dates_match(author.get('death_date'), c_death)
++
++    # Check if name contains a wildcard
++    has_wildcard = '*' in name
++
++    def find_by_pattern(pattern):
++        """Find authors matching the given pattern using ILIKE semantics."""
++        all_keys = web.ctx.site.things({'type': '/type/author'})
++        regex = _ilike_to_regex(pattern)
++        results = []
++        for key in all_keys:
++            a = web.ctx.site.get(key)
++            if a is None:
++                continue
++            cand_name = get_name(a)
++            if regex.match(cand_name):
++                results.append(a)
++        # Sort by numeric key ordering
++        def key_sorter(a):
++            try:
++                k = a['key'] if isinstance(a, dict) else a.key
++                return key_int({'key': k})
++            except Exception:
++                return 999999
++        results.sort(key=key_sorter)
++        return results
++
++    # Step 1: Match on name (with optional date disambiguation)
++    name_matches = find_by_pattern(name)
++    if name_matches:
++        if has_wildcard:
++            # Wildcard match: return first candidate by numeric key ordering
++            # Filter by date compatibility if dates are present
++            date_candidates = [a for a in name_matches if check_dates(a)]
++            return date_candidates if date_candidates else name_matches
++        elif has_both_dates:
++            # Try candidates that match dates exactly
++            date_match = [a for a in name_matches if check_dates(a)]
++            if date_match:
++                return date_match
++            # If no date match, return all exact name matches
++            return name_matches
++        else:
++            # No dates required - return all exact name matches
++            return name_matches
++
++    # Step 2: Match on alternate_names with birth and death dates
++    if has_both_dates:
++        all_keys = web.ctx.site.things({'type': '/type/author'})
++        alt_matches = []
++        for key in all_keys:
++            a = web.ctx.site.get(key)
++            if a is None:
++                continue
++            alt_names = get_field(a, 'alternate_names', []) or []
++            for alt_name in alt_names:
++                if _ilike_to_regex(alt_name).match(name):
++                    if check_dates(a):
++                        alt_matches.append(a)
++                        break
++        if alt_matches:
++            return alt_matches
++
++    # Step 3: Match on surname with birth and death dates
++    if has_both_dates:
++        parts = name.strip().split()
++        surname = parts[-1] if parts else name
++        if surname:
++            all_keys = web.ctx.site.things({'type': '/type/author'})
++            surname_matches = []
++            for key in all_keys:
++                a = web.ctx.site.get(key)
++                if a is None:
++                    continue
++                cand_name = get_name(a).lower()
++                cand_surname = cand_name.split()[-1] if cand_name.split() else cand_name
++                if surname.lower() == cand_surname:
++                    if check_dates(a):
++                        surname_matches.append(a)
++            if surname_matches:
++                return surname_matches
++
++    # No match found - return a new author candidate preserving input fields
++    new_candidate = {'type': {'key': '/type/author'}}
++    for f in 'name', 'birth_date', 'death_date', 'alternate_names':
++        if f in author:
++            new_candidate[f] = author[f]
++    return [new_candidate]
+ 
+ 
+ def find_entity(author):
+     """
+-    Looks for an existing Author record in OL by name
+-    and returns it if found.
++    Looks for an existing Author record in OL by name.
++
++    Delegates to find_author and returns either an existing record
++    or None if no match is found.
+ 
+-    :param dict author: Author import dict {"name": "Some One"}
++    Priority order:
++    1. Match on name combined with birth and death dates.
++    2. If no match is found, attempt to match on alternate_names
++       combined with birth and death dates.
++    3. If still not found, attempt to match on surname combined
++       with birth and death dates.
++
++    Also supports flipped names (e.g., "Smith, John" matches "John Smith").
++
++    :param dict author: Author import dict
+     :rtype: dict|None
+-    :return: Existing Author record, if one is found
++    :return: Existing Author record, if one is found; otherwise None
+     """
+-    name = author['name']
+-    things = find_author(name)
+-    et = author.get('entity_type')
+-    if et and et != 'person':
+-        if not things:
++    name = author.get('name', '')
++    entity_type = author.get('entity_type')
++
++    # Get entity_type specific behavior
++    if entity_type and entity_type != 'person':
++        # For non-person entity types, only return exact name match
++        candidates = find_author(author)
++        if not candidates:
+             return None
+-        db_entity = things[0]
+-        assert db_entity['type']['key'] == '/type/author'
+-        return db_entity
+-    if ', ' in name:
+-        things += find_author(flip_name(name))
+-    match = []
+-    seen = set()
+-    for a in things:
+-        key = a['key']
+-        if key in seen:
+-            continue
+-        seen.add(key)
+-        orig_key = key
+-        assert a.type.key == '/type/author'
+-        if 'birth_date' in author and 'birth_date' not in a:
+-            continue
+-        if 'birth_date' not in author and 'birth_date' in a:
+-            continue
+-        if not author_dates_match(author, a):
+-            continue
+-        match.append(a)
+-    if not match:
+-        return None
+-    if len(match) == 1:
+-        return match[0]
+-    return pick_from_matches(author, match)
++        first = candidates[0]
++        first_key = first.get('key') if isinstance(first, dict) else (getattr(first, 'key', None) if hasattr(first, 'key') else None)
++        if first_key is None:
++            return None
++        return first
++
++    # Standard matching: try direct name first
++    candidates = find_author(author)
++
++    # Check if we found an existing record
++    existing_match = None
++    if candidates:
++        first_key = candidates[0].get('key') if isinstance(candidates[0], dict) else (getattr(candidates[0], 'key', None) if hasattr(candidates[0], 'key') else None)
++        if first_key:
++            existing_match = candidates[0]
++
++    # Also try flipped name if name contains comma and we don't have a match yet
++    # (including when find_author returned a new candidate without a key)
++    if existing_match is None and ', ' in name:
++        flipped_name = flip_name(name)
++        if flipped_name:
++            flipped_author = dict(author)
++            flipped_author['name'] = flipped_name
++            flipped_candidates = find_author(flipped_author)
++            if flipped_candidates:
++                first_key = flipped_candidates[0].get('key') if isinstance(flipped_candidates[0], dict) else (getattr(flipped_candidates[0], 'key', None) if hasattr(flipped_candidates[0], 'key') else None)
++                if first_key:
++                    return flipped_candidates[0]
++
++    return existing_match
+ 
+ 
+ def remove_author_honorifics(author: dict[str, Any]) -> dict[str, Any]:
+diff --git a/openlibrary/mocks/mock_infobase.py b/openlibrary/mocks/mock_infobase.py
+index 38480ac2a..dddc4ef2d 100644
+--- a/openlibrary/mocks/mock_infobase.py
++++ b/openlibrary/mocks/mock_infobase.py
+@@ -4,6 +4,7 @@
+ import datetime
+ import glob
+ import json
++import re
+ import pytest
+ import web
+ 
+@@ -300,6 +301,30 @@ class MockSite:
+                 "bad_data", msg="Login failed", json=json.dumps(d)
+             )
+ 
++    def regex_ilike(self, pattern: str, text: str) -> bool:
++        """Constructs a regex pattern for ILIKE operation and matches it against the text.
++
++        Supports case-insensitive matching with:
++        - `*` treated as a multi-character wildcard
++        - `_` ignored in patterns (treated as if they don't exist)
++        """
++        # Convert ILIKE pattern to regex
++        # First, ignore `_` in the pattern (per spec: _ ignored in patterns)
++        clean_pattern = pattern.replace("_", "")
++        # Escape regex special chars except `*`
++        regex_parts = []
++        for ch in clean_pattern:
++            if ch == "*":
++                regex_parts.append(".*")
++            else:
++                regex_parts.append(re.escape(ch))
++        regex_pattern = "^" + "".join(regex_parts) + "$"
++        try:
++            rx = re.compile(regex_pattern, re.IGNORECASE)
++            return bool(rx.match(text))
++        except re.error:
++            return False
++
+     def find_account(self, username=None, email=None):
+         if username is not None:
+             return self.store.get("account/" + username)

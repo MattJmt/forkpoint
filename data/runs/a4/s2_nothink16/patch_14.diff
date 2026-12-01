@@ -1,0 +1,143 @@
+diff --git a/qutebrowser/config/configfiles.py b/qutebrowser/config/configfiles.py
+index 542e66eea..4f52828ca 100644
+--- a/qutebrowser/config/configfiles.py
++++ b/qutebrowser/config/configfiles.py
+@@ -19,6 +19,7 @@
+ 
+ """Configuration files residing on disk."""
+ 
++import enum
+ import pathlib
+ import types
+ import os.path
+@@ -32,7 +33,7 @@ from typing import (TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Mapping,
+                     MutableMapping, Optional, cast)
+ 
+ import yaml
+-from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject, QSettings, qVersion
++from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject, QSettings, qVersion, QVersionNumber
+ 
+ import qutebrowser
+ from qutebrowser.config import (configexc, config, configdata, configutils,
+@@ -42,6 +43,7 @@ from qutebrowser.utils import standarddir, utils, qtutils, log, urlmatch
+ 
+ if TYPE_CHECKING:
+     from qutebrowser.misc import savemanager
++    from qutebrowser.utils import VersionNumber
+ 
+ 
+ # The StateConfig instance
+@@ -51,6 +53,36 @@ state = cast('StateConfig', None)
+ _SettingsType = Dict[str, Dict[str, Any]]
+ 
+ 
++class VersionChange(enum.Enum):
++    """The type of version change detected when comparing qutebrowser versions."""
++
++    unknown = enum.auto()
++    equal = enum.auto()
++    downgrade = enum.auto()
++    patch = enum.auto()
++    minor = enum.auto()
++    major = enum.auto()
++
++    def matches_filter(self, filterstr: str) -> bool:
++        """Check if this version change matches the given filter string.
++
++        Args:
++            filterstr: One of 'never', 'patch', 'minor', 'major'.
++
++        Returns:
++            True if the version change matches the filter, False otherwise.
++        """
++        if filterstr == 'never':
++            return False
++        elif filterstr == 'major':
++            return self in (VersionChange.major,)
++        elif filterstr == 'minor':
++            return self in (VersionChange.major, VersionChange.minor)
++        elif filterstr == 'patch':
++            return self in (VersionChange.major, VersionChange.minor, VersionChange.patch)
++        return False
++
++
+ class StateConfig(configparser.ConfigParser):
+ 
+     """The "state" file saving various application state."""
+@@ -68,11 +100,15 @@ class StateConfig(configparser.ConfigParser):
+             old_qt_version = self['general'].get('qt_version', None)
+             old_qutebrowser_version = self['general'].get('version', None)
+             self.qt_version_changed = old_qt_version != qt_version
+-            self.qutebrowser_version_changed = (
+-                old_qutebrowser_version != qutebrowser.__version__)
++            if old_qutebrowser_version is None:
++                self.qutebrowser_version_changed = VersionChange.unknown
++            else:
++                self.qutebrowser_version_changed = (
++                    self._compare_versions(old_qutebrowser_version,
++                                           qutebrowser.__version__))
+         else:
+             self.qt_version_changed = False
+-            self.qutebrowser_version_changed = False
++            self.qutebrowser_version_changed = VersionChange.unknown
+ 
+         for sect in ['general', 'geometry', 'inspector']:
+             try:
+@@ -92,6 +128,57 @@ class StateConfig(configparser.ConfigParser):
+         self['general']['qt_version'] = qt_version
+         self['general']['version'] = qutebrowser.__version__
+ 
++    @staticmethod
++    def _compare_versions(old_version: str, new_version: str) -> VersionChange:
++        """Compare two version strings and return the type of change.
++
++        Args:
++            old_version: The previously stored version string.
++            new_version: The current qutebrowser version string.
++
++        Returns:
++            A VersionChange enum value describing the type of change.
++        """
++        old_parsed, old_suffix = QVersionNumber.fromString(old_version)
++        new_parsed, new_suffix = QVersionNumber.fromString(new_version)
++
++        import sys
++        print(f"DEBUG1: old_version={old_version!r}, old_suffix={old_suffix}, new_suffix={new_suffix}", file=sys.stderr)
++
++        check_result = old_suffix == 0 or new_suffix == 0
++        print(f"DEBUG2: check_result={check_result}", file=sys.stderr)
++
++        if check_result:
++            log.config.warning('Unable to parse old version %s', old_version)
++            return VersionChange.unknown
++
++        try:
++            print("DEBUG3: trying cast and normalized", file=sys.stderr)
++            old = cast(VersionNumber, old_parsed.normalized())
++            new = cast(VersionNumber, new_parsed.normalized())
++            print("DEBUG4: cast succeeded, comparing old and new", file=sys.stderr)
++        except Exception as e:
++            print(f"DEBUG5: exception caught: {e}", file=sys.stderr)
++            log.config.warning('Unable to parse old version %s', old_version)
++            return VersionChange.unknown
++
++        if old == new:
++            return VersionChange.equal
++        elif new < old:
++            return VersionChange.downgrade
++
++        old_major = old.majorVersion()
++        old_minor = old.minorVersion()
++        new_major = new.majorVersion()
++        new_minor = new.minorVersion()
++
++        if old_major != new_major:
++            return VersionChange.major
++        elif old_minor != new_minor:
++            return VersionChange.minor
++        else:
++            return VersionChange.patch
++
+     def init_save_manager(self,
+                           save_manager: 'savemanager.SaveManager') -> None:
+         """Make sure the config gets saved properly.

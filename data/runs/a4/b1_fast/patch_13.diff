@@ -1,0 +1,119 @@
+diff --git a/scripts/import_open_textbook_library.py b/scripts/import_open_textbook_library.py
+new file mode 100644
+index 000000000..ef9804353
+--- /dev/null
++++ b/scripts/import_open_textbook_library.py
+@@ -0,0 +1,113 @@
++"""Transform an Open Textbook Library record into an Open Library import record."""
++
++from typing import Any
++
++
++def _build_name(contributor: dict) -> str:
++    """Build a display name from the name parts of a contributor dict.
++
++    Space-join non-empty values among first_name, middle_name, last_name
++    in that order.
++    """
++    parts = []
++    for key in ("first_name", "middle_name", "last_name"):
++        value = contributor.get(key)
++        if value:
++            parts.append(str(value))
++    return " ".join(parts)
++
++
++def map_data(data: dict) -> dict[str, Any]:
++    """Transform a single Open Textbook Library record into an Open Library import record.
++
++    Parameters
++    ----------
++    data : dict
++        A dictionary representing a single Open Textbook Library record.
++
++    Returns
++    -------
++    dict[str, Any]
++        An Open Library import record dictionary with identifiers, source_records,
++        and all bibliographic fields for which the source has usable values.
++    """
++    record_id = data.get("id")
++    result: dict[str, Any] = {
++        "identifiers": {"open_textbook_library": str(record_id)},
++        "source_records": [f"open_textbook_library:{record_id}"],
++    }
++
++    # Core bibliographic fields – map only when present and non-None
++    if data.get("title") is not None:
++        result["title"] = data["title"]
++
++    if data.get("ISBN13") is not None:
++        result["isbn_13"] = data["ISBN13"]
++
++    if data.get("ISBN10") is not None:
++        result["isbn_10"] = data["ISBN10"]
++
++    if data.get("description") is not None:
++        result["description"] = data["description"]
++
++    if data.get("copyright_year") is not None:
++        result["publish_date"] = str(data["copyright_year"])
++
++    # Language – one-element list, omit when absent/None
++    if data.get("language") is not None:
++        result["languages"] = [data["language"]]
++
++    # Contributors – split into authors and contributions
++    authors: list[dict[str, str]] = []
++    contributions: list[str] = []
++
++    contributors = data.get("contributors")
++    if contributors:
++        for contributor in contributors:
++            primary = contributor.get("primary")
++            contribution = contributor.get("contribution")
++
++            if primary is True or contribution == "Author":
++                name = _build_name(contributor)
++                # Even if all name parts are None, produce {"name": ""}
++                authors.append({"name": name})
++            else:
++                name = _build_name(contributor)
++                if name:
++                    contributions.append(name)
++
++    if authors:
++        result["authors"] = authors
++    if contributions:
++        result["contributions"] = contributions
++
++    # Subjects – list of name strings
++    subjects_data = data.get("subjects")
++    if subjects_data:
++        subjects_names = []
++        lc_classifications: list[str] = []
++        for subject in subjects_data:
++            subject_name = subject.get("name")
++            if subject_name:
++                subjects_names.append(subject_name)
++            call_number = subject.get("call_number")
++            if call_number is not None:
++                lc_classifications.append(str(call_number))
++
++        if subjects_names:
++            result["subjects"] = subjects_names
++        if lc_classifications:
++            result["lc_classifications"] = lc_classifications
++
++    # Publishers – list of name strings (not full publisher dicts)
++    publishers_data = data.get("publishers")
++    if publishers_data:
++        publisher_names = []
++        for publisher in publishers_data:
++            name = publisher.get("name")
++            if name:
++                publisher_names.append(name)
++        if publisher_names:
++            result["publishers"] = publisher_names
++
++    return result

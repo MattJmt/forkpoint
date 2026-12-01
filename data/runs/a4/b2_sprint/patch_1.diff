@@ -1,0 +1,226 @@
+diff --git a/cmd/flipt/bundle.go b/cmd/flipt/bundle.go
+index 826546fd..9ba65ab8 100644
+--- a/cmd/flipt/bundle.go
++++ b/cmd/flipt/bundle.go
+@@ -152,11 +152,9 @@ func (c *bundleCommand) getStore() (*oci.Store, error) {
+ 	}
+ 
+ 	var opts []containers.Option[oci.StoreOptions]
+-	if cfg := cfg.Storage.OCI; cfg != nil {
+-		if cfg.BundleDirectory != "" {
+-			opts = append(opts, oci.WithBundleDir(cfg.BundleDirectory))
+-		}
+ 
++	dir := cfg.Storage.OCI.BundlesDirectory
++	if cfg := cfg.Storage.OCI; cfg != nil {
+ 		if cfg.Authentication != nil {
+ 			opts = append(opts, oci.WithCredentials(
+ 				cfg.Authentication.Username,
+@@ -165,7 +163,7 @@ func (c *bundleCommand) getStore() (*oci.Store, error) {
+ 		}
+ 	}
+ 
+-	return oci.NewStore(logger, opts...)
++	return oci.NewStore(logger, dir, opts...)
+ }
+ 
+ func writer() *tabwriter.Writer {
+diff --git a/internal/config/config_test.go b/internal/config/config_test.go
+index 496f1778..e95afb6b 100644
+--- a/internal/config/config_test.go
++++ b/internal/config/config_test.go
+@@ -753,7 +753,7 @@ func TestLoad(t *testing.T) {
+ 					Type: OCIStorageType,
+ 					OCI: &OCI{
+ 						Repository:      "some.target/repository/abundle:latest",
+-						BundleDirectory: "/tmp/bundles",
++						BundlesDirectory: "/tmp/bundles",
+ 						Authentication: &OCIAuthentication{
+ 							Username: "foo",
+ 							Password: "bar",
+diff --git a/internal/config/storage.go b/internal/config/storage.go
+index bb55aa06..e1d77915 100644
+--- a/internal/config/storage.go
++++ b/internal/config/storage.go
+@@ -3,6 +3,7 @@ package config
+ import (
+ 	"errors"
+ 	"fmt"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/spf13/viper"
+@@ -99,6 +100,11 @@ func (c *StorageConfig) validate() error {
+ 			return errors.New("oci storage repository must be specified")
+ 		}
+ 
++		// Validate scheme
++		if err := validateOCIScheme(c.OCI.Repository); err != nil {
++			return err
++		}
++
+ 		if _, err := registry.ParseReference(c.OCI.Repository); err != nil {
+ 			return fmt.Errorf("validating OCI configuration: %w", err)
+ 		}
+@@ -243,12 +249,14 @@ type OCI struct {
+ 	// When the registry is omitted, the bundle is referenced via the local bundle store.
+ 	// Tag defaults to 'latest' when not supplied.
+ 	Repository string `json:"repository,omitempty" mapstructure:"repository" yaml:"repository,omitempty"`
+-	// BundleDirectory is the root directory in which Flipt will store and access local feature bundles.
+-	BundleDirectory string `json:"bundles_directory,omitempty" mapstructure:"bundles_directory" yaml:"bundles_directory,omitempty"`
++	// BundlesDirectory is the root directory in which Flipt will store and access local feature bundles.
++	BundlesDirectory string `json:"bundles_directory,omitempty" mapstructure:"bundles_directory" yaml:"bundles_directory,omitempty"`
++	// PollInterval is the interval at which the storage backend polls for updates.
++	PollInterval time.Duration `json:"pollInterval,omitempty" mapstructure:"poll_interval" yaml:"poll_interval,omitempty"`
+ 	// Insecure configures whether or not to use HTTP instead of HTTPS
+ 	Insecure bool `json:"insecure,omitempty" mapstructure:"insecure" yaml:"insecure,omitempty"`
+ 	// Authentication configures authentication credentials for accessing the target registry
+-	Authentication *OCIAuthentication `json:"-,omitempty" mapstructure:"authentication" yaml:"-,omitempty"`
++	Authentication *OCIAuthentication `json:"omitempty" mapstructure:"authentication" yaml:"omitempty"`
+ }
+ 
+ // OCIAuthentication configures the credentials for authenticating against a target OCI regitstry
+@@ -256,3 +264,19 @@ type OCIAuthentication struct {
+ 	Username string `json:"-" mapstructure:"username" yaml:"-"`
+ 	Password string `json:"-" mapstructure:"password" yaml:"-"`
+ }
++
++// validateOCIScheme checks that the repository URL has an allowed scheme (http, https, or flipt).
++func validateOCIScheme(repo string) error {
++	// Extract scheme from repository URL if present
++	for _, scheme := range []string{"http://", "https://", "flipt://"} {
++		if strings.HasPrefix(repo, scheme) {
++			return nil
++		}
++	}
++	// Check if there's an unexpected scheme (something://)
++	if idx := strings.Index(repo, "://"); idx != -1 {
++		scheme := repo[:idx]
++		return fmt.Errorf("validating OCI configuration: unexpected repository scheme: %q should be one of [http|https|flipt]", scheme)
++	}
++	return nil
++}
+diff --git a/internal/oci/file.go b/internal/oci/file.go
+index d09c4b96..53f6208e 100644
+--- a/internal/oci/file.go
++++ b/internal/oci/file.go
+@@ -45,8 +45,8 @@ type Store struct {
+ }
+ 
+ // StoreOptions are used to configure call to NewStore
+-// This shouldn't be handled directory, instead use one of the function options
+-// e.g. WithBundleDir or WithCredentials
++// This shouldn't be handled directly, instead use the functional options
++// e.g. WithCredentials
+ type StoreOptions struct {
+ 	bundleDir string
+ 	auth      *struct {
+@@ -55,14 +55,6 @@ type StoreOptions struct {
+ 	}
+ }
+ 
+-// WithBundleDir overrides the default bundles directory on the host for storing
+-// local builds of Flipt bundles
+-func WithBundleDir(dir string) containers.Option[StoreOptions] {
+-	return func(so *StoreOptions) {
+-		so.bundleDir = dir
+-	}
+-}
+-
+ // WithCredentials configures username and password credentials used for authenticating
+ // with remote registries
+ func WithCredentials(user, pass string) containers.Option[StoreOptions] {
+@@ -77,19 +69,15 @@ func WithCredentials(user, pass string) containers.Option[StoreOptions] {
+ 	}
+ }
+ 
+-// NewStore constructs and configures an instance of *Store for the provided config
+-func NewStore(logger *zap.Logger, opts ...containers.Option[StoreOptions]) (*Store, error) {
++// NewStore constructs and configures an instance of *Store for the provided config.
++// The dir argument is the path to the bundles directory.
++func NewStore(logger *zap.Logger, dir string, opts ...containers.Option[StoreOptions]) (*Store, error) {
+ 	store := &Store{
+ 		opts:   StoreOptions{},
+ 		logger: logger,
+ 		local:  memory.New(),
+ 	}
+ 
+-	dir, err := defaultBundleDirectory()
+-	if err != nil {
+-		return nil, err
+-	}
+-
+ 	store.opts.bundleDir = dir
+ 
+ 	containers.ApplyAll(&store.opts, opts...)
+diff --git a/internal/oci/file_test.go b/internal/oci/file_test.go
+index 812da1eb..68d223a6 100644
+--- a/internal/oci/file_test.go
++++ b/internal/oci/file_test.go
+@@ -124,7 +124,7 @@ func TestStore_Fetch_InvalidMediaType(t *testing.T) {
+ 	ref, err := ParseReference(fmt.Sprintf("flipt://local/%s:latest", repo))
+ 	require.NoError(t, err)
+ 
+-	store, err := NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err := NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	ctx := context.Background()
+@@ -135,7 +135,7 @@ func TestStore_Fetch_InvalidMediaType(t *testing.T) {
+ 		layer("default", `{"namespace":"default"}`, MediaTypeFliptNamespace+"+unknown"),
+ 	)
+ 
+-	store, err = NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err = NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	_, err = store.Fetch(ctx, ref)
+@@ -151,7 +151,7 @@ func TestStore_Fetch(t *testing.T) {
+ 	ref, err := ParseReference(fmt.Sprintf("flipt://local/%s:latest", repo))
+ 	require.NoError(t, err)
+ 
+-	store, err := NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err := NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	ctx := context.Background()
+@@ -205,7 +205,7 @@ func TestStore_Build(t *testing.T) {
+ 	ref, err := ParseReference(fmt.Sprintf("flipt://local/%s:latest", repo))
+ 	require.NoError(t, err)
+ 
+-	store, err := NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err := NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	testdata, err := fs.Sub(testdata, "testdata")
+@@ -233,7 +233,7 @@ func TestStore_List(t *testing.T) {
+ 	ref, err := ParseReference(fmt.Sprintf("%s:latest", repo))
+ 	require.NoError(t, err)
+ 
+-	store, err := NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err := NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	bundles, err := store.List(ctx)
+@@ -272,7 +272,7 @@ func TestStore_Copy(t *testing.T) {
+ 	src, err := ParseReference("flipt://local/source:latest")
+ 	require.NoError(t, err)
+ 
+-	store, err := NewStore(zaptest.NewLogger(t), WithBundleDir(dir))
++	store, err := NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	testdata, err := fs.Sub(testdata, "testdata")
+diff --git a/internal/storage/fs/oci/source_test.go b/internal/storage/fs/oci/source_test.go
+index 7ff1abcd..ade6770b 100644
+--- a/internal/storage/fs/oci/source_test.go
++++ b/internal/storage/fs/oci/source_test.go
+@@ -91,7 +91,7 @@ func testSource(t *testing.T) (*Source, oras.Target) {
+ 		layer("production", `{"namespace":"production"}`, fliptoci.MediaTypeFliptNamespace),
+ 	)
+ 
+-	store, err := fliptoci.NewStore(zaptest.NewLogger(t), fliptoci.WithBundleDir(dir))
++	store, err := fliptoci.NewStore(zaptest.NewLogger(t), dir)
+ 	require.NoError(t, err)
+ 
+ 	ref, err := fliptoci.ParseReference(fmt.Sprintf("flipt://local/%s:latest", repo))

@@ -1,0 +1,415 @@
+diff --git a/gost/ubuntu.go b/gost/ubuntu.go
+index 5e150ba..034dcc3 100644
+--- a/gost/ubuntu.go
++++ b/gost/ubuntu.go
+@@ -5,8 +5,10 @@ package gost
+ 
+ import (
+ 	"encoding/json"
++	"regexp"
+ 	"strings"
+ 
++	debver "github.com/knqyf263/go-deb-version"
+ 	"golang.org/x/xerrors"
+ 
+ 	"github.com/future-architect/vuls/logging"
+@@ -35,6 +37,163 @@ func (ubu Ubuntu) supported(version string) bool {
+ 	return ok
+ }
+ 
++// cveContent is a struct combining converted CVE content with fix statuses
++type cveContent struct {
++	cveContent  models.CveContent
++	fixStatuses models.PackageFixStatuses
++}
++
++// convertToModel converts gost model to vuls model
++func convertToModel(cve *gostmodels.UbuntuCVE) *models.CveContent {
++	references := []models.Reference{}
++	for _, r := range cve.References {
++		if strings.Contains(r.Reference, "https://cve.mitre.org/cgi-bin/cvename.cgi?name=") {
++			references = append(references, models.Reference{Source: "CVE", Link: r.Reference})
++		} else {
++			references = append(references, models.Reference{Link: r.Reference})
++		}
++	}
++
++	for _, b := range cve.Bugs {
++		references = append(references, models.Reference{Source: "Bug", Link: b.Bug})
++	}
++
++	for _, u := range cve.Upstreams {
++		for _, upstreamLink := range u.UpstreamLinks {
++			references = append(references, models.Reference{Source: "UPSTREAM", Link: upstreamLink.Link})
++		}
++	}
++
++	return &models.CveContent{
++		Type:          models.UbuntuAPI,
++		CveID:         cve.Candidate,
++		Summary:       cve.Description,
++		Cvss2Severity: cve.Priority,
++		Cvss3Severity: cve.Priority,
++		SourceLink:    "https://ubuntu.com/security/" + cve.Candidate,
++		References:    references,
++		Published:     cve.PublicDate,
++	}
++}
++
++// isKernelSourcePackage checks if the source package is a kernel source package
++func isKernelSourcePackage(srcPkgName string) bool {
++	return strings.HasPrefix(srcPkgName, "linux-meta") ||
++		strings.HasPrefix(srcPkgName, "linux-signed") ||
++		srcPkgName == "linux"
++}
++
++var linuxMetaVersionRegex = regexp.MustCompile(`^(\d+\.\d+\.\d+)-(\d+)$`)
++
++// normalizeLinuxMetaVersion rewrites a patched version of the form <prefix>-<number>
++// to <prefix>.<number> for linux-meta packages
++func normalizeLinuxMetaVersion(version string) string {
++	matches := linuxMetaVersionRegex.FindStringSubmatch(version)
++	if matches != nil {
++		return matches[1] + "." + matches[2]
++	}
++	return version
++}
++
++// detect processes candidate CVEs for a source package and returns CVE contents with fix statuses
++func detect(candidateCVEs map[string]gostmodels.UbuntuCVE, isFixed bool, srcPkg models.SrcPackage, runningKernelBinary string) []cveContent {
++	var result []cveContent
++
++	// Determine which binaries to report
++	var binNames []string
++	if isKernelSourcePackage(srcPkg.Name) && runningKernelBinary != "" {
++		// For kernel sources, only report the binary matching runningKernelBinary
++		binNames = []string{runningKernelBinary}
++	} else {
++		// For non-kernel sources, report all binary names
++		binNames = srcPkg.BinaryNames
++	}
++
++	// Determine which patches to consider based on fix status
++	expectedStatus := ""
++	if isFixed {
++		expectedStatus = "released"
++	} else {
++		expectedStatus = "open"
++	}
++
++	// Process each candidate CVE
++	for _, cve := range candidateCVEs {
++		content := convertToModel(&cve)
++		fixStatuses := models.PackageFixStatuses{}
++		found := false
++
++		// Process all patches (already scoped to source package, so consider all)
++		for _, patch := range cve.Patches {
++			// Process all release patches for this patch
++			for _, releasePatch := range patch.ReleasePatches {
++				if releasePatch.Status != expectedStatus {
++					continue
++				}
++
++				if isFixed {
++					// For fixed CVEs, check if the patched version is strictly greater than source version
++					patchedVersion := releasePatch.Note
++					var effectivePatchedVersion string
++
++					if strings.HasPrefix(srcPkg.Name, "linux-meta") {
++						effectivePatchedVersion = normalizeLinuxMetaVersion(patchedVersion)
++					} else {
++						effectivePatchedVersion = patchedVersion
++					}
++
++					if effectivePatchedVersion != "" {
++						srcVer, err1 := debver.NewVersion(srcPkg.Version)
++						patchVer, err2 := debver.NewVersion(effectivePatchedVersion)
++						if err1 == nil && err2 == nil {
++							if srcVer.LessThan(patchVer) {
++								// Patched version is newer - include this CVE
++								for _, binName := range binNames {
++									fixStatuses = append(fixStatuses, models.PackageFixStatus{
++										Name:    binName,
++										FixedIn: effectivePatchedVersion,
++									})
++								}
++								found = true
++							}
++							// If patch version <= source version, skip (no entry)
++						} else if len(binNames) > 0 {
++							// If we can't parse versions, still report with the patched version
++							for _, binName := range binNames {
++								fixStatuses = append(fixStatuses, models.PackageFixStatus{
++									Name:    binName,
++									FixedIn: patchedVersion,
++								})
++							}
++							found = true
++						}
++					}
++				} else {
++					// For open CVEs, report each reported binary as not fixed yet
++					for _, binName := range binNames {
++						fixStatuses = append(fixStatuses, models.PackageFixStatus{
++							Name:        binName,
++							FixState:    "open",
++							NotFixedYet: true,
++						})
++					}
++					found = true
++				}
++			}
++		}
++
++		// Only include CVE if it has at least one fix status entry
++		if found && len(fixStatuses) > 0 {
++			result = append(result, cveContent{
++				cveContent:  *content,
++				fixStatuses: fixStatuses,
++			})
++		}
++	}
++
++	return result
++}
++
+ // DetectCVEs fills cve information that has in Gost
+ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error) {
+ 	ubuReleaseVer := strings.Replace(r.Release, ".", "", 1)
+@@ -59,6 +218,7 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 
+ 	packCvesList := []packCves{}
+ 	if ubu.driver == nil {
++		// Unfixed CVEs via HTTP
+ 		url, err := util.URLPathJoin(ubu.baseURL, "ubuntu", ubuReleaseVer, "pkgs")
+ 		if err != nil {
+ 			return 0, xerrors.Errorf("Failed to join URLPath. err: %w", err)
+@@ -73,17 +233,42 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 			if err := json.Unmarshal([]byte(res.json), &ubuCves); err != nil {
+ 				return 0, xerrors.Errorf("Failed to unmarshal json. err: %w", err)
+ 			}
+-			cves := []models.CveContent{}
+-			for _, ubucve := range ubuCves {
+-				cves = append(cves, *ubu.ConvertToModel(&ubucve))
++
++			isSrcPack := res.request.isSrcPack
++			packName := res.request.packName
++
++			if isSrcPack {
++				srcPkg := models.SrcPackage{}
++				if sp, ok := r.SrcPackages[packName]; ok {
++					srcPkg = sp
++				}
++				cveContents := detect(ubuCves, false, srcPkg, linuxImage)
++				cves := []models.CveContent{}
++				fixes := models.PackageFixStatuses{}
++				for _, cc := range cveContents {
++					cves = append(cves, cc.cveContent)
++					fixes = append(fixes, cc.fixStatuses...)
++				}
++				packCvesList = append(packCvesList, packCves{
++					packName:  packName,
++					isSrcPack: isSrcPack,
++					cves:      cves,
++					fixes:     fixes,
++				})
++			} else {
++				cves := []models.CveContent{}
++				for _, ubucve := range ubuCves {
++					cves = append(cves, *convertToModel(&ubucve))
++				}
++				packCvesList = append(packCvesList, packCves{
++					packName:  packName,
++					isSrcPack: isSrcPack,
++					cves:      cves,
++				})
+ 			}
+-			packCvesList = append(packCvesList, packCves{
+-				packName:  res.request.packName,
+-				isSrcPack: res.request.isSrcPack,
+-				cves:      cves,
+-			})
+ 		}
+ 	} else {
++		// Get unfixed CVEs
+ 		for _, pack := range r.Packages {
+ 			ubuCves, err := ubu.driver.GetUnfixedCvesUbuntu(ubuReleaseVer, pack.Name)
+ 			if err != nil {
+@@ -91,7 +276,7 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 			}
+ 			cves := []models.CveContent{}
+ 			for _, ubucve := range ubuCves {
+-				cves = append(cves, *ubu.ConvertToModel(&ubucve))
++				cves = append(cves, *convertToModel(&ubucve))
+ 			}
+ 			packCvesList = append(packCvesList, packCves{
+ 				packName:  pack.Name,
+@@ -100,20 +285,63 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 			})
+ 		}
+ 
+-		// SrcPack
++		// Get unfixed CVEs for source packages
+ 		for _, pack := range r.SrcPackages {
+ 			ubuCves, err := ubu.driver.GetUnfixedCvesUbuntu(ubuReleaseVer, pack.Name)
+ 			if err != nil {
+ 				return 0, xerrors.Errorf("Failed to get Unfixed CVEs For SrcPackage. err: %w", err)
+ 			}
++			cveContents := detect(ubuCves, false, pack, linuxImage)
++			cves := []models.CveContent{}
++			fixes := models.PackageFixStatuses{}
++			for _, cc := range cveContents {
++				cves = append(cves, cc.cveContent)
++				fixes = append(fixes, cc.fixStatuses...)
++			}
++			packCvesList = append(packCvesList, packCves{
++				packName:  pack.Name,
++				isSrcPack: true,
++				cves:      cves,
++				fixes:     fixes,
++			})
++		}
++
++		// Get fixed CVEs
++		// Packages
++		for _, pack := range r.Packages {
++			ubuCves, err := ubu.driver.GetFixedCvesUbuntu(ubuReleaseVer, pack.Name)
++			if err != nil {
++				return 0, xerrors.Errorf("Failed to get Fixed CVEs For Package. err: %w", err)
++			}
+ 			cves := []models.CveContent{}
+ 			for _, ubucve := range ubuCves {
+-				cves = append(cves, *ubu.ConvertToModel(&ubucve))
++				cves = append(cves, *convertToModel(&ubucve))
++			}
++			packCvesList = append(packCvesList, packCves{
++				packName:  pack.Name,
++				isSrcPack: false,
++				cves:      cves,
++			})
++		}
++
++		// Source packages
++		for _, pack := range r.SrcPackages {
++			ubuCves, err := ubu.driver.GetFixedCvesUbuntu(ubuReleaseVer, pack.Name)
++			if err != nil {
++				return 0, xerrors.Errorf("Failed to get Fixed CVEs For SrcPackage. err: %w", err)
++			}
++			cveContents := detect(ubuCves, true, pack, linuxImage)
++			cves := []models.CveContent{}
++			fixes := models.PackageFixStatuses{}
++			for _, cc := range cveContents {
++				cves = append(cves, cc.cveContent)
++				fixes = append(fixes, cc.fixStatuses...)
+ 			}
+ 			packCvesList = append(packCvesList, packCves{
+ 				packName:  pack.Name,
+ 				isSrcPack: true,
+ 				cves:      cves,
++				fixes:     fixes,
+ 			})
+ 		}
+ 	}
+@@ -121,7 +349,7 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 	delete(r.Packages, "linux")
+ 
+ 	for _, p := range packCvesList {
+-		for _, cve := range p.cves {
++		for i, cve := range p.cves {
+ 			v, ok := r.ScannedCves[cve.CveID]
+ 			if ok {
+ 				if v.CveContents == nil {
+@@ -138,65 +366,44 @@ func (ubu Ubuntu) DetectCVEs(r *models.ScanResult, _ bool) (nCVEs int, err error
+ 				nCVEs++
+ 			}
+ 
+-			names := []string{}
+-			if p.isSrcPack {
+-				if srcPack, ok := r.SrcPackages[p.packName]; ok {
+-					for _, binName := range srcPack.BinaryNames {
+-						if _, ok := r.Packages[binName]; ok {
+-							names = append(names, binName)
++			// Use fixes from detect if available, otherwise fall back to old behavior
++			if len(p.fixes) > 0 && i < len(p.fixes) {
++				v.AffectedPackages = v.AffectedPackages.Store(p.fixes[i])
++			} else {
++				// Old fallback: for unfixed CVEs (when no fixes are present)
++				names := []string{}
++				if p.isSrcPack {
++					if srcPack, ok := r.SrcPackages[p.packName]; ok {
++						for _, binName := range srcPack.BinaryNames {
++							if _, ok := r.Packages[binName]; ok {
++								names = append(names, binName)
++							}
+ 						}
+ 					}
+-				}
+-			} else {
+-				if p.packName == "linux" {
+-					names = append(names, linuxImage)
+ 				} else {
+-					names = append(names, p.packName)
++					if p.packName == "linux" {
++						names = append(names, linuxImage)
++					} else {
++						names = append(names, p.packName)
++					}
+ 				}
+-			}
+ 
+-			for _, name := range names {
+-				v.AffectedPackages = v.AffectedPackages.Store(models.PackageFixStatus{
+-					Name:        name,
+-					FixState:    "open",
+-					NotFixedYet: true,
+-				})
++				for _, name := range names {
++					v.AffectedPackages = v.AffectedPackages.Store(models.PackageFixStatus{
++						Name:        name,
++						FixState:    "open",
++						NotFixedYet: true,
++					})
++				}
+ 			}
++
+ 			r.ScannedCves[cve.CveID] = v
+ 		}
+ 	}
+ 	return nCVEs, nil
+ }
+ 
+-// ConvertToModel converts gost model to vuls model
++// ConvertToModel converts gost model to vuls model (for backwards compatibility)
+ func (ubu Ubuntu) ConvertToModel(cve *gostmodels.UbuntuCVE) *models.CveContent {
+-	references := []models.Reference{}
+-	for _, r := range cve.References {
+-		if strings.Contains(r.Reference, "https://cve.mitre.org/cgi-bin/cvename.cgi?name=") {
+-			references = append(references, models.Reference{Source: "CVE", Link: r.Reference})
+-		} else {
+-			references = append(references, models.Reference{Link: r.Reference})
+-		}
+-	}
+-
+-	for _, b := range cve.Bugs {
+-		references = append(references, models.Reference{Source: "Bug", Link: b.Bug})
+-	}
+-
+-	for _, u := range cve.Upstreams {
+-		for _, upstreamLink := range u.UpstreamLinks {
+-			references = append(references, models.Reference{Source: "UPSTREAM", Link: upstreamLink.Link})
+-		}
+-	}
+-
+-	return &models.CveContent{
+-		Type:          models.UbuntuAPI,
+-		CveID:         cve.Candidate,
+-		Summary:       cve.Description,
+-		Cvss2Severity: cve.Priority,
+-		Cvss3Severity: cve.Priority,
+-		SourceLink:    "https://ubuntu.com/security/" + cve.Candidate,
+-		References:    references,
+-		Published:     cve.PublicDate,
+-	}
++	return convertToModel(cve)
+ }

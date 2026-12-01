@@ -1,0 +1,99 @@
+{
+ "suite": "a3",
+ "run": "run4_v3a_fresh_handoff_stopped",
+ "source": "COMPSCI-2680/assignment3/starter_code/local_runs/run4_v3a_fresh_handoff_stopped",
+ "dispatcher_log": "run_logs.moved/sequence.log",
+ "imported_at": "2026-11-30T21:29:32+00:00",
+ "tasks": {
+  "0": {
+   "instance": "instance_internetarchive__openlibrary-53d376b148897466bb86d5accb51912bbbe9a8ed-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 4,
+     "total": 8,
+     "resolved": false
+    }
+   ],
+   "outcome": null,
+   "failing": null,
+   "total": null,
+   "outcome_source": "never finished",
+   "has_trace": true,
+   "patch_source": "pro_eval.moved/0/replay/model.patch"
+  },
+  "1": {
+   "instance": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 1,
+     "total": 2,
+     "resolved": false
+    }
+   ],
+   "outcome": null,
+   "failing": null,
+   "total": null,
+   "outcome_source": "never finished",
+   "has_trace": true,
+   "patch_source": "pro_eval.moved/1/replay/model.patch"
+  },
+  "2": {
+   "instance": "instance_future-architect__vuls-5af1a227339e46c7abf3f2815e4c636a0c01098e",
+   "attempts": [],
+   "outcome": null,
+   "failing": null,
+   "total": null,
+   "outcome_source": "never finished",
+   "has_trace": true,
+   "patch_source": null
+  },
+  "3": {
+   "instance": "instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 2,
+     "total": 5,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 2,
+     "total": 5,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 2,
+   "total": 5,
+   "outcome_source": "sequence.log: DONE line",
+   "has_trace": true,
+   "patch_source": "pro_eval.moved/3/replay/model.patch"
+  },
+  "4": {
+   "instance": "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 3,
+     "total": 61,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 3,
+     "total": 61,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 3,
+   "total": 61,
+   "outcome_source": "sequence.log: DONE line",
+   "has_trace": true,
+   "patch_source": "pro_eval.moved/4/replay/model.patch"
+  }
+ }
+}

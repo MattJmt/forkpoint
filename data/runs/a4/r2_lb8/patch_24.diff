@@ -1,0 +1,84 @@
+diff --git a/log/formatters.go b/log/formatters.go
+index 5cc1ca41..05bb4193 100644
+--- a/log/formatters.go
++++ b/log/formatters.go
+@@ -1,10 +1,52 @@
+ package log
+ 
+ import (
++	"io"
+ 	"strings"
+ 	"time"
+ )
+ 
++// crlfWriter wraps a writer so that bare line feeds are converted to CRLF
++// on write. A bare line feed is a '\n' not immediately preceded by '\r'.
++// Existing CRLF sequences are passed through unchanged, even when split
++// across separate Write calls.
++type crlfWriter struct {
++	w io.Writer
++	// prevIsCR records whether the previous byte written was a '\r'
++	prevIsCR bool
++}
++
++// Write writes p to the underlying writer, converting any bare '\n' to '\r\n'.
++// It returns the number of bytes read from p (len(p)) and a nil error on success.
++func (c *crlfWriter) Write(p []byte) (n int, err error) {
++	if len(p) == 0 {
++		return 0, nil
++	}
++
++	output := make([]byte, 0, len(p)+len(p)/2) // approximate upper bound
++
++	for i := 0; i < len(p); i++ {
++		b := p[i]
++		if b == '\n' && !c.prevIsCR {
++			// Prepend '\r' before '\n' since it's a bare line feed
++			output = append(output, '\r')
++		}
++		c.prevIsCR = (b == '\r')
++		output = append(output, b)
++	}
++
++	n, err = c.w.Write(output)
++	return len(p), err
++}
++
++// CRLFWriter returns a new io.Writer that wraps the given writer and converts
++// bare line feeds ('\n' not preceded by '\r') to CRLF ('\r\n'). Existing CRLF
++// sequences are passed through unchanged, including when split across separate
++// Write calls.
++func CRLFWriter(w io.Writer) io.Writer {
++	return &crlfWriter{w: w, prevIsCR: false}
++}
++
+ func ShortDur(d time.Duration) string {
+ 	var s string
+ 	switch {
+diff --git a/log/log.go b/log/log.go
+index fdb29595..3d6bd62f 100644
+--- a/log/log.go
++++ b/log/log.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/http"
+ 	"os"
+ 	"reflect"
+@@ -153,6 +154,14 @@ func SetDefaultLogger(l *logrus.Logger) {
+ 	defaultLogger = l
+ }
+ 
++// SetOutput sets the writer that the default logger sends its output to.
++// The writer is wrapped so that bare '\n' bytes are converted to '\r\n'
++// on write, while preserving existing '\r\n' sequences (including across
++// separate Write calls).
++func SetOutput(w io.Writer) {
++	defaultLogger.Out = CRLFWriter(w)
++}
++
+ func CurrentLevel() Level {
+ 	return currentLevel
+ }

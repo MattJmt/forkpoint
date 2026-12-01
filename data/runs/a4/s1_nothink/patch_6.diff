@@ -1,0 +1,161 @@
+diff --git a/integration/helpers.go b/integration/helpers.go
+index 0e542361d..288e215e7 100644
+--- a/integration/helpers.go
++++ b/integration/helpers.go
+@@ -1124,6 +1124,13 @@ type ClientConfig struct {
+ 	Interactive bool
+ }
+ 
++func (c ClientConfig) convertForwardAgent() client.AgentForwardingMode {
++	if c.ForwardAgent {
++		return client.ForwardAgentLocal
++	}
++	return client.ForwardAgentNo
++}
++
+ // NewClientWithCreds creates client with credentials
+ func (i *TeleInstance) NewClientWithCreds(cfg ClientConfig, creds UserCreds) (tc *client.TeleportClient, err error) {
+ 	clt, err := i.NewUnauthenticatedClient(cfg)
+@@ -1170,7 +1177,7 @@ func (i *TeleInstance) NewUnauthenticatedClient(cfg ClientConfig) (tc *client.Te
+ 		InsecureSkipVerify: true,
+ 		KeysDir:            keyDir,
+ 		SiteName:           cfg.Cluster,
+-		ForwardAgent:       cfg.ForwardAgent,
++		ForwardAgent:       cfg.convertForwardAgent(),
+ 		Labels:             cfg.Labels,
+ 		WebProxyAddr:       webProxyAddr,
+ 		SSHProxyAddr:       sshProxyAddr,
+diff --git a/lib/client/api.go b/lib/client/api.go
+index a9eafc37f..fd557bc09 100644
+--- a/lib/client/api.go
++++ b/lib/client/api.go
+@@ -77,6 +77,15 @@ const (
+ 	AddKeysToAgentOnly = "only"
+ )
+ 
++// AgentForwardingMode represents the SSH agent forwarding mode for a Teleport client.
++type AgentForwardingMode int
++
++const (
++	ForwardAgentNo AgentForwardingMode = iota // disable agent forwarding
++	ForwardAgentYes                           // forward the system SSH agent
++	ForwardAgentLocal                         // forward the internal tsh agent
++)
++
+ var AllAddKeysOptions = []string{AddKeysToAgentAuto, AddKeysToAgentNo, AddKeysToAgentYes, AddKeysToAgentOnly}
+ 
+ // ValidateAgentKeyOption validates that a string is a valid option for the AddKeysToAgent parameter.
+@@ -202,7 +211,7 @@ type Config struct {
+ 	Agent agent.Agent
+ 
+ 	// ForwardAgent is used by the client to request agent forwarding from the server.
+-	ForwardAgent bool
++	ForwardAgent AgentForwardingMode
+ 
+ 	// AuthMethods are used to login into the cluster. If specified, the client will
+ 	// use them in addition to certs stored in its local agent (from disk)
+diff --git a/lib/client/session.go b/lib/client/session.go
+index 460a27558..dfb21e1c4 100644
+--- a/lib/client/session.go
++++ b/lib/client/session.go
+@@ -186,7 +186,7 @@ func (ns *NodeSession) createServerSession() (*ssh.Session, error) {
+ 	// if agent forwarding was requested (and we have a agent to forward),
+ 	// forward the agent to endpoint.
+ 	tc := ns.nodeClient.Proxy.teleportClient
+-	if tc.ForwardAgent && tc.localAgent.Agent != nil {
++	if tc.ForwardAgent != ForwardAgentNo && tc.localAgent.Agent != nil {
+ 		err = agent.ForwardToAgent(ns.nodeClient.Client, tc.localAgent.Agent)
+ 		if err != nil {
+ 			return nil, trace.Wrap(err)
+diff --git a/lib/web/terminal.go b/lib/web/terminal.go
+index 831a9e078..d62d1884f 100644
+--- a/lib/web/terminal.go
++++ b/lib/web/terminal.go
+@@ -258,7 +258,7 @@ func (t *TerminalHandler) makeClient(ws *websocket.Conn) (*client.TeleportClient
+ 	// communicate over the websocket.
+ 	stream := t.asTerminalStream(ws)
+ 
+-	clientConfig.ForwardAgent = true
++	clientConfig.ForwardAgent = client.ForwardAgentLocal
+ 	clientConfig.HostLogin = t.params.Login
+ 	clientConfig.Namespace = t.params.Namespace
+ 	clientConfig.Stdout = stream
+diff --git a/tool/tsh/options.go b/tool/tsh/options.go
+index 419a2a2ca..d125d122b 100644
+--- a/tool/tsh/options.go
++++ b/tool/tsh/options.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/gravitational/teleport/lib/client"
+ 	"github.com/gravitational/teleport/lib/utils"
+ 
+ 	"github.com/gravitational/trace"
+@@ -53,7 +54,7 @@ var AllOptions = map[string]map[string]bool{
+ 	"EscapeChar":                       map[string]bool{},
+ 	"ExitOnForwardFailure":             map[string]bool{},
+ 	"FingerprintHash":                  map[string]bool{},
+-	"ForwardAgent":                     map[string]bool{"yes": true, "no": true},
++	"ForwardAgent":                     map[string]bool{"yes": true, "no": true, "local": true},
+ 	"ForwardX11":                       map[string]bool{},
+ 	"ForwardX11Timeout":                map[string]bool{},
+ 	"ForwardX11Trusted":                map[string]bool{},
+@@ -122,8 +123,8 @@ type Options struct {
+ 
+ 	// ForwardAgent specifies whether the connection to the authentication
+ 	// agent will be forwarded to the remote machine. Supported option values
+-	// are "yes" and "no".
+-	ForwardAgent bool
++	// are "yes", "no", and "local".
++	ForwardAgent client.AgentForwardingMode
+ 
+ 	// RequestTTY specifies whether to request a pseudo-tty for the session.
+ 	// Supported option values are "yes" and "no".
+@@ -141,6 +142,7 @@ func parseOptions(opts []string) (Options, error) {
+ 	options := Options{
+ 		StrictHostKeyChecking: true,
+ 		AddKeysToAgent:        true,
++		ForwardAgent:          client.ForwardAgentNo,
+ 	}
+ 
+ 	for _, o := range opts {
+@@ -168,7 +170,14 @@ func parseOptions(opts []string) (Options, error) {
+ 		case "AddKeysToAgent":
+ 			options.AddKeysToAgent = utils.AsBool(value)
+ 		case "ForwardAgent":
+-			options.ForwardAgent = utils.AsBool(value)
++			switch value {
++			case "yes":
++				options.ForwardAgent = client.ForwardAgentYes
++			case "no":
++				options.ForwardAgent = client.ForwardAgentNo
++			case "local":
++				options.ForwardAgent = client.ForwardAgentLocal
++			}
+ 		case "RequestTTY":
+ 			options.RequestTTY = utils.AsBool(value)
+ 		case "StrictHostKeyChecking":
+diff --git a/tool/tsh/tsh.go b/tool/tsh/tsh.go
+index bb566487e..8d433357c 100644
+--- a/tool/tsh/tsh.go
++++ b/tool/tsh/tsh.go
+@@ -1728,9 +1728,15 @@ func makeClient(cf *CLIConf, useProfileLogin bool) (*client.TeleportClient, erro
+ 		c.AuthConnector = cf.AuthConnector
+ 	}
+ 
+-	// If agent forwarding was specified on the command line enable it.
+-	if cf.ForwardAgent || options.ForwardAgent {
+-		c.ForwardAgent = true
++	// If agent forwarding was specified on the command line or via options, enable it.
++	if cf.ForwardAgent || options.ForwardAgent != client.ForwardAgentNo {
++		if cf.ForwardAgent {
++			// -A flag: forward the system SSH agent (OpenSSH-compatible yes)
++			c.ForwardAgent = client.ForwardAgentYes
++		} else {
++			// ForwardAgent was set via -o option
++			c.ForwardAgent = options.ForwardAgent
++		}
+ 	}
+ 
+ 	// If the caller does not want to check host keys, pass in a insecure host

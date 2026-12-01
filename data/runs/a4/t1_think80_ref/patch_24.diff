@@ -1,0 +1,84 @@
+diff --git a/log/formatters.go b/log/formatters.go
+index 5cc1ca41..f93b2843 100644
+--- a/log/formatters.go
++++ b/log/formatters.go
+@@ -1,6 +1,7 @@
+ package log
+ 
+ import (
++	"io"
+ 	"strings"
+ 	"time"
+ )
+@@ -22,3 +23,47 @@ func ShortDur(d time.Duration) string {
+ 	s = strings.TrimSuffix(s, "0s")
+ 	return strings.TrimSuffix(s, "0m")
+ }
++
++// crlfWriter wraps an io.Writer and ensures all line feeds are written as
++// carriage return + line feed pairs. A bare \n becomes \r\n, while an
++// existing \r\n is passed through unchanged. State is tracked across
++// separate Write calls so that a \r at the end of one call followed by a
++// \n at the start of the next is treated as an already-complete CRLF pair.
++type crlfWriter struct {
++	w    io.Writer
++	last byte // last byte written, used to track state across calls
++}
++
++func (c *crlfWriter) Write(p []byte) (n int, err error) {
++	n = len(p)
++	if len(p) == 0 {
++		return
++	}
++
++	buf := make([]byte, 0, len(p)+1)
++	for i := 0; i < len(p); i++ {
++		// Skip inserting \r before \n if this \n is preceded by \r (either
++		// in the current buffer or in a previous Write call).
++		if p[i] == '\n' {
++			if i > 0 && p[i-1] == '\r' {
++				// already-paired CRLF in same write
++			} else if i == 0 && c.last == '\r' {
++				// CRLF split across writes
++			} else {
++				buf = append(buf, '\r')
++			}
++		}
++		buf = append(buf, p[i])
++	}
++	c.last = p[len(p)-1]
++	_, err = c.w.Write(buf)
++	return
++}
++
++// CRLFWriter wraps a writer so that bare \n bytes are converted to \r\n on
++// write, while preserving existing \r\n sequences (including when split
++// across separate Write calls).  The conversion is unconditional and
++// platform-agnostic.
++func CRLFWriter(w io.Writer) io.Writer {
++	return &crlfWriter{w: w}
++}
+diff --git a/log/log.go b/log/log.go
+index fdb29595..6dd3c3d5 100644
+--- a/log/log.go
++++ b/log/log.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/http"
+ 	"os"
+ 	"reflect"
+@@ -315,3 +316,11 @@ func init() {
+ 	}
+ 	rootPath = strings.TrimSuffix(file, "log/log.go")
+ }
++
++// SetOutput sets the writer that the default logger sends its output to.
++// The writer is wrapped so that bare \n bytes are converted to \r\n on
++// write, while preserving existing \r\n sequences (including across
++// separate Write calls).
++func SetOutput(w io.Writer) {
++	defaultLogger.Out = CRLFWriter(w)
++}

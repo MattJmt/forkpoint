@@ -1,0 +1,524 @@
+{
+ "suite": "a4",
+ "run": "s1_nothink",
+ "source": "COMPSCI-2680/assignment4/runs/s1_nothink",
+ "dispatcher_log": "run_all_stdout.log",
+ "imported_at": "2026-11-30T21:29:33+00:00",
+ "tasks": {
+  "0": {
+   "instance": "instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 2,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 2,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_0.diff"
+  },
+  "1": {
+   "instance": "instance_flipt-io__flipt-84806a178447e766380cc66b14dee9c6eeb534f4",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 2,
+     "total": 9,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 2,
+     "total": 9,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 2,
+   "total": 9,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_1.diff"
+  },
+  "2": {
+   "instance": "instance_flipt-io__flipt-8bd3604dc54b681f1f0f7dd52cbc70b3024184b6",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 7,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 7,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_2.diff"
+  },
+  "3": {
+   "instance": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 4,
+     "total": 4,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 4,
+     "total": 4,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 4,
+   "total": 4,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_3.diff"
+  },
+  "4": {
+   "instance": "instance_gravitational__teleport-6eaaf3a27e64f4ef4ef855bd35d7ec338cf17460-v626ec2a48416b10a88641359a169d99e935ff037",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 2,
+     "total": 3,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 2,
+     "total": 3,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 2,
+   "total": 3,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_4.diff"
+  },
+  "5": {
+   "instance": "instance_gravitational__teleport-b5d8169fc0a5e43fee2616c905c6d32164654dc6",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 5,
+     "total": 5,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 5,
+     "total": 5,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 5,
+   "total": 5,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_5.diff"
+  },
+  "6": {
+   "instance": "instance_gravitational__teleport-769b4b5eec7286b7b14e179f2cc52e6b15d2d9f3-v626ec2a48416b10a88641359a169d99e935ff037",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 8,
+     "total": 8,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 0,
+     "total": 8,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 8,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_6.diff"
+  },
+  "7": {
+   "instance": "instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 3,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 3,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_7.diff"
+  },
+  "8": {
+   "instance": "instance_future-architect__vuls-e6c0da61324a0c04026ffd1c031436ee2be9503a",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 6,
+     "total": 7,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 6,
+     "total": 7,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 6,
+   "total": 7,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_8.diff"
+  },
+  "9": {
+   "instance": "instance_future-architect__vuls-83bcca6e669ba2e4102f26c4a2b52f78c7861f1a",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 25,
+     "total": 29,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 25,
+     "total": 29,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 25,
+   "total": 29,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_9.diff"
+  },
+  "10": {
+   "instance": "instance_future-architect__vuls-030b2e03525d68d74cb749959aac2d7f3fc0effa",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 3,
+     "total": 7,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 0,
+     "total": 7,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 7,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_10.diff"
+  },
+  "11": {
+   "instance": "instance_future-architect__vuls-ad2edbb8448e2c41a097f1c0b52696c0f6c5924d",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 7,
+     "total": 7,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 0,
+     "total": 7,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 7,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_11.diff"
+  },
+  "12": {
+   "instance": "instance_internetarchive__openlibrary-09865f5fb549694d969f0a8e49b9d204ef1853ca-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 13,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 13,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_12.diff"
+  },
+  "13": {
+   "instance": "instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 4,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 4,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_13.diff"
+  },
+  "14": {
+   "instance": "instance_qutebrowser__qutebrowser-f631cd4422744160d9dcf7a0455da532ce973315-v35616345bb8052ea303186706cec663146f0f184",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 32,
+     "total": 32,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 0,
+     "total": 32,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 32,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_14.diff"
+  },
+  "15": {
+   "instance": "instance_qutebrowser__qutebrowser-394bfaed6544c952c6b3463751abab3176ad4997-vafb3e8e01b31319c66c4e666b8a3b1d8ba55db24",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 70,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 70,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_15.diff"
+  },
+  "16": {
+   "instance": "instance_qutebrowser__qutebrowser-473a15f7908f2bb6d670b0e908ab34a28d8cf7e2-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 365,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 365,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_16.diff"
+  },
+  "17": {
+   "instance": "instance_protonmail__webclients-caf10ba9ab2677761c88522d1ba8ad025779c492",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 6,
+     "total": 6,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 6,
+   "total": 6,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_17.diff"
+  },
+  "18": {
+   "instance": "instance_protonmail__webclients-c6f65d205c401350a226bb005f42fac1754b0b5b",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 16,
+     "total": 32,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 32,
+     "total": 32,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 32,
+   "total": 32,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_18.diff"
+  },
+  "19": {
+   "instance": "instance_protonmail__webclients-2f2f6c311c6128fe86976950d3c0c2db07b03921",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 3,
+     "total": 7,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 0,
+     "total": 7,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 7,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_19.diff"
+  },
+  "20": {
+   "instance": "instance_ansible__ansible-935528e22e5283ee3f63a8772830d3d01f55ed8c-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 2,
+     "total": 18,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 2,
+     "total": 18,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 2,
+   "total": 18,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_20.diff"
+  },
+  "21": {
+   "instance": "instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 8,
+     "total": 74,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 8,
+     "total": 74,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 8,
+   "total": 74,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_21.diff"
+  },
+  "22": {
+   "instance": "instance_element-hq__element-web-459df4583e01e4744a52d45446e34183385442d6-vnan",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 156,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 156,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_22.diff"
+  },
+  "23": {
+   "instance": "instance_element-hq__element-web-fe14847bb9bb07cab1b9c6c54335ff22ca5e516a-vnan",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 15,
+     "total": 108,
+     "resolved": false
+    },
+    {
+     "attempt": 1,
+     "failing": 6,
+     "total": 108,
+     "resolved": false
+    }
+   ],
+   "outcome": "FAIL",
+   "failing": 6,
+   "total": 108,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_23.diff"
+  },
+  "24": {
+   "instance": "instance_navidrome__navidrome-9c3b4561652a15846993d477003e111f0df0c585",
+   "attempts": [
+    {
+     "attempt": 0,
+     "failing": 0,
+     "total": 1,
+     "resolved": true
+    }
+   ],
+   "outcome": "PASS",
+   "failing": 0,
+   "total": 1,
+   "outcome_source": "run_all_results.md",
+   "has_trace": true,
+   "patch_source": "model_patch_24.diff"
+  }
+ }
+}

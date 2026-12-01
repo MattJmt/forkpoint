@@ -1,0 +1,159 @@
+# Evaluation protocol
+
+This file fixes how pairs are diagnosed, timed, labelled and scored, before any results exist.
+If the protocol changes, add an entry to the change log at the bottom and report it in the blog
+post.
+
+## Terms
+
+- **Step.** The n-th tool call in a trace, together with its result. Step numbers are the ones in
+  `python3 -m forkpoint show <trace>` and in `work/<pair>/fail.steps.txt`.
+- **Pair.** A passing run and a failing run of the same task.
+- **Decisive step.** The earliest step in the failing run after which the run does not recover,
+  and which explains why its outcome differs from the passing run (proposal, Section 6).
+- **Label.** The decisive step and one cause, recorded once per failing run. Pairs that share a
+  failing run are scored against the same label. A step counts as correct if it falls inside the
+  five-step window centred on the labelled step (step ± 2, clipped to the trace).
+- **Blind label.** A label written in a manual session before any Forkpoint, model or trace-tool
+  output for that failing run has been seen. Only blind labels are used to score accuracy.
+- **Causes.** Pick the one that best explains the different outcome:
+
+  | Cause | Use when |
+  |---|---|
+  | wrong localization | the run works on the wrong file, function or component |
+  | incomplete fix | the right place, but part of the requirement is never implemented |
+  | wrong fix | the right place, but the change is incorrect |
+  | tests misread or not run | the run skips tests, misreads their output, or trusts a broken test command |
+  | budget exhausted | iterations, time or tokens run out before the run finishes its work |
+  | environment error | the sandbox, a tool or the API fails, and the failure decides the outcome |
+  | hand-off failure | a change of model or a new attempt loses or repeats earlier progress |
+
+## Conditions
+
+| Condition | Allowed |
+|---|---|
+| manual | The files in `work/<pair>/` (raw traces, numbered step listings, final patches, gradings), an editor, grep, jq, diff. No language model, trace tool or Forkpoint output. |
+| opus | The above, plus Opus's answer for the pair from condition B2 below (both traces). |
+| forkpoint | The above, plus `forkpoint diff` (terminal report and HTML view). |
+| langsmith / langfuse / docent | The above, plus that tool with both traces loaded. |
+
+## Development set (Assignment 3 local runs)
+
+The development set is fixed: 17 pairs from runs 1 to 5, with 7 distinct failing runs.
+`python3 -m forkpoint plan` lists one timed session per failing run, in a fixed random order
+(seed 2680). The plan includes pairs A and B from the proposal.
+
+1. Do all 7 manual sessions **before** any Forkpoint ranking or Opus answer for these pairs has
+   been seen, and before trying the trace tools. This is the "by-hand workflow, timed first"
+   baseline. These labels are blind.
+2. Run `python3 -m forkpoint session`. It writes the materials to `work/<pair>/` and waits.
+   Opening the folder is not timed. The timer starts when you press Enter.
+3. Diagnose in one sitting. Stop the timer as soon as you can name the step and the cause.
+   Then record your confidence and a one-line reason.
+4. Write the label next, without a timer. Check the answer as long as you need, then save it as
+   it is or edit it.
+5. If a session is interrupted, press Ctrl-C (nothing is saved) and redo it later. Note the
+   interruption in that session's reason. Never edit `data/sessions.csv` by hand.
+
+After the 7 sessions:
+
+- **Second labeller.** A classmate labels 6 development failing runs blind, using the same
+  materials and this file. Agreement means the two labelled steps fall within each other's windows.
+- **Trace-tool capability check.** Pairs A and B go through LangSmith, Langfuse and Docent. The
+  question: does the tool use the passing run to lead to the decisive step? These sessions are
+  recorded with `--condition langsmith` (or langfuse, docent). They are not fresh diagnoses, so the
+  tool flags them and they are reported separately.
+
+Forkpoint's ranking weights and the stretch length k are fitted on the development labels only.
+The Opus prompts may be checked for format errors on development pairs, but their wording is fixed
+before any held-out run.
+
+## Freeze
+
+Before any held-out result is computed, commit Forkpoint and tag the commit `frozen`. Every
+held-out score and session records the commit it ran on. A change to the ranking after the freeze
+is reported as post-hoc and kept out of the headline results.
+
+Blind held-out labelling may begin before the freeze, because held-out labels are never used for
+fitting. They stay in their own file, and no score is computed from them before the freeze.
+
+## Held-out set (Assignment 4 local runs)
+
+The A4 runs use a different model (a self-hosted Qwen3.6-35B-A3B), different harness settings and
+25 different SWE-bench Pro tasks. 20 tasks flip between pass and fail across the 15 graded runs.
+I saw these runs during Assignment 4, but I never diagnosed them pair by pair.
+
+**Draw.** With a fixed, recorded seed, pick 12 of the 20 flipping tasks (more, up to 20, if time
+allows). For each task, draw:
+- an accuracy pair: a random failing run with a random passing run;
+- a pilot pair: a second, different failing run with a random passing run. Only tasks with at
+  least two failing runs are eligible.
+
+**Accuracy set.**
+1. Label each accuracy pair's failing run blind, in a timed manual session (condition `manual`).
+2. After the freeze, run Forkpoint once (it is deterministic) and Opus in all three conditions,
+   three samples each, on every accuracy pair. Score them against the blind labels.
+3. As a secondary analysis, score Forkpoint on every other passing partner of the same failing run.
+
+**Timing pilot.**
+1. Assign each pilot pair one condition (manual, opus, forkpoint) in a seeded, balanced random order.
+2. Diagnose each pilot pair once, timed, under its condition.
+3. Label it right after. Pilot labels made in the opus or forkpoint conditions are not blind, so
+   correctness in those conditions is reported with that caveat, and checked against the transplant
+   result where one exists.
+
+The pilot has one participant (me). It is reported as a pilot, not as a user study.
+
+## Opus conditions (addition B)
+
+Every condition gets the same task statement, the same gradings (final and per attempt), the same
+final patches, the same step numbering and the same answer format: the top 3 decisive-step
+candidates in the failing run, each with a cause from the list above.
+
+| Condition | Trace input |
+|---|---|
+| B1 failing only | The failing trace, every step in full |
+| B2 both | Both traces, every step in full (the proposal's baseline) |
+| B3 condensed | Only the stretches Forkpoint marks as divergent, with a few matched steps of context on each side |
+
+Three samples per condition per pair, at the API's default settings. Record input and output tokens
+and the cost of each call. The prompts live in `prompts/` and are committed before the freeze.
+
+## Patch transplant (addition C)
+
+For each pair, list the files where the two final patches differ. For each such file F:
+1. Build a patch that is the failing patch with its changes to F replaced by the passing patch's
+   changes to F (or with F's changes removed, if the passing run did not touch F).
+2. Grade it with the offline grader for that suite
+   (`evaluation_scripts/evaluate_one.sh <task> <patch>`): a pristine container, no network, hidden
+   tests.
+3. F is **causal** if the transplanted patch resolves the task.
+
+Transplant results are a label-free check. They are used to:
+- check that labels with a patch-content cause (wrong localization, incomplete fix, wrong fix)
+  point at a step that edits, or fails to edit, a causal file;
+- score file-level accuracy for Forkpoint and Opus.
+
+They do not apply to budget, environment or hand-off failures. Pairs where no single-file
+transplant resolves the task are reported as such.
+
+## Metrics
+
+- Top-1 and top-3 step accuracy against the blind label window.
+- File-level accuracy against the transplant results.
+- Timing pilot: time to answer, and correctness, per condition.
+- Tokens, cost and running time per pair.
+- Ablations: alignment versus a plain text diff of the tool calls, the signal groups used, and the
+  ranking rule.
+
+Headline numbers use held-out accuracy pairs only. Per-pair results are published alongside the
+medians.
+
+## Change log
+
+- 2026-11-30: First version. Changes against the proposal:
+  - The held-out set comes from existing A4 runs.
+  - Labels belong to failing runs.
+  - Held-out labels are blind, and timing is a separate pilot.
+  - Opus runs in three conditions.
+  - The patch-transplant check is added.

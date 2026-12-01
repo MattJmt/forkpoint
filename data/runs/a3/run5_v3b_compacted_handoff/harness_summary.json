@@ -1,0 +1,40 @@
+{
+ "model": "standard",
+ "retry_model": "expert",
+ "spend_usd": {
+  "standard": 0.1814,
+  "expert": 1.8022
+ },
+ "tasks": {
+  "0": {
+   "passed": false,
+   "evaluations": 2,
+   "iterations": 100,
+   "seconds": 807
+  },
+  "1": {
+   "passed": false,
+   "evaluations": 2,
+   "iterations": 115,
+   "seconds": 833
+  },
+  "2": {
+   "passed": true,
+   "evaluations": 2,
+   "iterations": 89,
+   "seconds": 2186
+  },
+  "3": {
+   "passed": true,
+   "evaluations": 1,
+   "iterations": 80,
+   "seconds": 516
+  },
+  "4": {
+   "passed": false,
+   "evaluations": 2,
+   "iterations": 115,
+   "seconds": 992
+  }
+ }
+}

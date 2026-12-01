@@ -1,0 +1,59 @@
+diff --git a/lib/ansible/plugins/connection/ssh.py b/lib/ansible/plugins/connection/ssh.py
+index 29a218c090..ec2e1b9edc 100644
+--- a/lib/ansible/plugins/connection/ssh.py
++++ b/lib/ansible/plugins/connection/ssh.py
+@@ -262,6 +262,18 @@ DOCUMENTATION = '''
+         vars:
+           - name: ansible_scp_if_ssh
+             version_added: '2.7'
++      ssh_transfer_method:
++        description:
++          - "Preferred method to use when transferring files over ssh"
++          - When set to smart, Ansible will try them until one succeeds or they all fail
++          - If set to True, it will force 'scp', if False it will use 'sftp'
++        type: str
++        choices: ['smart', 'sftp', 'scp', 'piped']
++        env: [{name: ANSIBLE_SSH_TRANSFER_METHOD}]
++        ini:
++          - {key: transfer_method, section: ssh_connection}
++        vars:
++          - name: ansible_ssh_transfer_method
+       use_tty:
+         version_added: '2.5'
+         default: 'yes'
+@@ -326,8 +338,6 @@ def _handle_error(remaining_retries, command, return_tuple, no_log, host, displa
+         # Error 5 is invalid/incorrect password. Raise an exception to prevent retries from locking the account.
+         if return_tuple[0] == 5:
+             msg = 'Invalid/incorrect username/password. Skipping remaining {0} retries to prevent account lockout:'.format(remaining_retries)
+-            if remaining_retries <= 0:
+-                msg = 'Invalid/incorrect password:'
+             if no_log:
+                 msg = '{0} <error censored due to no log>'.format(msg)
+             else:
+@@ -388,7 +398,7 @@ def _ssh_retry(func):
+     """
+     @wraps(func)
+     def wrapped(self, *args, **kwargs):
+-        remaining_tries = int(C.ANSIBLE_SSH_RETRIES) + 1
++        remaining_tries = int(self.get_option('retries')) + 1
+         cmd_summary = u"%s..." % to_text(args[0])
+         conn_password = self.get_option('password') or self._play_context.password
+         for attempt in range(remaining_tries):
+@@ -1094,7 +1104,7 @@ class Connection(ConnectionBase):
+         methods = []
+ 
+         # Use the transfer_method option if set, otherwise use scp_if_ssh
+-        ssh_transfer_method = self._play_context.ssh_transfer_method
++        ssh_transfer_method = self.get_option('ssh_transfer_method')
+         if ssh_transfer_method is not None:
+             if not (ssh_transfer_method in ('smart', 'sftp', 'scp', 'piped')):
+                 raise AnsibleOptionsError('transfer_method needs to be one of [smart|sftp|scp|piped]')
+@@ -1104,7 +1114,7 @@ class Connection(ConnectionBase):
+                 methods = [ssh_transfer_method]
+         else:
+             # since this can be a non-bool now, we need to handle it correctly
+-            scp_if_ssh = C.DEFAULT_SCP_IF_SSH
++            scp_if_ssh = self.get_option('scp_if_ssh')
+             if not isinstance(scp_if_ssh, bool):
+                 scp_if_ssh = scp_if_ssh.lower()
+                 if scp_if_ssh in BOOLEANS:

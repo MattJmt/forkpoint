@@ -1,0 +1,241 @@
+diff --git a/openlibrary/mocks/mock_infobase.py b/openlibrary/mocks/mock_infobase.py
+index 38480ac2a..6e31f8d06 100644
+--- a/openlibrary/mocks/mock_infobase.py
++++ b/openlibrary/mocks/mock_infobase.py
+@@ -4,6 +4,7 @@
+ import datetime
+ import glob
+ import json
++import re
+ import pytest
+ import web
+ 
+@@ -17,6 +18,198 @@ key_patterns = {
+     'author': '/authors/OL%dA',
+ }
+ 
++re_year = re.compile(r'\b(\d{4})\b')
++
++
++def _extract_year(date_str: str) -> str | None:
++    """Extract the year (4-digit) from a date string."""
++    if not date_str:
++        return None
++    m = re_year.search(str(date_str))
++    return m.group(1) if m else None
++
++
++def _dates_match(input_date: str | None, candidate_date: str | None) -> bool:
++    """Check if two date strings match by year comparison.
++
++    Returns True if either is None/missing (no date constraint).
++    If both have dates, requires matching years.
++    """
++    if input_date is None or candidate_date is None:
++        return True
++    input_year = _extract_year(input_date)
++    candidate_year = _extract_year(candidate_date)
++    if input_year is None or candidate_year is None:
++        return True
++    return input_year == candidate_year
++
++
++def _dates_present(author: dict) -> bool:
++    """Check if both birth_date and death_date are present in author dict."""
++    return 'birth_date' in author and 'death_date' in author and author['birth_date'] is not None and author['death_date'] is not None
++
++
++def _all_dates_match(author: dict, candidate: dict) -> bool:
++    """Check if birth_date and death_date match between input author and candidate.
++
++    When both dates are present in the input:
++    - For each date field present on the candidate, compare years. If the years differ, no match.
++    - This is lenient: it only rejects when candidate has dates that conflict with input dates.
++    """
++    if not _dates_present(author):
++        return True
++    for field in ('birth_date', 'death_date'):
++        if field in candidate:
++            if not _dates_match(author.get(field), candidate.get(field)):
++                return False
++    return True
++
++
++def _surname_dates_match(author: dict, candidate: dict) -> bool:
++    """Strict date matching for surname resolution.
++
++    Requires both dates present in input AND in candidate, and year match for both.
++    The surname path must not resolve if either date is missing or mismatched.
++    """
++    if not _dates_present(author):
++        return False
++    if 'birth_date' not in candidate or 'death_date' not in candidate:
++        return False
++    return _dates_match(author.get('birth_date'), candidate.get('birth_date')) and _dates_match(
++        author.get('death_date'), candidate.get('death_date')
++    )
++
++
++def _find_author_candidates_from_site() -> list:
++    """Get all author records from web.ctx.site (if available)."""
++    if not hasattr(web, 'ctx') or not getattr(web.ctx, 'site', None):
++        return []
++    site = web.ctx.site
++    q = {'type': '/type/author'}
++    keys = site.things(q)
++    authors = [site.get(k) for k in keys]
++    return [a for a in authors if a is not None]
++
++
++def _name_matches(name: str, candidate_name: str) -> bool:
++    """Case-insensitive name matching, supporting * wildcard."""
++    if '*' in name:
++        # Convert wildcard pattern to regex
++        escaped = ""
++        for ch in name:
++            if ch == '*':
++                escaped += '.*'
++            elif ch in r'\.+?[](){}|^$':
++                escaped += '\\' + ch
++            else:
++                escaped += ch
++        regex = re.compile('^' + escaped + '$', re.IGNORECASE)
++        return bool(regex.match(candidate_name))
++    return name.lower() == candidate_name.lower()
++
++
++def _surname_from_name(name: str) -> str | None:
++    """Extract surname from a name string (last word or last part after comma)."""
++    if ',' in name:
++        parts = name.split(',', 1)
++        surname = parts[0].strip()
++    else:
++        parts = name.strip().split()
++        surname = parts[-1] if parts else name
++    return surname
++
++
++def find_author(author: dict) -> list:
++    """Search for candidate author records matching the given author dict.
++
++    Priority order:
++    1. Match on name combined with birth and death dates.
++    2. If no match, attempt to match on alternate_names combined with birth and death dates.
++    3. If still not found, attempt to match on surname combined with birth and death dates.
++
++    Returns a list of candidate author records consistent with the matching rules.
++    """
++    all_authors = _find_author_candidates_from_site()
++    return find_author_with_site(all_authors, author)
++
++
++def find_author_with_site(candidates: list, author: dict) -> list:
++    """Find matching authors from a given list of candidates.
++
++    Priority order:
++    1. Match on name combined with birth and death dates.
++    2. If no match, attempt to match on alternate_names combined with birth and death dates.
++    3. If still not found, attempt to match on surname combined with birth and death dates.
++    """
++    input_name = author.get('name', '')
++    has_dates = _dates_present(author)
++    input_surname = _surname_from_name(input_name)
++
++    def by_primary_name(candidate):
++        return _name_matches(input_name, candidate.get('name', ''))
++
++    def by_alternate_name(candidate):
++        alts = candidate.get('alternate_names', []) or []
++        return any(_name_matches(input_name, alt) for alt in alts)
++
++    def by_surname(candidate):
++        c_name = candidate.get('name', '')
++        c_alts = candidate.get('alternate_names', []) or []
++        c_surname = _surname_from_name(c_name)
++        names = [c_name] + (c_alts if isinstance(c_alts, list) else [])
++        for n in names:
++            ns = _surname_from_name(n)
++            if ns and _name_matches(input_surname, ns):
++                return True
++        return False
++
++    # Priority 1: Match on primary name, with dates when present
++    if has_dates:
++        matches = [c for c in candidates if by_primary_name(c) and _all_dates_match(author, c)]
++        if matches:
++            return matches
++
++    # Fallback name-only matching when dates absent
++    if not has_dates:
++        matches = [c for c in candidates if by_primary_name(c)]
++        if matches:
++            return matches
++
++    # Priority 2: Match on alternate_names + dates
++    if has_dates:
++        matches = [c for c in candidates if by_alternate_name(c) and _all_dates_match(author, c)]
++        if matches:
++            return matches
++
++    # Priority 3: Match on surname + dates
++    if has_dates and input_surname:
++        matches = [c for c in candidates if by_surname(c) and _surname_dates_match(author, c)]
++        if matches:
++            return matches
++
++    return []
++
++
++def key_int(thing):
++    """Extract number from a key like /authors/OL123A."""
++    key = thing.get('key', '')
++    import re
++    m = re.search(r'(\d+)', key)
++    return int(m.group(1)) if m else 0
++
++
++def find_entity(author: dict):
++    """Look for an existing Author record by applying matching rules.
++
++    Delegates to find_author and returns either an existing record or None.
++    Returns the first candidate (by numeric key ordering) if found, otherwise None.
++    """
++    candidates = find_author(author)
++    if candidates:
++        candidates = sorted(candidates, key=key_int)
++        return candidates[0]
++    return None
++
+ 
+ class MockSite:
+     def __init__(self):
+@@ -300,6 +493,29 @@ class MockSite:
+                 "bad_data", msg="Login failed", json=json.dumps(d)
+             )
+ 
++    def regex_ilike(self, pattern: str, text: str) -> bool:
++        """Constructs a regex pattern for ILIKE operation and matches it against the text.
++
++        Supports flexible, case-insensitive matching:
++        - Case-insensitive full-string matching
++        - * treated as a multi-character wildcard
++        - _ is ignored (not treated as a special wildcard)
++        """
++        import re
++
++        # Escape all regex special chars except * (our wildcard)
++        # _ is NOT treated as a wildcard - it's just a regular character
++        escaped = ""
++        for ch in pattern:
++            if ch == "*":
++                escaped += ".*"
++            elif ch in r"\.+?[](){}|^$":
++                escaped += "\\" + ch
++            else:
++                escaped += ch
++        regex = re.compile("^" + escaped + "$", re.IGNORECASE)
++        return bool(regex.match(text))
++
+     def find_account(self, username=None, email=None):
+         if username is not None:
+             return self.store.get("account/" + username)

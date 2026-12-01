@@ -1,0 +1,34 @@
+diff --git a/scanner/windows.go b/scanner/windows.go
+index ec4f5a6..f18d612 100644
+--- a/scanner/windows.go
++++ b/scanner/windows.go
+@@ -2901,6 +2901,14 @@ var windowsReleases = map[string]map[string]map[string]updateProgram{
+ 					{revision: "4412", kb: "5037768"},
+ 					{revision: "4474", kb: "5037849"},
+ 					{revision: "4529", kb: "5039211"},
++					{revision: "4600", kb: "5039299"},
++					{revision: "4660", kb: "5040427"},
++					{revision: "4710", kb: "5040525"},
++					{revision: "4770", kb: "5041580"},
++					{revision: "4820", kb: "5041582"},
++					{revision: "4880", kb: "5043064"},
++					{revision: "4930", kb: "5043131"},
++					{revision: "5000", kb: "5044273"},
+ 				},
+ 			},
+ 		},
+@@ -3016,6 +3024,14 @@ var windowsReleases = map[string]map[string]map[string]updateProgram{
+ 					{revision: "3593", kb: "5037771"},
+ 					{revision: "3672", kb: "5037853"},
+ 					{revision: "3737", kb: "5039212"},
++					{revision: "3800", kb: "5039302"},
++					{revision: "3860", kb: "5040442"},
++					{revision: "3910", kb: "5040527"},
++					{revision: "3970", kb: "5041585"},
++					{revision: "4020", kb: "5041587"},
++					{revision: "4080", kb: "5043076"},
++					{revision: "4130", kb: "5043145"},
++					{revision: "4200", kb: "5044285"},
+ 				},
+ 			},
+ 			"22631": {

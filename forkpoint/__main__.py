@@ -1,0 +1,100 @@
+"""Forkpoint command line.
+
+    python3 -m forkpoint pairs [--suite a3|a4]      list pass/fail pairs
+    python3 -m forkpoint plan                        the development-set timed sessions and their progress
+    python3 -m forkpoint show a3-t4-run1_v1 [--step N]
+    python3 -m forkpoint session [PAIR] [--condition manual]   (no PAIR: the next unfinished planned pair)
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from collections import Counter
+
+from .runs import DEV_SUITE, HELDOUT_SUITE, all_pairs, find_pair, find_taskrun
+from .session import PAIR_A, PAIR_B, dev_plan, labels, run_session, sessions
+from .trace import read_trace, render, render_step
+
+
+def cmd_pairs(args) -> None:
+    pairs = all_pairs(args.suite)
+    if args.suite == HELDOUT_SUITE and not args.list:
+        per_task = Counter(p.task for p in pairs)
+        print(f"{len(pairs)} held-out pairs across {len(per_task)} tasks. They are sampled only after Forkpoint is "
+              "frozen (docs/protocol.md); pass --list to print them anyway.")
+        return
+    for p in pairs:
+        tag = " (pair A)" if p.id == PAIR_A else " (pair B)" if p.id == PAIR_B else ""
+        print(f"{p.id}{tag}")
+    fails = {p.failing.key for p in pairs}
+    print(f"{len(pairs)} pairs, {len(fails)} distinct failing runs, {len({p.task for p in pairs})} tasks")
+
+
+def cmd_plan(_args) -> None:
+    done = {(s["suite"], s["task"], s["fail_run"]) for s in sessions()}
+    labelled = labels()
+    plan = dev_plan()
+    print("Development set: one timed manual session per failing run, in this order.\n")
+    for i, p in enumerate(plan, 1):
+        s = "timed" if (p.suite, str(p.task), p.failing.run) in done else "-"
+        lab = "labelled" if p.failing.key in labelled else "-"
+        print(f"{i}. {p.id:<62} session: {s:<6} label: {lab}")
+    left = sum((p.suite, str(p.task), p.failing.run) not in done for p in plan)
+    print(f"\n{len(plan) - left}/{len(plan)} sessions done. Next: python3 -m forkpoint session")
+
+
+def cmd_show(args) -> None:
+    try:
+        suite, task, run = args.trace.split("-", 2)
+        tr = find_taskrun(suite, int(task.lstrip("t")), run)
+    except ValueError:
+        raise SystemExit("trace key looks like a3-t4-run1_v1")
+    trace = read_trace(tr.trace_path)
+    if args.step:
+        if not 1 <= args.step <= len(trace.steps):
+            raise SystemExit(f"step must be 1-{len(trace.steps)}")
+        print(render_step(trace.steps[args.step - 1]))
+    else:
+        print(render(trace))
+
+
+def cmd_session(args) -> None:
+    if args.pair:
+        pair = find_pair(args.pair)
+    else:
+        done = {(s["suite"], s["task"], s["fail_run"]) for s in sessions()}
+        todo = [p for p in dev_plan() if (p.suite, str(p.task), p.failing.run) not in done]
+        if not todo:
+            raise SystemExit("every planned development session is done")
+        pair = todo[0]
+    run_session(pair, args.condition)
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="forkpoint", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("pairs", help="list pass/fail pairs")
+    p.add_argument("--suite", default=DEV_SUITE, choices=[DEV_SUITE, HELDOUT_SUITE])
+    p.add_argument("--list", action="store_true", help="print held-out pair ids too")
+    p.set_defaults(fn=cmd_pairs)
+    p = sub.add_parser("plan", help="development-set session plan and progress")
+    p.set_defaults(fn=cmd_plan)
+    p = sub.add_parser("show", help="numbered steps of one trace")
+    p.add_argument("trace", help="suite-tTASK-run, e.g. a3-t4-run1_v1")
+    p.add_argument("--step", type=int, help="print this step in full")
+    p.set_defaults(fn=cmd_show)
+    p = sub.add_parser("session", help="timed diagnosis of one pair")
+    p.add_argument("pair", nargs="?", help="pair id (default: next planned development pair)")
+    p.add_argument("--condition", default="manual")
+    p.set_defaults(fn=cmd_session)
+    args = ap.parse_args(argv)
+    try:
+        args.fn(args)
+    except (KeyboardInterrupt, EOFError):
+        print("\ninterrupted: nothing was saved for this session", file=sys.stderr)
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

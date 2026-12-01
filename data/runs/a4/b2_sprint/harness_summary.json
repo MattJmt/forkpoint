@@ -1,0 +1,188 @@
+{
+ "model": "qwen3.6-35b-a3b-fp4",
+ "deadline_s": 1440.0,
+ "elapsed_s": 1397,
+ "tokens": {
+  "requests": 966,
+  "prompt": 22796149,
+  "cached": 18868026,
+  "completion": 593801
+ },
+ "tasks": {
+  "0": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 36,
+   "seconds": 815,
+   "finished_at": 818
+  },
+  "1": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 68,
+   "seconds": 1069,
+   "finished_at": 1075
+  },
+  "2": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 46,
+   "seconds": 1108,
+   "finished_at": 1117
+  },
+  "3": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 63,
+   "seconds": 1053,
+   "finished_at": 1065
+  },
+  "4": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 33,
+   "seconds": 1178,
+   "finished_at": 1193
+  },
+  "5": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 21,
+   "seconds": 1100,
+   "finished_at": 1119
+  },
+  "6": {
+   "outcome": "passed",
+   "evaluations": 2,
+   "iterations": 57,
+   "seconds": 1113,
+   "finished_at": 1134
+  },
+  "7": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 15,
+   "seconds": 845,
+   "finished_at": 869
+  },
+  "8": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 51,
+   "seconds": 1368,
+   "finished_at": 1395
+  },
+  "9": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 40,
+   "seconds": 776,
+   "finished_at": 807
+  },
+  "10": {
+   "outcome": "no_patch",
+   "evaluations": 0,
+   "iterations": 17,
+   "seconds": 723,
+   "finished_at": 756
+  },
+  "11": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 53,
+   "seconds": 1172,
+   "finished_at": 1208
+  },
+  "12": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 17,
+   "seconds": 1216,
+   "finished_at": 1255
+  },
+  "13": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 19,
+   "seconds": 313,
+   "finished_at": 355
+  },
+  "14": {
+   "outcome": "failed",
+   "evaluations": 2,
+   "iterations": 32,
+   "seconds": 1346,
+   "finished_at": 1391
+  },
+  "15": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 28,
+   "seconds": 800,
+   "finished_at": 848
+  },
+  "16": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 48,
+   "seconds": 318,
+   "finished_at": 369
+  },
+  "17": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 33,
+   "seconds": 962,
+   "finished_at": 1016
+  },
+  "18": {
+   "outcome": "failed",
+   "evaluations": 1,
+   "iterations": 48,
+   "seconds": 1083,
+   "finished_at": 1140
+  },
+  "19": {
+   "outcome": "left_open",
+   "evaluations": 0,
+   "iterations": 33,
+   "seconds": 1336,
+   "finished_at": 1397
+  },
+  "20": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 48,
+   "seconds": 1334,
+   "finished_at": 1397
+  },
+  "21": {
+   "outcome": "failed",
+   "evaluations": 1,
+   "iterations": 48,
+   "seconds": 1295,
+   "finished_at": 1361
+  },
+  "22": {
+   "outcome": "left_open",
+   "evaluations": 0,
+   "iterations": 42,
+   "seconds": 1318,
+   "finished_at": 1388
+  },
+  "23": {
+   "outcome": "left_open",
+   "evaluations": 0,
+   "iterations": 43,
+   "seconds": 1321,
+   "finished_at": 1393
+  },
+  "24": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 27,
+   "seconds": 1138,
+   "finished_at": 1213
+  }
+ }
+}

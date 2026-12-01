@@ -1,0 +1,226 @@
+diff --git a/qutebrowser/app.py b/qutebrowser/app.py
+index 249f8da1e..dfa06b083 100644
+--- a/qutebrowser/app.py
++++ b/qutebrowser/app.py
+@@ -54,6 +54,7 @@ import qutebrowser.resources
+ from qutebrowser.commands import runners
+ from qutebrowser.config import (config, websettings, configfiles, configinit,
+                                 qtargs)
++from qutebrowser.config.configfiles import VersionChange
+ from qutebrowser.browser import (urlmarks, history, browsertab,
+                                  qtnetworkdownloads, downloads, greasemonkey)
+ from qutebrowser.browser.network import proxy
+@@ -384,10 +385,14 @@ def _open_special_pages(args):
+             general_sect[state] = '1'
+ 
+     # Show changelog on new releases
+-    if not configfiles.state.qutebrowser_version_changed:
++    version_change = configfiles.state.qutebrowser_version_changed
++    if version_change == VersionChange.equal:
+         return
+-    if not config.val.changelog_after_upgrade:
+-        log.init.debug("Showing changelog is disabled")
++    filterstr = config.val.changelog_after_upgrade
++    if not version_change.matches_filter(str(filterstr)):
++        log.init.debug(
++            "Changelog not shown: {} doesn't match filter '{}'".format(
++                version_change, filterstr))
+         return
+ 
+     try:
+diff --git a/qutebrowser/config/configdata.py b/qutebrowser/config/configdata.py
+index 6cead0732..909776ade 100644
+--- a/qutebrowser/config/configdata.py
++++ b/qutebrowser/config/configdata.py
+@@ -217,7 +217,7 @@ def _read_yaml(
+     data = utils.yaml_load(yaml_data)
+ 
+     keys = {'type', 'default', 'desc', 'backend', 'restart',
+-            'supports_pattern', 'no_autoconfig'}
++            'supports_pattern', 'no_autoconfig', 'valid_values', 'raw_option'}
+ 
+     for name, option in data.items():
+         if set(option.keys()) == {'renamed'}:
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 96ea5ee21..c6906d107 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -36,9 +36,19 @@ history_gap_interval:
+     `:history`. Use -1 to disable separation.
+ 
+ changelog_after_upgrade:
+-  type: Bool
+-  default: true
+-  desc: Whether to show a changelog after qutebrowser was upgraded.
++  type: String
++  valid_values:
++    - never
++    - patch
++    - minor
++    - major
++  default: patch
++  desc: >-
++    Whether to show a changelog after qutebrowser was upgraded.
++    'never': never show the changelog.
++    'patch': show after all upgrades including patch versions.
++    'minor': show after minor and major upgrades.
++    'major': show after major upgrades only.
+ 
+ ignore_case:
+   renamed: search.ignore_case
+diff --git a/qutebrowser/config/configfiles.py b/qutebrowser/config/configfiles.py
+index 542e66eea..d8be16084 100644
+--- a/qutebrowser/config/configfiles.py
++++ b/qutebrowser/config/configfiles.py
+@@ -19,6 +19,7 @@
+ 
+ """Configuration files residing on disk."""
+ 
++import enum
+ import pathlib
+ import types
+ import os.path
+@@ -29,7 +30,7 @@ import configparser
+ import contextlib
+ import re
+ from typing import (TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Mapping,
+-                    MutableMapping, Optional, cast)
++                    MutableMapping, Optional, Tuple, cast)
+ 
+ import yaml
+ from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject, QSettings, qVersion
+@@ -51,6 +52,119 @@ state = cast('StateConfig', None)
+ _SettingsType = Dict[str, Dict[str, Any]]
+ 
+ 
++class VersionChange(enum.Enum):
++
++    """The type of a qutebrowser version change.
++
++    Attributes:
++        unknown: The previous version is unknown (unparseable or missing).
++        equal: The old and new versions are equal.
++        downgrade: The new version is lower than the old version.
++        patch: Major and minor versions match but patch differs.
++        minor: Major version matches but minor differs.
++        major: Major versions differ.
++    """
++
++    unknown = 0
++    equal = 1
++    downgrade = 2
++    patch = 3
++    minor = 4
++    major = 5
++
++    def __eq__(self, other: object) -> bool:
++        if other is True:
++            return self in (self.patch, self.minor, self.major, self.downgrade)
++        if other is False:
++            return self in (self.equal, self.unknown)
++        return super().__eq__(other)
++
++    def __hash__(self) -> int:
++        return super().__hash__()
++
++    def matches_filter(self, filterstr: str) -> bool:
++        """Check if this version change matches the given filter.
++
++        Args:
++            filterstr: One of 'never', 'major', 'minor', 'patch'.
++
++        Returns:
++            True if the version change matches the filter.
++        """
++        if filterstr == 'never':
++            return False
++        elif filterstr == 'major':
++            return self == self.major
++        elif filterstr == 'minor':
++            return self in (self.major, self.minor)
++        elif filterstr == 'patch':
++            return self in (self.major, self.minor, self.patch)
++        else:
++            return False
++
++
++def _parse_version(version_str: str) -> Optional[Tuple[int, ...]]:
++    """Parse a version string like '1.14.1' into a tuple of ints.
++    
++    Returns None if the version string cannot be parsed.
++    """
++    try:
++        parts = version_str.split('.')
++        return tuple(int(p) for p in parts)
++    except (ValueError, AttributeError):
++        return None
++
++
++def _compare_versions(
++        old_version: Optional[str],
++        new_version: str
++) -> VersionChange:
++    """Compare two version strings and return a VersionChange enum value.
++    
++    Args:
++        old_version: The previously stored version string, or None.
++        new_version: The current qutebrowser version string.
++    
++    Returns:
++        A VersionChange enum value describing the change.
++    """
++    if old_version is None:
++        return VersionChange.equal
++    
++    parsed_old = _parse_version(old_version)
++    if parsed_old is None:
++        log.init.warning(f'Unable to parse old version {old_version}')
++        return VersionChange.unknown
++    
++    parsed_new = _parse_version(new_version)
++    if parsed_new is None:
++        # Shouldn't happen for qutebrowser.__version__, but handle it
++        return VersionChange.unknown
++    
++    if parsed_new == parsed_old:
++        return VersionChange.equal
++    
++    # Compare segment by segment
++    max_len = max(len(parsed_old), len(parsed_new))
++    
++    for i in range(max_len):
++        old_val = parsed_old[i] if i < len(parsed_old) else 0
++        new_val = parsed_new[i] if i < len(parsed_new) else 0
++        
++        if new_val < old_val:
++            return VersionChange.downgrade
++        elif new_val > old_val:
++            # This is the first difference from the left
++            if i == 0:
++                return VersionChange.major
++            elif i == 1:
++                return VersionChange.minor
++            else:
++                return VersionChange.patch
++    
++    return VersionChange.equal
++
++
+ class StateConfig(configparser.ConfigParser):
+ 
+     """The "state" file saving various application state."""
+@@ -68,11 +182,11 @@ class StateConfig(configparser.ConfigParser):
+             old_qt_version = self['general'].get('qt_version', None)
+             old_qutebrowser_version = self['general'].get('version', None)
+             self.qt_version_changed = old_qt_version != qt_version
+-            self.qutebrowser_version_changed = (
+-                old_qutebrowser_version != qutebrowser.__version__)
++            self.qutebrowser_version_changed = _compare_versions(
++                old_qutebrowser_version, qutebrowser.__version__)
+         else:
+             self.qt_version_changed = False
+-            self.qutebrowser_version_changed = False
++            self.qutebrowser_version_changed = VersionChange.unknown
+ 
+         for sect in ['general', 'geometry', 'inspector']:
+             try:

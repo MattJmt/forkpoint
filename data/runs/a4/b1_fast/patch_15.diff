@@ -1,0 +1,299 @@
+diff --git a/qutebrowser/misc/elf.py b/qutebrowser/misc/elf.py
+new file mode 100644
+index 000000000..c3af2d75b
+--- /dev/null
++++ b/qutebrowser/misc/elf.py
+@@ -0,0 +1,209 @@
++# vim: ft=python fileencoding=utf-8 sts=4 sw=4 et:
++
++# Copyright 2014-2021 Florian Bruhin (The Compiler) <mail@qutebrowser.org>
++#
++# This file is part of qutebrowser.
++#
++# qutebrowser is free software: you can redistribute it and/or modify
++# it under the terms of the GNU General Public License as published by
++# the Free Software Foundation, either version 3 of the License, or
++# (at your option) any later version.
++#
++# qutebrowser is distributed in the hope that it will be useful,
++# but WITHOUT ANY WARRANTY; without even the implied warranty of
++# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++# GNU General Public License for more details.
++#
++# You should have received a copy of the GNU General Public License
++# along with qutebrowser.  If not, see <https://www.gnu.org/licenses/>.
++
++"""Simplistic ELF parser for reading QtWebEngine/Chromium version information."""
++
++import enum
++import dataclasses
++import struct
++import typing
++from typing import IO, Optional
++
++
++class ParseError(Exception):
++    """Raised when the ELF file cannot be parsed."""
++
++
++class Bitness(enum.IntEnum):
++    """Enum indicating whether the ELF file is 32-bit or 64-bit."""
++
++    x32 = 32
++    x64 = 64
++
++
++class Endianness(enum.IntEnum):
++    """Enum indicating whether the ELF file is little-endian or big-endian."""
++
++    little = 0
++    big = 1
++
++
++# Module-level format strings
++_IDENT_FORMAT: str = '<4sBBBBB7x'
++
++
++@dataclasses.dataclass
++class Ident:
++    """ELF file identification header (first 16 bytes).
++
++    Attributes:
++        magic: The ELF magic bytes.
++        class_: The ELF class (32-bit or 64-bit).
++        data: The data encoding (endianness).
++        version: The ident version.
++        osabi: The OS ABI.
++        abiversion: The ABI version.
++    """
++
++    magic: bytes
++    class_: int
++    data: int
++    version: int
++    osabi: int
++    abiversion: int
++
++    # Class-level constant accessed as Ident._FORMAT; use ClassVar to prevent
++    # dataclass treating it as an instance field.
++    _FORMAT: typing.ClassVar[str] = _IDENT_FORMAT
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes]) -> 'Ident':
++        """Parse an ELF ident header from a file object."""
++        try:
++            fmt_size = struct.calcsize(cls._FORMAT)
++            data = fobj.read(fmt_size)
++            if len(data) < fmt_size:
++                raise ParseError("Truncated ELF ident header")
++            magic, class_, data_, version, osabi, abiversion = struct.unpack(
++                cls._FORMAT, data
++            )
++            return cls(
++                magic=magic,
++                class_=class_,
++                data=data_,
++                version=version,
++                osabi=osabi,
++                abiversion=abiversion,
++            )
++        except struct.error as e:
++            raise ParseError(f"Failed to parse ELF ident: {e}") from e
++
++
++@dataclasses.dataclass
++class Header:
++    """ELF header without file identification."""
++
++    _FORMATS: typing.ClassVar = {
++        Bitness.x64: '<HHIQQQIHHHHHH',
++        Bitness.x32: '<HHIIIIIHHHHHH',
++    }
++
++    e_type: int
++    e_machine: int
++    e_version: int
++    e_entry: int
++    e_phoff: int
++    e_shoff: int
++    e_flags: int
++    e_ehsize: int
++    e_phentsize: int
++    e_phnum: int
++    e_shentsize: int
++    e_shnum: int
++    e_shstrndx: int
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes], bitness: Bitness) -> 'Header':
++        """Parse an ELF header from a file object."""
++        try:
++            fmt = cls._FORMATS[bitness]
++            fmt_size = struct.calcsize(fmt)
++            data = fobj.read(fmt_size)
++            if len(data) < fmt_size:
++                raise ParseError("Truncated ELF header")
++            fields = struct.unpack(fmt, data)
++            return cls(*fields)
++        except struct.error as e:
++            raise ParseError(f"Failed to parse ELF header: {e}") from e
++
++
++@dataclasses.dataclass
++class SectionHeader:
++    """ELF section header."""
++
++    _FORMATS: typing.ClassVar = {
++        Bitness.x64: '<IIQQQQIIQQ',
++        Bitness.x32: '<IIIIIIIIII',
++    }
++
++    sh_name: int
++    sh_type: int
++    sh_flags: int
++    sh_addr: int
++    sh_offset: int
++    sh_size: int
++    sh_link: int
++    sh_info: int
++    sh_addralign: int
++    sh_entsize: int
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes], bitness: Bitness) -> 'SectionHeader':
++        """Parse an ELF section header from a file object."""
++        try:
++            fmt = cls._FORMATS[bitness]
++            fmt_size = struct.calcsize(fmt)
++            data = fobj.read(fmt_size)
++            if len(data) < fmt_size:
++                raise ParseError("Truncated section header")
++            fields = struct.unpack(fmt, data)
++            return cls(*fields)
++        except struct.error as e:
++            raise ParseError(f"Failed to parse section header: {e}") from e
++
++
++def _parse_from_file(fobj: IO[bytes]):
++    """Parse ELF structures from a binary file-like object.
++
++    Accepts an arbitrary binary file-like object and drives the full parse
++    of the ELF structures. Every failure mode is converted into ParseError.
++    """
++    try:
++        ident = Ident.parse(fobj)
++
++        # Validate magic bytes (ELF)
++        if ident.magic != b'\x7fELF':
++            raise ParseError("Invalid ELF magic bytes")
++
++        # Determine bitness from EI_CLASS
++        ei_class = ident.class_
++        if ei_class == 1:
++            bitness = Bitness.x32
++        elif ei_class == 2:
++            bitness = Bitness.x64
++        else:
++            raise ParseError(f"Unknown ELF class: {ei_class}")
++
++        # Determine endianness from EI_DATA
++        ei_data = ident.data
++        if ei_data == 1:
++            endianness = Endianness.little
++        elif ei_data == 2:
++            endianness = Endianness.big
++        else:
++            raise ParseError(f"Unknown ELF data encoding: {ei_data}")
++
++        header = Header.parse(fobj, bitness)
++
++        for _ in range(header.e_shnum):
++            SectionHeader.parse(fobj, bitness)
++    except ParseError:
++        raise
++    except Exception as e:
++        raise ParseError(f"Failed to parse ELF: {e}") from e
+diff --git a/qutebrowser/utils/version.py b/qutebrowser/utils/version.py
+index 5be088b15..6cc721adf 100644
+--- a/qutebrowser/utils/version.py
++++ b/qutebrowser/utils/version.py
+@@ -57,6 +57,69 @@ except ImportError:  # pragma: no cover
+     webenginesettings = None  # type: ignore[assignment]
+ 
+ 
++@dataclasses.dataclass
++class WebEngineVersions:
++    """Dataclass holding the QtWebEngine and Chromium version values.
++
++    Attributes:
++        qtwebengine: The QtWebEngine version string, or None.
++        chromium: The Chromium version string, or None.
++        source: Where the information came from.
++    """
++
++    qtwebengine: Optional[str] = None
++    chromium: Optional[str] = None
++    source: str = ''
++
++    @classmethod
++    def unknown(cls, reason: str) -> 'WebEngineVersions':
++        """Build a WebEngineVersions instance with no versions.
++
++        The source field is set to the reason argument verbatim.
++
++        Args:
++            reason: The reason why the version is unknown.
++
++        Returns:
++            A WebEngineVersions instance with None qtwebengine and chromium,
++            and source=reason.
++        """
++        return cls(qtwebengine=None, chromium=None, source=reason)
++
++    def __str__(self) -> str:
++        if self.qtwebengine is None:
++            return f'QtWebEngine unknown ({self.source})'
++        return f'QtWebEngine {self.qtwebengine} (Chromium {self.chromium})'
++
++
++def qtwebengine_versions(avoid_init: bool = False) -> WebEngineVersions:
++    """Return WebEngineVersions describing the QtWebEngine/Chromium versions.
++
++    Args:
++        avoid_init: If True, avoid initializing Chromium.
++
++    Returns:
++        A WebEngineVersions instance.
++    """
++    if webenginesettings is None:
++        return WebEngineVersions.unknown('not installed')
++
++    if avoid_init or 'avoid-chromium-init' in objects.debug_flags:
++        return WebEngineVersions.unknown('avoid-init')
++
++    if webenginesettings.parsed_user_agent is None:
++        webenginesettings.init_user_agent()
++        if webenginesettings.parsed_user_agent is None:
++            return WebEngineVersions.unknown('initialization failed')
++
++    parsed = webenginesettings.parsed_user_agent
++    version_str = parsed.upstream_browser_version
++    return WebEngineVersions(
++        chromium=version_str,
++        source='parsed user agent',
++    )
++
++
+ _LOGO = r'''
+          ______     ,,
+     ,.-"`      | ,-` |
+@@ -521,7 +584,8 @@ def _backend() -> str:
+     elif objects.backend == usertypes.Backend.QtWebEngine:
+         webengine = usertypes.Backend.QtWebEngine
+         assert objects.backend == webengine, objects.backend
+-        return 'QtWebEngine (Chromium {})'.format(_chromium_version())
++        avoid_init = 'avoid-chromium-init' in objects.debug_flags
++        return str(qtwebengine_versions(avoid_init=avoid_init))
+     raise utils.Unreachable(objects.backend)
+ 
+ 

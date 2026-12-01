@@ -1,0 +1,120 @@
+diff --git a/scripts/import_open_textbook_library.py b/scripts/import_open_textbook_library.py
+new file mode 100644
+index 000000000..0471a1c83
+--- /dev/null
++++ b/scripts/import_open_textbook_library.py
+@@ -0,0 +1,114 @@
++"""
++Import script for Open Textbook Library records.
++
++Converts Open Textbook Library textbook metadata into the Open Library
++import record shape used when adding works to the catalog.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++
++def map_data(data: dict[str, Any]) -> dict[str, Any]:
++    """Transform a single Open Textbook Library record into an Open Library import record.
++
++    Maps identifiers, source_records, title, ISBN-10/13, language, description,
++    subjects, publishers, publish_date, authors, contributions, and LC
++    classifications while omitting any output key whose source value is
++    absent or null.
++    """
++    result: dict[str, Any] = {}
++    record_id = data.get("id")
++
++    # Always set identifiers and source_records
++    if record_id is not None:
++        result["identifiers"] = {"open_textbook_library": str(record_id)}
++        result["source_records"] = [f"open_textbook_library:{record_id}"]
++
++    # Core bibliographic fields
++    if data.get("title") is not None:
++        result["title"] = data["title"]
++
++    if data.get("ISBN13") is not None:
++        result["isbn_13"] = data["ISBN13"]
++
++    if data.get("ISBN10") is not None:
++        result["isbn_10"] = data["ISBN10"]
++
++    if data.get("description") is not None:
++        result["description"] = data["description"]
++
++    if data.get("copyright_year") is not None:
++        result["publish_date"] = str(data["copyright_year"])
++
++    # Language
++    if data.get("language") is not None:
++        result["languages"] = [data["language"]]
++
++    # Contributors: classify authors vs contributions
++    authors: list[dict[str, str]] = []
++    contributions: list[str] = []
++
++    for contributor in data.get("contributors") or []:
++        if not isinstance(contributor, dict):
++            continue
++
++        # Build name from available name parts
++        first_name = contributor.get("first_name") or ""
++        middle_name = contributor.get("middle_name") or ""
++        last_name = contributor.get("last_name") or ""
++
++        # Filter out empty/None parts and join with spaces
++        name_parts = [
++            p
++            for p in (first_name, middle_name, last_name)
++            if p and str(p).strip()
++        ]
++        name = " ".join(name_parts)
++
++        # Determine if this is an author
++        is_primary = contributor.get("primary") is True
++        is_author = contributor.get("contribution") == "Author"
++
++        if is_primary or is_author:
++            authors.append({"name": name})
++        else:
++            if name:
++                contributions.append(name)
++
++    if authors:
++        result["authors"] = authors
++    if contributions:
++        result["contributions"] = contributions
++
++    # Subjects
++    subjects_list: list[str] = []
++    for subject in data.get("subjects") or []:
++        if isinstance(subject, dict) and subject.get("name"):
++            subjects_list.append(subject["name"])
++
++    if subjects_list:
++        result["subjects"] = subjects_list
++
++    # LC Classifications - from subject call_numbers
++    lc_classifications: list[str] = []
++    for subject in data.get("subjects") or []:
++        if isinstance(subject, dict) and subject.get("call_number"):
++            lc_classifications.append(subject["call_number"])
++
++    if lc_classifications:
++        result["lc_classifications"] = lc_classifications
++
++    # Publishers - list of publisher name strings
++    publishers_list: list[str] = []
++    for publisher in data.get("publishers") or []:
++        if isinstance(publisher, dict) and publisher.get("name"):
++            publishers_list.append(publisher["name"])
++        elif isinstance(publisher, str) and publisher:
++            publishers_list.append(publisher)
++
++    if publishers_list:
++        result["publishers"] = publishers_list
++
++    return result

@@ -1,0 +1,196 @@
+diff --git a/integration/helpers.go b/integration/helpers.go
+index 0e542361d..df851a4ab 100644
+--- a/integration/helpers.go
++++ b/integration/helpers.go
+@@ -1115,7 +1115,7 @@ type ClientConfig struct {
+ 	Proxy *ProxyConfig
+ 	// ForwardAgent controls if the client requests it's agent be forwarded to
+ 	// the server.
+-	ForwardAgent bool
++	ForwardAgent client.AgentForwardingMode
+ 	// JumpHost turns on jump host mode
+ 	JumpHost bool
+ 	// Labels represents host labels
+diff --git a/lib/client/api.go b/lib/client/api.go
+index a9eafc37f..42b307d0f 100644
+--- a/lib/client/api.go
++++ b/lib/client/api.go
+@@ -70,11 +70,25 @@ import (
+ 	"github.com/sirupsen/logrus"
+ )
+ 
++// AgentForwardingMode represents the SSH agent forwarding mode.
++//
++//	no - Disable agent forwarding entirely.
++//
++// yes  - Forward the system SSH agent (the agent running on the user's local
++//   machine, typically accessible via $SSH_AUTH_SOCK).
++//
++// local - Forward the local teleport agent (the internal tsh key agent).
++type AgentForwardingMode string
++
+ const (
+ 	AddKeysToAgentAuto = "auto"
+ 	AddKeysToAgentNo   = "no"
+ 	AddKeysToAgentYes  = "yes"
+ 	AddKeysToAgentOnly = "only"
++
++	ForwardAgentNo    AgentForwardingMode = "no"
++	ForwardAgentYes   AgentForwardingMode = "yes"
++	ForwardAgentLocal AgentForwardingMode = "local"
+ )
+ 
+ var AllAddKeysOptions = []string{AddKeysToAgentAuto, AddKeysToAgentNo, AddKeysToAgentYes, AddKeysToAgentOnly}
+@@ -202,7 +216,7 @@ type Config struct {
+ 	Agent agent.Agent
+ 
+ 	// ForwardAgent is used by the client to request agent forwarding from the server.
+-	ForwardAgent bool
++	ForwardAgent AgentForwardingMode
+ 
+ 	// AuthMethods are used to login into the cluster. If specified, the client will
+ 	// use them in addition to certs stored in its local agent (from disk)
+diff --git a/lib/client/session.go b/lib/client/session.go
+index 460a27558..0bcb0d910 100644
+--- a/lib/client/session.go
++++ b/lib/client/session.go
+@@ -186,7 +186,7 @@ func (ns *NodeSession) createServerSession() (*ssh.Session, error) {
+ 	// if agent forwarding was requested (and we have a agent to forward),
+ 	// forward the agent to endpoint.
+ 	tc := ns.nodeClient.Proxy.teleportClient
+-	if tc.ForwardAgent && tc.localAgent.Agent != nil {
++	if tc.ForwardAgent == ForwardAgentLocal && tc.localAgent.Agent != nil {
+ 		err = agent.ForwardToAgent(ns.nodeClient.Client, tc.localAgent.Agent)
+ 		if err != nil {
+ 			return nil, trace.Wrap(err)
+@@ -195,6 +195,11 @@ func (ns *NodeSession) createServerSession() (*ssh.Session, error) {
+ 		if err != nil {
+ 			return nil, trace.Wrap(err)
+ 		}
++	} else if tc.ForwardAgent == ForwardAgentYes {
++		err = agent.RequestAgentForwarding(sess)
++		if err != nil {
++			return nil, trace.Wrap(err)
++		}
+ 	}
+ 
+ 	return sess, nil
+diff --git a/lib/web/terminal.go b/lib/web/terminal.go
+index 831a9e078..d62d1884f 100644
+--- a/lib/web/terminal.go
++++ b/lib/web/terminal.go
+@@ -258,7 +258,7 @@ func (t *TerminalHandler) makeClient(ws *websocket.Conn) (*client.TeleportClient
+ 	// communicate over the websocket.
+ 	stream := t.asTerminalStream(ws)
+ 
+-	clientConfig.ForwardAgent = true
++	clientConfig.ForwardAgent = client.ForwardAgentLocal
+ 	clientConfig.HostLogin = t.params.Login
+ 	clientConfig.Namespace = t.params.Namespace
+ 	clientConfig.Stdout = stream
+diff --git a/tool/tsh/options.go b/tool/tsh/options.go
+index 419a2a2ca..a06723289 100644
+--- a/tool/tsh/options.go
++++ b/tool/tsh/options.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/gravitational/teleport/lib/client"
+ 	"github.com/gravitational/teleport/lib/utils"
+ 
+ 	"github.com/gravitational/trace"
+@@ -53,7 +54,7 @@ var AllOptions = map[string]map[string]bool{
+ 	"EscapeChar":                       map[string]bool{},
+ 	"ExitOnForwardFailure":             map[string]bool{},
+ 	"FingerprintHash":                  map[string]bool{},
+-	"ForwardAgent":                     map[string]bool{"yes": true, "no": true},
++	"ForwardAgent":                     map[string]bool{"yes": true, "no": true, "local": true},
+ 	"ForwardX11":                       map[string]bool{},
+ 	"ForwardX11Timeout":                map[string]bool{},
+ 	"ForwardX11Trusted":                map[string]bool{},
+@@ -122,8 +123,8 @@ type Options struct {
+ 
+ 	// ForwardAgent specifies whether the connection to the authentication
+ 	// agent will be forwarded to the remote machine. Supported option values
+-	// are "yes" and "no".
+-	ForwardAgent bool
++	// are "yes", "no", and "local".
++	ForwardAgent client.AgentForwardingMode
+ 
+ 	// RequestTTY specifies whether to request a pseudo-tty for the session.
+ 	// Supported option values are "yes" and "no".
+@@ -141,6 +142,7 @@ func parseOptions(opts []string) (Options, error) {
+ 	options := Options{
+ 		StrictHostKeyChecking: true,
+ 		AddKeysToAgent:        true,
++		ForwardAgent:          client.ForwardAgentNo,
+ 	}
+ 
+ 	for _, o := range opts {
+@@ -168,7 +170,14 @@ func parseOptions(opts []string) (Options, error) {
+ 		case "AddKeysToAgent":
+ 			options.AddKeysToAgent = utils.AsBool(value)
+ 		case "ForwardAgent":
+-			options.ForwardAgent = utils.AsBool(value)
++			switch value {
++			case "yes":
++				options.ForwardAgent = client.ForwardAgentYes
++			case "local":
++				options.ForwardAgent = client.ForwardAgentLocal
++			case "no":
++				options.ForwardAgent = client.ForwardAgentNo
++			}
+ 		case "RequestTTY":
+ 			options.RequestTTY = utils.AsBool(value)
+ 		case "StrictHostKeyChecking":
+diff --git a/tool/tsh/tsh.go b/tool/tsh/tsh.go
+index bb566487e..7217a1951 100644
+--- a/tool/tsh/tsh.go
++++ b/tool/tsh/tsh.go
+@@ -120,6 +120,9 @@ type CLIConf struct {
+ 	DynamicForwardedPorts []string
+ 	// ForwardAgent agent to target node. Equivalent of -A for OpenSSH.
+ 	ForwardAgent bool
++	// ForwardAgentOption specifies the agent forwarding mode via -o ForwardAgent=...
++	// Values: "yes" (system SSH agent), "local" (tsh agent), "no" (disabled).
++	ForwardAgentOption client.AgentForwardingMode
+ 	// ProxyJump is an optional -J flag pointing to the list of jumphosts,
+ 	// it is an equivalent of --proxy flag in tsh interpretation
+ 	ProxyJump string
+@@ -1729,8 +1732,11 @@ func makeClient(cf *CLIConf, useProfileLogin bool) (*client.TeleportClient, erro
+ 	}
+ 
+ 	// If agent forwarding was specified on the command line enable it.
+-	if cf.ForwardAgent || options.ForwardAgent {
+-		c.ForwardAgent = true
++	if cf.ForwardAgent {
++		c.ForwardAgent = client.ForwardAgentYes
++	}
++	if options.ForwardAgent != client.ForwardAgentNo {
++		c.ForwardAgent = options.ForwardAgent
+ 	}
+ 
+ 	// If the caller does not want to check host keys, pass in a insecure host
+diff --git a/tool/tsh/tsh_test.go b/tool/tsh/tsh_test.go
+index afac0c590..d08273079 100644
+--- a/tool/tsh/tsh_test.go
++++ b/tool/tsh/tsh_test.go
+@@ -455,7 +455,7 @@ func TestOptions(t *testing.T) {
+ 			outError: false,
+ 			outOptions: Options{
+ 				AddKeysToAgent:        true,
+-				ForwardAgent:          false,
++				ForwardAgent:          client.ForwardAgentNo,
+ 				RequestTTY:            false,
+ 				StrictHostKeyChecking: true,
+ 			},
+@@ -468,7 +468,7 @@ func TestOptions(t *testing.T) {
+ 			outError: false,
+ 			outOptions: Options{
+ 				AddKeysToAgent:        true,
+-				ForwardAgent:          false,
++				ForwardAgent:          client.ForwardAgentNo,
+ 				RequestTTY:            false,
+ 				StrictHostKeyChecking: true,
+ 			},

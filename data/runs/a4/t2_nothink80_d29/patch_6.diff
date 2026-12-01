@@ -1,0 +1,209 @@
+diff --git a/lib/client/api.go b/lib/client/api.go
+index a9eafc37f..f0164004f 100644
+--- a/lib/client/api.go
++++ b/lib/client/api.go
+@@ -79,6 +79,29 @@ const (
+ 
+ var AllAddKeysOptions = []string{AddKeysToAgentAuto, AddKeysToAgentNo, AddKeysToAgentYes, AddKeysToAgentOnly}
+ 
++// AgentForwardingMode represents the mode for SSH agent forwarding.
++type AgentForwardingMode string
++
++const (
++	// ForwardAgentNo disables agent forwarding.
++	ForwardAgentNo AgentForwardingMode = "no"
++	// ForwardAgentYes forwards the system SSH agent.
++	ForwardAgentYes AgentForwardingMode = "yes"
++	// ForwardAgentLocal forwards the local tsh internal agent.
++	ForwardAgentLocal AgentForwardingMode = "local"
++)
++
++// ValidateAgentForwardingMode validates that a string is a valid value for the
++// ForwardAgent parameter.
++func ValidateAgentForwardingMode(supplied string) error {
++	switch AgentForwardingMode(supplied) {
++	case ForwardAgentNo, ForwardAgentYes, ForwardAgentLocal:
++		return nil
++	default:
++		return trace.BadParameter("invalid value %q, must be one of %q, %q, or %q", supplied, ForwardAgentNo, ForwardAgentYes, ForwardAgentLocal)
++	}
++}
++
+ // ValidateAgentKeyOption validates that a string is a valid option for the AddKeysToAgent parameter.
+ func ValidateAgentKeyOption(supplied string) error {
+ 	for _, option := range AllAddKeysOptions {
+@@ -201,8 +224,9 @@ type Config struct {
+ 	// Agent is used when SkipLocalAuth is true
+ 	Agent agent.Agent
+ 
+-	// ForwardAgent is used by the client to request agent forwarding from the server.
+-	ForwardAgent bool
++	// ForwardAgent specifies the agent forwarding mode.
++	// Supported values are: "no" (default), "yes" (forward system SSH agent), "local" (forward tsh internal agent).
++	ForwardAgent AgentForwardingMode
+ 
+ 	// AuthMethods are used to login into the cluster. If specified, the client will
+ 	// use them in addition to certs stored in its local agent (from disk)
+diff --git a/lib/client/session.go b/lib/client/session.go
+index 460a27558..1497e7a1a 100644
+--- a/lib/client/session.go
++++ b/lib/client/session.go
+@@ -183,10 +183,10 @@ func (ns *NodeSession) createServerSession() (*ssh.Session, error) {
+ 		}
+ 	}
+ 
+-	// if agent forwarding was requested (and we have a agent to forward),
++	// if agent forwarding was requested (and we have an agent to forward),
+ 	// forward the agent to endpoint.
+ 	tc := ns.nodeClient.Proxy.teleportClient
+-	if tc.ForwardAgent && tc.localAgent.Agent != nil {
++	if tc.ForwardAgent != ForwardAgentNo && tc.localAgent.Agent != nil {
+ 		err = agent.ForwardToAgent(ns.nodeClient.Client, tc.localAgent.Agent)
+ 		if err != nil {
+ 			return nil, trace.Wrap(err)
+diff --git a/lib/web/terminal.go b/lib/web/terminal.go
+index 831a9e078..d62d1884f 100644
+--- a/lib/web/terminal.go
++++ b/lib/web/terminal.go
+@@ -258,7 +258,7 @@ func (t *TerminalHandler) makeClient(ws *websocket.Conn) (*client.TeleportClient
+ 	// communicate over the websocket.
+ 	stream := t.asTerminalStream(ws)
+ 
+-	clientConfig.ForwardAgent = true
++	clientConfig.ForwardAgent = client.ForwardAgentLocal
+ 	clientConfig.HostLogin = t.params.Login
+ 	clientConfig.Namespace = t.params.Namespace
+ 	clientConfig.Stdout = stream
+diff --git a/tool/tsh/options.go b/tool/tsh/options.go
+index 419a2a2ca..add8a3aeb 100644
+--- a/tool/tsh/options.go
++++ b/tool/tsh/options.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/gravitational/teleport/lib/client"
+ 	"github.com/gravitational/teleport/lib/utils"
+ 
+ 	"github.com/gravitational/trace"
+@@ -53,7 +54,7 @@ var AllOptions = map[string]map[string]bool{
+ 	"EscapeChar":                       map[string]bool{},
+ 	"ExitOnForwardFailure":             map[string]bool{},
+ 	"FingerprintHash":                  map[string]bool{},
+-	"ForwardAgent":                     map[string]bool{"yes": true, "no": true},
++	"ForwardAgent":                     map[string]bool{"yes": true, "no": true, "local": true},
+ 	"ForwardX11":                       map[string]bool{},
+ 	"ForwardX11Timeout":                map[string]bool{},
+ 	"ForwardX11Trusted":                map[string]bool{},
+@@ -122,8 +123,8 @@ type Options struct {
+ 
+ 	// ForwardAgent specifies whether the connection to the authentication
+ 	// agent will be forwarded to the remote machine. Supported option values
+-	// are "yes" and "no".
+-	ForwardAgent bool
++	// are "yes", "no", and "local".
++	ForwardAgent client.AgentForwardingMode
+ 
+ 	// RequestTTY specifies whether to request a pseudo-tty for the session.
+ 	// Supported option values are "yes" and "no".
+@@ -168,7 +169,11 @@ func parseOptions(opts []string) (Options, error) {
+ 		case "AddKeysToAgent":
+ 			options.AddKeysToAgent = utils.AsBool(value)
+ 		case "ForwardAgent":
+-			options.ForwardAgent = utils.AsBool(value)
++			err := client.ValidateAgentForwardingMode(value)
++			if err != nil {
++				return Options{}, trace.Wrap(err)
++			}
++			options.ForwardAgent = client.AgentForwardingMode(value)
+ 		case "RequestTTY":
+ 			options.RequestTTY = utils.AsBool(value)
+ 		case "StrictHostKeyChecking":
+diff --git a/tool/tsh/tsh.go b/tool/tsh/tsh.go
+index bb566487e..97fa4ce12 100644
+--- a/tool/tsh/tsh.go
++++ b/tool/tsh/tsh.go
+@@ -1729,8 +1729,13 @@ func makeClient(cf *CLIConf, useProfileLogin bool) (*client.TeleportClient, erro
+ 	}
+ 
+ 	// If agent forwarding was specified on the command line enable it.
+-	if cf.ForwardAgent || options.ForwardAgent {
+-		c.ForwardAgent = true
++	// -A (cf.ForwardAgent) takes precedence and maps to ForwardAgentYes.
++	// -o ForwardAgent=<value> uses the value directly.
++	// If both are specified, -A wins.
++	if cf.ForwardAgent {
++		c.ForwardAgent = client.ForwardAgentYes
++	} else if options.ForwardAgent != "" {
++		c.ForwardAgent = options.ForwardAgent
+ 	}
+ 
+ 	// If the caller does not want to check host keys, pass in a insecure host
+diff --git a/tool/tsh/tsh_test.go b/tool/tsh/tsh_test.go
+index afac0c590..3a0e1100c 100644
+--- a/tool/tsh/tsh_test.go
++++ b/tool/tsh/tsh_test.go
+@@ -455,25 +455,59 @@ func TestOptions(t *testing.T) {
+ 			outError: false,
+ 			outOptions: Options{
+ 				AddKeysToAgent:        true,
+-				ForwardAgent:          false,
++				ForwardAgent:          "",
+ 				RequestTTY:            false,
+ 				StrictHostKeyChecking: true,
+ 			},
+ 		},
+-		// Valid
++		// Valid - ForwardAgent
++		{
++			inOptions: []string{
++				"ForwardAgent yes",
++			},
++			outError: false,
++			outOptions: Options{
++				AddKeysToAgent:        true,
++				ForwardAgent:          "yes",
++				RequestTTY:            false,
++				StrictHostKeyChecking: true,
++			},
++		},
++		// Valid - ForwardAgent no
++		{
++			inOptions: []string{
++				"ForwardAgent no",
++			},
++			outError: false,
++			outOptions: Options{
++				AddKeysToAgent:        true,
++				ForwardAgent:          "no",
++				RequestTTY:            false,
++				StrictHostKeyChecking: true,
++			},
++		},
++		// Valid - ForwardAgent local
+ 		{
+ 			inOptions: []string{
+-				"AddKeysToAgent=yes",
++				"ForwardAgent local",
+ 			},
+ 			outError: false,
+ 			outOptions: Options{
+ 				AddKeysToAgent:        true,
+-				ForwardAgent:          false,
++				ForwardAgent:          "local",
+ 				RequestTTY:            false,
+ 				StrictHostKeyChecking: true,
+ 			},
+ 		},
+ 		// Invalid value.
++		{
++			inOptions: []string{
++				"ForwardAgent maybe",
++			},
++			outError:   true,
++			outOptions: Options{},
++		},
++		// Invalid value.
+ 		{
+ 			inOptions: []string{
+ 				"AddKeysToAgent foo",

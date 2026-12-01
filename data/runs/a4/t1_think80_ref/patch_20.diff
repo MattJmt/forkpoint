@@ -1,0 +1,64 @@
+diff --git a/lib/ansible/plugins/connection/ssh.py b/lib/ansible/plugins/connection/ssh.py
+index 29a218c090..a99ec25eba 100644
+--- a/lib/ansible/plugins/connection/ssh.py
++++ b/lib/ansible/plugins/connection/ssh.py
+@@ -250,6 +250,17 @@ DOCUMENTATION = '''
+         vars:
+           - name: ansible_sftp_batch_mode
+             version_added: '2.7'
++      ssh_transfer_method:
++        default: None
++        description:
++          - "Preferred method to use when transfering files over ssh"
++          - When set to smart, Ansible will try them until one succeeds or they all fail
++          - If set to True, it will force 'scp', if False it will use 'sftp'
++        env: [{name: ANSIBLE_SSH_TRANSFER_METHOD}]
++        ini:
++        - {key: transfer_method, section: ssh_connection}
++        vars:
++          - name: ansible_ssh_transfer_method
+       scp_if_ssh:
+         default: smart
+         description:
+@@ -388,7 +399,11 @@ def _ssh_retry(func):
+     """
+     @wraps(func)
+     def wrapped(self, *args, **kwargs):
+-        remaining_tries = int(C.ANSIBLE_SSH_RETRIES) + 1
++        retries = self.get_option('retries')
++        # fall back to C.ANSIBLE_SSH_RETRIES if retries option isn't properly set (e.g. mocked as bool)
++        if isinstance(retries, bool):
++            retries = C.ANSIBLE_SSH_RETRIES
++        remaining_tries = int(retries) + 1
+         cmd_summary = u"%s..." % to_text(args[0])
+         conn_password = self.get_option('password') or self._play_context.password
+         for attempt in range(remaining_tries):
+@@ -616,7 +631,7 @@ class Connection(ConnectionBase):
+         # (e.g. host_key_checking) or inventory variables (ansible_ssh_port) or
+         # a combination thereof.
+ 
+-        if not C.HOST_KEY_CHECKING:
++        if not self.get_option('host_key_checking'):
+             b_args = (b"-o", b"StrictHostKeyChecking=no")
+             self._add_args(b_command, b_args, u"ANSIBLE_HOST_KEY_CHECKING/host_key_checking disabled")
+ 
+@@ -1094,8 +1109,8 @@ class Connection(ConnectionBase):
+         methods = []
+ 
+         # Use the transfer_method option if set, otherwise use scp_if_ssh
+-        ssh_transfer_method = self._play_context.ssh_transfer_method
+-        if ssh_transfer_method is not None:
++        ssh_transfer_method = self.get_option('ssh_transfer_method')
++        if ssh_transfer_method not in (None, 'None'):
+             if not (ssh_transfer_method in ('smart', 'sftp', 'scp', 'piped')):
+                 raise AnsibleOptionsError('transfer_method needs to be one of [smart|sftp|scp|piped]')
+             if ssh_transfer_method == 'smart':
+@@ -1104,7 +1119,7 @@ class Connection(ConnectionBase):
+                 methods = [ssh_transfer_method]
+         else:
+             # since this can be a non-bool now, we need to handle it correctly
+-            scp_if_ssh = C.DEFAULT_SCP_IF_SSH
++            scp_if_ssh = self.get_option('scp_if_ssh')
+             if not isinstance(scp_if_ssh, bool):
+                 scp_if_ssh = scp_if_ssh.lower()
+                 if scp_if_ssh in BOOLEANS:

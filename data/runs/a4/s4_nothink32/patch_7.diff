@@ -1,0 +1,181 @@
+diff --git a/lib/asciitable/table.go b/lib/asciitable/table.go
+index 94b5e9ced..afb9cdeef 100644
+--- a/lib/asciitable/table.go
++++ b/lib/asciitable/table.go
+@@ -25,25 +25,28 @@ import (
+ 	"text/tabwriter"
+ )
+ 
+-// column represents a column in the table. Contains the maximum width of the
+-// column as well as the title.
+-type column struct {
+-	width int
+-	title string
++// Column represents a column in the table. It defines the column title,
++// an optional maximum cell length (0 means no limit), and a footnote label
++// that is appended to truncated cells.
++type Column struct {
++	Title         string
++	MaxCellLength int
++	FootnoteLabel string
+ }
+ 
+ // Table holds tabular values in a rows and columns format.
+ type Table struct {
+-	columns []column
+-	rows    [][]string
++	columns   []Column
++	colWidths []int // actual rendered widths for each column
++	rows      [][]string
++	footnotes map[string]string // label -> note text
+ }
+ 
+ // MakeTable creates a new instance of the table with given column names.
+ func MakeTable(headers []string) Table {
+ 	t := MakeHeadlessTable(len(headers))
+ 	for i := range t.columns {
+-		t.columns[i].title = headers[i]
+-		t.columns[i].width = len(headers[i])
++		t.columns[i].Title = headers[i]
+ 	}
+ 	return t
+ }
+@@ -52,17 +55,44 @@ func MakeTable(headers []string) Table {
+ // The number of columns is required.
+ func MakeHeadlessTable(columnCount int) Table {
+ 	return Table{
+-		columns: make([]column, columnCount),
+-		rows:    make([][]string, 0),
++		columns:   make([]Column, columnCount),
++		colWidths: make([]int, columnCount),
++		rows:      make([][]string, 0),
++		footnotes: make(map[string]string),
+ 	}
+ }
+ 
++// AddColumn appends a configured column to the table.
++func (t *Table) AddColumn(c Column) {
++	t.columns = append(t.columns, c)
++	t.colWidths = append(t.colWidths, 0)
++}
++
++// AddFootnote associates explanatory text with a footnote label.
++func (t *Table) AddFootnote(label string, note string) {
++	t.footnotes[label] = note
++}
++
+ // AddRow adds a row of cells to the table.
+ func (t *Table) AddRow(row []string) {
+ 	limit := min(len(row), len(t.columns))
+ 	for i := 0; i < limit; i++ {
+-		cellWidth := len(row[i])
+-		t.columns[i].width = max(cellWidth, t.columns[i].width)
++		col := t.columns[i]
++		var cellWidth int
++		if col.MaxCellLength > 0 {
++			if len(row[i]) > col.MaxCellLength {
++				// Width of truncated cell: MaxCellLength + "..." + " " + len(FootnoteLabel)
++				cellWidth = col.MaxCellLength + 3 + 1 + len(col.FootnoteLabel)
++			} else {
++				cellWidth = len(row[i])
++			}
++		} else {
++			// No limit: width is just the cell length.
++			cellWidth = len(row[i])
++		}
++		if cellWidth > t.colWidths[i] {
++			t.colWidths[i] = cellWidth
++		}
+ 	}
+ 	t.rows = append(t.rows, row[:limit])
+ }
+@@ -74,21 +104,43 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	writer := tabwriter.NewWriter(&buffer, 5, 0, 1, ' ', 0)
+ 	template := strings.Repeat("%v\t", len(t.columns))
+ 
++	// Build rendered cells: for each row, determine the actual text shown
++	// (potentially truncated with ellipsis and footnote label).
++	renderedRows := make([][]string, len(t.rows))
++	for ri, row := range t.rows {
++		rendered := make([]string, len(row))
++		for ci, cell := range row {
++			col := t.columns[ci]
++			if col.MaxCellLength > 0 && len(cell) > col.MaxCellLength {
++				// Truncate and optionally append footnote label
++				if col.FootnoteLabel != "" {
++					rendered[ci] = cell[:col.MaxCellLength] + "... " + col.FootnoteLabel
++				} else {
++					rendered[ci] = cell[:col.MaxCellLength] + "..."
++				}
++			} else {
++				// No truncation needed
++				rendered[ci] = cell
++			}
++		}
++		renderedRows[ri] = rendered
++	}
++
+ 	// Header and separator.
+ 	if !t.IsHeadless() {
+ 		var colh []interface{}
+ 		var cols []interface{}
+ 
+-		for _, col := range t.columns {
+-			colh = append(colh, col.title)
+-			cols = append(cols, strings.Repeat("-", col.width))
++		for i, col := range t.columns {
++			colh = append(colh, col.Title)
++			cols = append(cols, strings.Repeat("-", t.colWidths[i]))
+ 		}
+ 		fmt.Fprintf(writer, template+"\n", colh...)
+ 		fmt.Fprintf(writer, template+"\n", cols...)
+ 	}
+ 
+ 	// Body.
+-	for _, row := range t.rows {
++	for _, row := range renderedRows {
+ 		var rowi []interface{}
+ 		for _, cell := range row {
+ 			rowi = append(rowi, cell)
+@@ -97,6 +149,32 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	}
+ 
+ 	writer.Flush()
++
++	// Collect footnotes: track which labels are referenced by truncated cells
++	// in order, then emit each unique label once.
++	var referencedLabels []string
++	seen := make(map[string]bool)
++	for _, row := range t.rows {
++		for ci, cell := range row {
++			col := t.columns[ci]
++			if col.MaxCellLength > 0 && len(cell) > col.MaxCellLength {
++				label := col.FootnoteLabel
++				if label != "" && !seen[label] {
++					seen[label] = true
++					referencedLabels = append(referencedLabels, label)
++				}
++			}
++		}
++	}
++
++	if len(referencedLabels) > 0 {
++		buffer.WriteString("\n")
++		for _, label := range referencedLabels {
++			note := t.footnotes[label]
++			buffer.WriteString(label + " " + note + "\n")
++		}
++	}
++
+ 	return &buffer
+ }
+ 
+@@ -104,7 +182,7 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ func (t *Table) IsHeadless() bool {
+ 	total := 0
+ 	for i := range t.columns {
+-		total += len(t.columns[i].title)
++		total += len(t.columns[i].Title)
+ 	}
+ 	return total == 0
+ }

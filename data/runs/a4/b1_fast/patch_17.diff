@@ -1,0 +1,2682 @@
+diff --git a/applications/mail/src/app/helpers/calendar/invite.ts b/applications/mail/src/app/helpers/calendar/invite.ts
+index dbabb7004..483a2959a 100644
+--- a/applications/mail/src/app/helpers/calendar/invite.ts
++++ b/applications/mail/src/app/helpers/calendar/invite.ts
+@@ -13,8 +13,8 @@ import {
+ } from '@proton/shared/lib/calendar/icsSurgery/EventInvitationError';
+ import { getSupportedCalscale } from '@proton/shared/lib/calendar/icsSurgery/vcal';
+ import { getSupportedEvent, withSupportedDtstamp } from '@proton/shared/lib/calendar/icsSurgery/vevent';
+-import { findAttendee, getParticipant } from '@proton/shared/lib/calendar/integration/invite';
+-import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurring';
++import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurrence/recurring';
++import { findAttendee, getParticipant } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { parseWithErrors, serialize } from '@proton/shared/lib/calendar/vcal';
+ import {
+     buildVcalOrganizer,
+diff --git a/packages/shared/lib/calendar/integration/invite.ts b/packages/shared/lib/calendar/integration/invite.ts
+index cc0343a71..bd5537bb0 100644
+--- a/packages/shared/lib/calendar/integration/invite.ts
++++ b/packages/shared/lib/calendar/integration/invite.ts
+@@ -1,589 +1,20 @@
+-import { c } from 'ttag';
+-
+-import isTruthy from '@proton/utils/isTruthy';
+-import unary from '@proton/utils/unary';
+-
+-import { MIME_TYPES } from '../../constants';
+-import { addDays, format as formatUTC } from '../../date-fns-utc';
+-import { Options } from '../../date-fns-utc/format';
+-import { formatTimezoneOffset, getTimezoneOffset, toUTCDate } from '../../date/timezone';
+-import { canonicalizeEmail, canonicalizeEmailByGuess, canonicalizeInternalEmail } from '../../helpers/email';
+-import { omit, pick } from '../../helpers/object';
+-import { getCurrentUnixTimestamp } from '../../helpers/time';
+-import { dateLocale } from '../../i18n';
+-import { Address } from '../../interfaces';
+-import {
+-    Attendee,
+-    CalendarEvent,
+-    CalendarSettings,
+-    Participant,
+-    VcalAttendeeProperty,
+-    VcalComponentKeys,
+-    VcalOrganizerProperty,
+-    VcalStringProperty,
+-    VcalValarmComponent,
+-    VcalVcalendar,
+-    VcalVeventComponent,
+-    VcalVtimezoneComponent,
+-} from '../../interfaces/calendar';
+-import { ContactEmail } from '../../interfaces/contacts';
+-import { GetVTimezonesMap } from '../../interfaces/hooks/GetVTimezonesMap';
+-import { RequireSome } from '../../interfaces/utils';
+-import { getSupportedPlusAlias } from '../../mail/addresses';
+-import { MESSAGE_FLAGS } from '../../mail/constants';
+-import { RE_PREFIX, formatSubject } from '../../mail/messages';
+-import { getAttendeeEmail, toIcsPartstat } from '../attendees';
+-import { ICAL_ATTENDEE_STATUS, ICAL_METHOD, SETTINGS_NOTIFICATION_TYPE } from '../constants';
+-import { getSelfAddressData } from '../deserialize';
+-import { getDisplayTitle } from '../helper';
+-import { getSupportedStringValue } from '../icsSurgery/vcal';
+-import { getIsRruleEqual } from '../rruleEqual';
+-import { fromTriggerString, serialize } from '../vcal';
+-import { getAllDayInfo, getHasModifiedDateTimes, propertyToUTCDate } from '../vcalConverter';
+-import {
+-    getAttendeePartstat,
+-    getAttendeeRole,
+-    getIsAlarmComponent,
+-    getIsAllDay,
+-    getPropertyTzid,
+-    getSequence,
+-} from '../vcalHelper';
+-import { getIsEventCancelled, withDtstamp, withSummary } from '../veventHelper';
+-
+-export const getParticipantHasAddressID = (
+-    participant: Participant
+-): participant is RequireSome<Participant, 'addressID'> => {
+-    return !!participant.addressID;
+-};
+-
+-export const getParticipant = ({
+-    participant,
+-    contactEmails,
+-    selfAddress,
+-    selfAttendee,
+-    emailTo,
+-    index,
+-    calendarAttendees,
+-    xYahooUserStatus,
+-}: {
+-    participant: VcalAttendeeProperty | VcalOrganizerProperty;
+-    contactEmails: ContactEmail[];
+-    selfAddress?: Address;
+-    selfAttendee?: VcalAttendeeProperty;
+-    emailTo?: string;
+-    index?: number;
+-    calendarAttendees?: Attendee[];
+-    xYahooUserStatus?: string;
+-}): Participant => {
+-    const emailAddress = getAttendeeEmail(participant);
+-    const canonicalInternalEmail = canonicalizeInternalEmail(emailAddress);
+-    const canonicalEmail = canonicalizeEmailByGuess(emailAddress);
+-    const isSelf = selfAddress && canonicalizeInternalEmail(selfAddress.Email) === canonicalInternalEmail;
+-    const isYou = emailTo ? canonicalizeInternalEmail(emailTo) === canonicalInternalEmail : isSelf;
+-    const contact = contactEmails.find(({ Email }) => canonicalizeEmail(Email) === canonicalEmail);
+-    const participantName = participant?.parameters?.cn || emailAddress;
+-    const displayName = (isSelf && selfAddress?.DisplayName) || contact?.Name || participantName;
+-    const result: Participant = {
+-        vcalComponent: participant,
+-        name: participantName,
+-        emailAddress,
+-        partstat: getAttendeePartstat(participant, xYahooUserStatus),
+-        displayName: isYou ? c('Participant name').t`You` : displayName,
+-        displayEmail: emailAddress,
+-    };
+-    const { role, email, 'x-pm-token': token } = (participant as VcalAttendeeProperty).parameters || {};
+-    const calendarAttendee = token ? calendarAttendees?.find(({ Token }) => Token === token) : undefined;
+-    if (role) {
+-        result.role = getAttendeeRole(participant);
+-    }
+-    if (email) {
+-        result.displayEmail = email;
+-    }
+-    if (token) {
+-        result.token = token;
+-    }
+-    if (calendarAttendee) {
+-        result.updateTime = calendarAttendee.UpdateTime;
+-        result.attendeeID = calendarAttendee.ID;
+-    }
+-    if (selfAddress && selfAttendee && isSelf) {
+-        result.addressID = selfAddress.ID;
+-        // Use Proton form of the email address (important for sending email)
+-        result.emailAddress = getSupportedPlusAlias({
+-            selfAttendeeEmail: getAttendeeEmail(selfAttendee),
+-            selfAddressEmail: selfAddress.Email,
+-        });
+-        // Use Proton name when sending out the email
+-        result.name = selfAddress.DisplayName || participantName;
+-    }
+-    if (index !== undefined) {
+-        result.attendeeIndex = index;
+-    }
+-    return result;
+-};
+-
+-interface CreateInviteVeventParams {
+-    method: ICAL_METHOD;
+-    attendeesTo?: VcalAttendeeProperty[];
+-    vevent: VcalVeventComponent;
+-    keepDtstamp?: boolean;
+-}
+-
+-export const createInviteVevent = ({ method, attendeesTo, vevent, keepDtstamp }: CreateInviteVeventParams) => {
+-    if ([ICAL_METHOD.REPLY, ICAL_METHOD.CANCEL].includes(method) && attendeesTo?.length) {
+-        // only put RFC-mandatory fields to make reply as short as possible
+-        // rrule, summary and location are also included for a better UI in the external provider widget
+-        const propertiesToKeep: (keyof VcalVeventComponent)[] = [
+-            'uid',
+-            'dtstart',
+-            'dtend',
+-            'sequence',
+-            'recurrence-id',
+-            'organizer',
+-            'rrule',
+-            'location',
+-            'summary',
+-        ];
+-        if (method === ICAL_METHOD.CANCEL) {
+-            propertiesToKeep.push('x-pm-shared-event-id');
+-        }
+-        if (method === ICAL_METHOD.REPLY) {
+-            propertiesToKeep.push('x-pm-proton-reply');
+-        }
+-        // use current time as dtstamp unless indicated otherwise
+-        if (keepDtstamp) {
+-            propertiesToKeep.push('dtstamp');
+-        }
+-        const attendee = attendeesTo.map(({ value, parameters }) => {
+-            const { partstat } = parameters || {};
+-            if (method === ICAL_METHOD.REPLY) {
+-                if (!partstat) {
+-                    throw new Error('Cannot reply without participant status');
+-                }
+-                return {
+-                    value,
+-                    parameters: { partstat },
+-                };
+-            }
+-            return { value };
+-        });
+-        return withDtstamp({
+-            ...pick(vevent, propertiesToKeep),
+-            component: 'vevent',
+-            attendee,
+-        });
+-    }
+-    if (method === ICAL_METHOD.REQUEST) {
+-        // strip alarms
+-        const propertiesToOmit: (keyof VcalVeventComponent)[] = ['components', 'x-pm-proton-reply'];
+-        // use current time as dtstamp unless indicated otherwise
+-        if (!keepDtstamp) {
+-            propertiesToOmit.push('dtstamp');
+-        }
+-        // SUMMARY is mandatory in a REQUEST ics
+-        const veventWithSummary = withSummary(vevent);
+-        return withDtstamp(omit(veventWithSummary, propertiesToOmit) as VcalVeventComponent);
+-    }
+-};
+-
+-interface CreateInviteIcsParams {
+-    method: ICAL_METHOD;
+-    prodId: string;
+-    vevent: VcalVeventComponent;
+-    attendeesTo?: VcalAttendeeProperty[];
+-    vtimezones?: VcalVtimezoneComponent[];
+-    sharedEventID?: string;
+-    keepDtstamp?: boolean;
+-}
+-
+-export const createInviteIcs = ({
+-    method,
+-    prodId,
+-    attendeesTo,
+-    vevent,
+-    vtimezones,
+-    keepDtstamp,
+-}: CreateInviteIcsParams): string => {
+-    // use current time as dtstamp
+-    const inviteVevent = createInviteVevent({ method, vevent, attendeesTo, keepDtstamp });
+-    if (!inviteVevent) {
+-        throw new Error('Invite vevent failed to be created');
+-    }
+-    const inviteVcal: RequireSome<VcalVcalendar, 'components'> = {
+-        component: 'vcalendar',
+-        components: [inviteVevent],
+-        prodid: { value: prodId },
+-        version: { value: '2.0' },
+-        method: { value: method },
+-        calscale: { value: 'GREGORIAN' },
+-    };
+-    if (vtimezones?.length) {
+-        inviteVcal.components = [...vtimezones, ...inviteVcal.components];
+-    }
+-    return serialize(inviteVcal);
+-};
+-
+-export const findAttendee = (email: string, attendees: VcalAttendeeProperty[] = []) => {
+-    // treat all emails as internal. This is not fully correct (TO BE IMPROVED),
+-    // but it's better to have some false positives rather than many false negatives
+-    const canonicalEmail = canonicalizeInternalEmail(email);
+-    const index = attendees.findIndex(
+-        (attendee) => canonicalizeInternalEmail(getAttendeeEmail(attendee)) === canonicalEmail
+-    );
+-    const attendee = index !== -1 ? attendees[index] : undefined;
+-    return { index, attendee };
+-};
+-
+-export const getEventWithCalendarAlarms = (vevent: VcalVeventComponent, calendarSettings: CalendarSettings) => {
+-    const { components } = vevent;
+-    const isAllDay = getIsAllDay(vevent);
+-    const notifications = isAllDay
+-        ? calendarSettings.DefaultFullDayNotifications
+-        : calendarSettings.DefaultPartDayNotifications;
+-    const valarmComponents = notifications.map<VcalValarmComponent>(({ Trigger, Type }) => ({
+-        component: 'valarm',
+-        action: { value: Type === SETTINGS_NOTIFICATION_TYPE.EMAIL ? 'EMAIL' : 'DISPLAY' },
+-        trigger: { value: fromTriggerString(Trigger) },
+-    }));
+-
+-    return {
+-        ...vevent,
+-        components: components ? components.concat(valarmComponents) : valarmComponents,
+-    };
+-};
+-
+-export const getInvitedEventWithAlarms = ({
+-    vevent,
+-    partstat,
+-    calendarSettings,
+-    oldPartstat,
+-}: {
+-    vevent: VcalVeventComponent;
+-    partstat: ICAL_ATTENDEE_STATUS;
+-    calendarSettings?: CalendarSettings;
+-    oldPartstat?: ICAL_ATTENDEE_STATUS;
+-}) => {
+-    const { components } = vevent;
+-    const otherComponents = components?.filter((component) => !getIsAlarmComponent(component));
+-
+-    if ([ICAL_ATTENDEE_STATUS.DECLINED, ICAL_ATTENDEE_STATUS.NEEDS_ACTION].includes(partstat)) {
+-        // remove all alarms in this case
+-        if (otherComponents?.length) {
+-            return {
+-                ...vevent,
+-                components: otherComponents,
+-            };
+-        }
+-        return omit(vevent, ['components']);
+-    }
+-    if (oldPartstat && [ICAL_ATTENDEE_STATUS.ACCEPTED, ICAL_ATTENDEE_STATUS.TENTATIVE].includes(oldPartstat)) {
+-        // Leave alarms as they are
+-        return { ...vevent };
+-    }
+-
+-    // otherwise add calendar alarms
+-    if (!calendarSettings) {
+-        throw new Error('Cannot retrieve calendar default notifications');
+-    }
+-
+-    return getEventWithCalendarAlarms(vevent, calendarSettings);
+-};
+-
+-export const getSelfAttendeeToken = (vevent?: VcalVeventComponent, addresses: Address[] = []) => {
+-    if (!vevent?.attendee) {
+-        return;
+-    }
+-    const { selfAddress, selfAttendeeIndex } = getSelfAddressData({
+-        organizer: vevent.organizer,
+-        attendees: vevent.attendee,
+-        addresses,
+-    });
+-    if (!selfAddress || selfAttendeeIndex === undefined) {
+-        return;
+-    }
+-    return vevent.attendee[selfAttendeeIndex].parameters?.['x-pm-token'];
+-};
+-
+-export const generateVtimezonesComponents = async (
+-    { dtstart, dtend, 'recurrence-id': recurrenceId, exdate = [] }: VcalVeventComponent,
+-    getVTimezones: GetVTimezonesMap
+-): Promise<VcalVtimezoneComponent[]> => {
+-    const timezones = [dtstart, dtend, recurrenceId, ...exdate]
+-        .filter(isTruthy)
+-        .map(unary(getPropertyTzid))
+-        .filter(isTruthy);
+-
+-    const vtimezonesObject = await getVTimezones(timezones);
+-    return Object.values(vtimezonesObject)
+-        .filter(isTruthy)
+-        .map(({ vtimezone }) => vtimezone);
+-};
+-
+-const getFormattedDateInfo = (vevent: VcalVeventComponent, options: Options = { locale: dateLocale }) => {
+-    const { dtstart, dtend } = vevent;
+-    const { isAllDay, isSingleAllDay } = getAllDayInfo(dtstart, dtend);
+-    if (isAllDay) {
+-        return {
+-            formattedStart: formatUTC(toUTCDate(dtstart.value), 'cccc PPP', options),
+-            formattedEnd: dtend ? formatUTC(addDays(toUTCDate(dtend.value), -1), 'cccc PPP', options) : undefined,
+-            isAllDay,
+-            isSingleAllDay,
+-        };
+-    }
+-    const formattedStartDateTime = formatUTC(toUTCDate(dtstart.value), 'cccc PPPp', options);
+-    const formattedEndDateTime = dtend ? formatUTC(toUTCDate(dtend.value), 'cccc PPPp', options) : undefined;
+-    const { offset: startOffset } = getTimezoneOffset(propertyToUTCDate(dtstart), getPropertyTzid(dtstart) || 'UTC');
+-    const { offset: endOffset } = dtend
+-        ? getTimezoneOffset(propertyToUTCDate(dtend), getPropertyTzid(dtend) || 'UTC')
+-        : { offset: 0 };
+-    const formattedStartOffset = `GMT${formatTimezoneOffset(startOffset)}`;
+-    const formattedEndOffset = `GMT${formatTimezoneOffset(endOffset)}`;
+-    return {
+-        formattedStart: `${formattedStartDateTime} (${formattedStartOffset})`,
+-        formattedEnd: formattedEndDateTime ? `${formattedEndDateTime} (${formattedEndOffset})` : undefined,
+-        isAllDay,
+-        isSingleAllDay,
+-    };
+-};
+-
+-export const generateEmailSubject = ({
+-    method,
+-    vevent,
+-    isCreateEvent,
+-    dateFormatOptions,
+-}: {
+-    method: ICAL_METHOD;
+-    vevent: VcalVeventComponent;
+-    isCreateEvent?: boolean;
+-    dateFormatOptions?: Options;
+-}) => {
+-    const { formattedStart, isSingleAllDay } = getFormattedDateInfo(vevent, dateFormatOptions);
+-    const { REQUEST, CANCEL, REPLY } = ICAL_METHOD;
+-
+-    if (method === REQUEST) {
+-        if (isSingleAllDay) {
+-            return isCreateEvent
+-                ? c('Email subject').t`Invitation for an event on ${formattedStart}`
+-                : c('Email subject').t`Update for an event on ${formattedStart}`;
+-        }
+-
+-        return isCreateEvent
+-            ? c('Email subject').t`Invitation for an event starting on ${formattedStart}`
+-            : c('Email subject').t`Update for an event starting on ${formattedStart}`;
+-    }
+-
+-    if (method === CANCEL) {
+-        return isSingleAllDay
+-            ? c('Email subject').t`Cancellation of an event on ${formattedStart}`
+-            : c('Email subject').t`Cancellation of an event starting on ${formattedStart}`;
+-    }
+-
+-    if (method === REPLY) {
+-        return isSingleAllDay
+-            ? formatSubject(c('Email subject').t`Invitation for an event on ${formattedStart}`, RE_PREFIX)
+-            : formatSubject(c('Email subject').t`Invitation for an event starting on ${formattedStart}`, RE_PREFIX);
+-    }
+-
+-    throw new Error('Unexpected method');
+-};
+-
+-const getWhenText = (vevent: VcalVeventComponent, dateFormatOptions?: Options) => {
+-    const { formattedStart, formattedEnd, isAllDay, isSingleAllDay } = getFormattedDateInfo(vevent, dateFormatOptions);
+-    if (isAllDay) {
+-        return isSingleAllDay || !formattedEnd
+-            ? c('Email body for invitation (date part)').t`When: ${formattedStart} (all day)`
+-            : c('Email body for invitation (date part)').t`When: ${formattedStart} - ${formattedEnd}`;
+-    }
+-    return formattedEnd
+-        ? c('Email body for invitation (date part)').t`When: ${formattedStart} - ${formattedEnd}`
+-        : c('Email body for invitation (date part)').t`When: ${formattedStart}`;
+-};
+-
+-const getEmailBodyTexts = (vevent: VcalVeventComponent, dateFormatOptions?: Options) => {
+-    const { summary, location, description } = vevent;
+-    const eventTitle = getDisplayTitle(summary?.value);
+-    const eventLocation = location?.value;
+-    const eventDescription = description?.value;
+-
+-    const whenText = getWhenText(vevent, dateFormatOptions);
+-    const locationText = eventLocation
+-        ? c('Email body for invitation (location part)').t`Where: ${eventLocation}`
+-        : undefined;
+-    const descriptionText = eventDescription
+-        ? c('Email body for description (description part)').t`Description: ${eventDescription}`
+-        : undefined;
+-    const locationAndDescriptionText =
+-        locationText && descriptionText
+-            ? `${locationText}
+-${descriptionText}`
+-            : locationText || descriptionText
+-            ? `${locationText || descriptionText}`
+-            : '';
+-    const eventDetailsText = locationAndDescriptionText
+-        ? `${whenText}
+-${locationAndDescriptionText}`
+-        : `${whenText}`;
+-
+-    return { eventTitle, eventDetailsText };
+-};
+-
+-export const generateEmailBody = ({
+-    method,
+-    vevent,
+-    isCreateEvent,
+-    partstat,
+-    emailAddress,
+-    options,
+-}: {
+-    method: ICAL_METHOD;
+-    vevent: VcalVeventComponent;
+-    isCreateEvent?: boolean;
+-    emailAddress?: string;
+-    partstat?: ICAL_ATTENDEE_STATUS;
+-    options?: Options;
+-}) => {
+-    const { eventTitle, eventDetailsText } = getEmailBodyTexts(vevent, options);
+-
+-    if (method === ICAL_METHOD.REQUEST) {
+-        if (isCreateEvent) {
+-            return c('Email body for invitation').t`You are invited to ${eventTitle}
+-${eventDetailsText}`;
+-        }
+-        return c('Email body for invitation').t`${eventTitle} has been updated.
+-${eventDetailsText}`;
+-    }
+-    if (method === ICAL_METHOD.CANCEL) {
+-        return c('Email body for invitation').t`${eventTitle} has been canceled.`;
+-    }
+-    if (method === ICAL_METHOD.REPLY) {
+-        if (!partstat || !emailAddress) {
+-            throw new Error('Missing parameters for reply body');
+-        }
+-        if (partstat === ICAL_ATTENDEE_STATUS.ACCEPTED) {
+-            return c('Email body for response to invitation')
+-                .t`${emailAddress} has accepted your invitation to ${eventTitle}`;
+-        }
+-        if (partstat === ICAL_ATTENDEE_STATUS.TENTATIVE) {
+-            return c('Email body for response to invitation')
+-                .t`${emailAddress} has tentatively accepted your invitation to ${eventTitle}`;
+-        }
+-        if (partstat === ICAL_ATTENDEE_STATUS.DECLINED) {
+-            return c('Email body for response to invitation')
+-                .t`${emailAddress} has declined your invitation to ${eventTitle}`;
+-        }
+-        throw new Error('Unanswered partstat');
+-    }
+-    throw new Error('Unexpected method');
+-};
+-
+-export const getIcsMessageWithPreferences = (globalSign: number) => ({
+-    MIMEType: MIME_TYPES.PLAINTEXT,
+-    Flags: globalSign ? MESSAGE_FLAGS.FLAG_SIGN : undefined,
+-});
+-
+-export const getHasUpdatedInviteData = ({
+-    newVevent,
+-    oldVevent,
+-    hasModifiedDateTimes,
+-}: {
+-    newVevent: VcalVeventComponent;
+-    oldVevent?: VcalVeventComponent;
+-    hasModifiedDateTimes?: boolean;
+-}) => {
+-    if (!oldVevent) {
+-        return false;
+-    }
+-    const hasUpdatedDateTimes =
+-        hasModifiedDateTimes !== undefined ? hasModifiedDateTimes : getHasModifiedDateTimes(newVevent, oldVevent);
+-
+-    const keys: VcalComponentKeys[] = ['summary', 'description', 'location'];
+-    const hasUpdatedTitleDescriptionOrLocation = keys.some(
+-        (key) =>
+-            getSupportedStringValue(newVevent[key] as VcalStringProperty) !==
+-            getSupportedStringValue(oldVevent[key] as VcalStringProperty)
+-    );
+-    const hasUpdatedRrule = !getIsRruleEqual(newVevent.rrule, oldVevent.rrule);
+-    return hasUpdatedDateTimes || hasUpdatedTitleDescriptionOrLocation || hasUpdatedRrule;
+-};
+-
+-export const getUpdatedInviteVevent = (
+-    newVevent: VcalVeventComponent,
+-    oldVevent: VcalVeventComponent,
+-    method?: ICAL_METHOD
+-) => {
+-    if (method === ICAL_METHOD.REQUEST && getSequence(newVevent) > getSequence(oldVevent)) {
+-        if (!newVevent.attendee?.length) {
+-            return { ...newVevent };
+-        }
+-        const withResetPartstatAttendees = newVevent.attendee.map((attendee) => ({
+-            ...attendee,
+-            parameters: {
+-                ...attendee.parameters,
+-                partstat: ICAL_ATTENDEE_STATUS.NEEDS_ACTION,
+-            },
+-        }));
+-        return { ...newVevent, attendee: withResetPartstatAttendees };
+-    }
+-    return { ...newVevent };
+-};
+-
+-export const getResetPartstatActions = (
+-    singleEdits: CalendarEvent[],
+-    token: string,
+-    partstat: ICAL_ATTENDEE_STATUS
+-) => {
+-    const updateTime = getCurrentUnixTimestamp();
+-    const updatePartstatActions = singleEdits
+-        .map((event) => {
+-            if (getIsEventCancelled(event)) {
+-                // no need to reset the partsat as it should have been done already
+-                return;
+-            }
+-            const selfAttendee = event.Attendees.find(({ Token }) => Token === token);
+-            if (!selfAttendee) {
+-                return;
+-            }
+-            const oldPartstat = toIcsPartstat(selfAttendee.Status);
+-            if ([ICAL_ATTENDEE_STATUS.NEEDS_ACTION, partstat].includes(oldPartstat)) {
+-                // no need to reset the partstat as it's already reset or it coincides with the new partstat
+-                return;
+-            }
+-            return {
+-                attendeeID: selfAttendee.ID,
+-                eventID: event.ID,
+-                calendarID: event.CalendarID,
+-                updateTime,
+-                partstat: ICAL_ATTENDEE_STATUS.NEEDS_ACTION,
+-            };
+-        })
+-        .filter(isTruthy);
+-    const updatePersonalPartActions = updatePartstatActions
+-        .map(({ eventID, calendarID }) => ({ eventID, calendarID }))
+-        .filter(isTruthy);
+-
+-    return { updatePartstatActions, updatePersonalPartActions };
+-};
+-
+-export const getHasNonCancelledSingleEdits = (singleEdits: CalendarEvent[]) => {
+-    return singleEdits.some((event) => !getIsEventCancelled(event));
+-};
+-
+-export const getMustResetPartstat = (singleEdits: CalendarEvent[], token?: string, partstat?: ICAL_ATTENDEE_STATUS) => {
+-    if (!token || !partstat) {
+-        return false;
+-    }
+-    return singleEdits.some((event) => {
+-        if (getIsEventCancelled(event)) {
+-            return false;
+-        }
+-        const selfAttendee = event.Attendees.find(({ Token }) => Token === token);
+-        if (!selfAttendee) {
+-            return false;
+-        }
+-        const oldPartstat = toIcsPartstat(selfAttendee.Status);
+-        if ([ICAL_ATTENDEE_STATUS.NEEDS_ACTION, partstat].includes(oldPartstat)) {
+-            return false;
+-        }
+-        return true;
+-    });
+-};
++// Re-export from the new mailIntegration module
++export {
++    createInviteIcs,
++    createInviteVevent,
++    findAttendee,
++    generateEmailBody,
++    generateEmailSubject,
++    generateVtimezonesComponents,
++    getEventWithCalendarAlarms,
++    getHasNonCancelledSingleEdits,
++    getHasUpdatedInviteData,
++    getIcsMessageWithPreferences,
++    getInvitedEventWithAlarms,
++    getMustResetPartstat,
++    getParticipant,
++    getParticipantHasAddressID,
++    getResetPartstatActions,
++    getSelfAttendeeToken,
++    getUpdatedInviteVevent,
++} from '../mailIntegration/invite';
+diff --git a/packages/shared/lib/calendar/mailIntegration/invite.ts b/packages/shared/lib/calendar/mailIntegration/invite.ts
+new file mode 100644
+index 000000000..cc0343a71
+--- /dev/null
++++ b/packages/shared/lib/calendar/mailIntegration/invite.ts
+@@ -0,0 +1,589 @@
++import { c } from 'ttag';
++
++import isTruthy from '@proton/utils/isTruthy';
++import unary from '@proton/utils/unary';
++
++import { MIME_TYPES } from '../../constants';
++import { addDays, format as formatUTC } from '../../date-fns-utc';
++import { Options } from '../../date-fns-utc/format';
++import { formatTimezoneOffset, getTimezoneOffset, toUTCDate } from '../../date/timezone';
++import { canonicalizeEmail, canonicalizeEmailByGuess, canonicalizeInternalEmail } from '../../helpers/email';
++import { omit, pick } from '../../helpers/object';
++import { getCurrentUnixTimestamp } from '../../helpers/time';
++import { dateLocale } from '../../i18n';
++import { Address } from '../../interfaces';
++import {
++    Attendee,
++    CalendarEvent,
++    CalendarSettings,
++    Participant,
++    VcalAttendeeProperty,
++    VcalComponentKeys,
++    VcalOrganizerProperty,
++    VcalStringProperty,
++    VcalValarmComponent,
++    VcalVcalendar,
++    VcalVeventComponent,
++    VcalVtimezoneComponent,
++} from '../../interfaces/calendar';
++import { ContactEmail } from '../../interfaces/contacts';
++import { GetVTimezonesMap } from '../../interfaces/hooks/GetVTimezonesMap';
++import { RequireSome } from '../../interfaces/utils';
++import { getSupportedPlusAlias } from '../../mail/addresses';
++import { MESSAGE_FLAGS } from '../../mail/constants';
++import { RE_PREFIX, formatSubject } from '../../mail/messages';
++import { getAttendeeEmail, toIcsPartstat } from '../attendees';
++import { ICAL_ATTENDEE_STATUS, ICAL_METHOD, SETTINGS_NOTIFICATION_TYPE } from '../constants';
++import { getSelfAddressData } from '../deserialize';
++import { getDisplayTitle } from '../helper';
++import { getSupportedStringValue } from '../icsSurgery/vcal';
++import { getIsRruleEqual } from '../rruleEqual';
++import { fromTriggerString, serialize } from '../vcal';
++import { getAllDayInfo, getHasModifiedDateTimes, propertyToUTCDate } from '../vcalConverter';
++import {
++    getAttendeePartstat,
++    getAttendeeRole,
++    getIsAlarmComponent,
++    getIsAllDay,
++    getPropertyTzid,
++    getSequence,
++} from '../vcalHelper';
++import { getIsEventCancelled, withDtstamp, withSummary } from '../veventHelper';
++
++export const getParticipantHasAddressID = (
++    participant: Participant
++): participant is RequireSome<Participant, 'addressID'> => {
++    return !!participant.addressID;
++};
++
++export const getParticipant = ({
++    participant,
++    contactEmails,
++    selfAddress,
++    selfAttendee,
++    emailTo,
++    index,
++    calendarAttendees,
++    xYahooUserStatus,
++}: {
++    participant: VcalAttendeeProperty | VcalOrganizerProperty;
++    contactEmails: ContactEmail[];
++    selfAddress?: Address;
++    selfAttendee?: VcalAttendeeProperty;
++    emailTo?: string;
++    index?: number;
++    calendarAttendees?: Attendee[];
++    xYahooUserStatus?: string;
++}): Participant => {
++    const emailAddress = getAttendeeEmail(participant);
++    const canonicalInternalEmail = canonicalizeInternalEmail(emailAddress);
++    const canonicalEmail = canonicalizeEmailByGuess(emailAddress);
++    const isSelf = selfAddress && canonicalizeInternalEmail(selfAddress.Email) === canonicalInternalEmail;
++    const isYou = emailTo ? canonicalizeInternalEmail(emailTo) === canonicalInternalEmail : isSelf;
++    const contact = contactEmails.find(({ Email }) => canonicalizeEmail(Email) === canonicalEmail);
++    const participantName = participant?.parameters?.cn || emailAddress;
++    const displayName = (isSelf && selfAddress?.DisplayName) || contact?.Name || participantName;
++    const result: Participant = {
++        vcalComponent: participant,
++        name: participantName,
++        emailAddress,
++        partstat: getAttendeePartstat(participant, xYahooUserStatus),
++        displayName: isYou ? c('Participant name').t`You` : displayName,
++        displayEmail: emailAddress,
++    };
++    const { role, email, 'x-pm-token': token } = (participant as VcalAttendeeProperty).parameters || {};
++    const calendarAttendee = token ? calendarAttendees?.find(({ Token }) => Token === token) : undefined;
++    if (role) {
++        result.role = getAttendeeRole(participant);
++    }
++    if (email) {
++        result.displayEmail = email;
++    }
++    if (token) {
++        result.token = token;
++    }
++    if (calendarAttendee) {
++        result.updateTime = calendarAttendee.UpdateTime;
++        result.attendeeID = calendarAttendee.ID;
++    }
++    if (selfAddress && selfAttendee && isSelf) {
++        result.addressID = selfAddress.ID;
++        // Use Proton form of the email address (important for sending email)
++        result.emailAddress = getSupportedPlusAlias({
++            selfAttendeeEmail: getAttendeeEmail(selfAttendee),
++            selfAddressEmail: selfAddress.Email,
++        });
++        // Use Proton name when sending out the email
++        result.name = selfAddress.DisplayName || participantName;
++    }
++    if (index !== undefined) {
++        result.attendeeIndex = index;
++    }
++    return result;
++};
++
++interface CreateInviteVeventParams {
++    method: ICAL_METHOD;
++    attendeesTo?: VcalAttendeeProperty[];
++    vevent: VcalVeventComponent;
++    keepDtstamp?: boolean;
++}
++
++export const createInviteVevent = ({ method, attendeesTo, vevent, keepDtstamp }: CreateInviteVeventParams) => {
++    if ([ICAL_METHOD.REPLY, ICAL_METHOD.CANCEL].includes(method) && attendeesTo?.length) {
++        // only put RFC-mandatory fields to make reply as short as possible
++        // rrule, summary and location are also included for a better UI in the external provider widget
++        const propertiesToKeep: (keyof VcalVeventComponent)[] = [
++            'uid',
++            'dtstart',
++            'dtend',
++            'sequence',
++            'recurrence-id',
++            'organizer',
++            'rrule',
++            'location',
++            'summary',
++        ];
++        if (method === ICAL_METHOD.CANCEL) {
++            propertiesToKeep.push('x-pm-shared-event-id');
++        }
++        if (method === ICAL_METHOD.REPLY) {
++            propertiesToKeep.push('x-pm-proton-reply');
++        }
++        // use current time as dtstamp unless indicated otherwise
++        if (keepDtstamp) {
++            propertiesToKeep.push('dtstamp');
++        }
++        const attendee = attendeesTo.map(({ value, parameters }) => {
++            const { partstat } = parameters || {};
++            if (method === ICAL_METHOD.REPLY) {
++                if (!partstat) {
++                    throw new Error('Cannot reply without participant status');
++                }
++                return {
++                    value,
++                    parameters: { partstat },
++                };
++            }
++            return { value };
++        });
++        return withDtstamp({
++            ...pick(vevent, propertiesToKeep),
++            component: 'vevent',
++            attendee,
++        });
++    }
++    if (method === ICAL_METHOD.REQUEST) {
++        // strip alarms
++        const propertiesToOmit: (keyof VcalVeventComponent)[] = ['components', 'x-pm-proton-reply'];
++        // use current time as dtstamp unless indicated otherwise
++        if (!keepDtstamp) {
++            propertiesToOmit.push('dtstamp');
++        }
++        // SUMMARY is mandatory in a REQUEST ics
++        const veventWithSummary = withSummary(vevent);
++        return withDtstamp(omit(veventWithSummary, propertiesToOmit) as VcalVeventComponent);
++    }
++};
++
++interface CreateInviteIcsParams {
++    method: ICAL_METHOD;
++    prodId: string;
++    vevent: VcalVeventComponent;
++    attendeesTo?: VcalAttendeeProperty[];
++    vtimezones?: VcalVtimezoneComponent[];
++    sharedEventID?: string;
++    keepDtstamp?: boolean;
++}
++
++export const createInviteIcs = ({
++    method,
++    prodId,
++    attendeesTo,
++    vevent,
++    vtimezones,
++    keepDtstamp,
++}: CreateInviteIcsParams): string => {
++    // use current time as dtstamp
++    const inviteVevent = createInviteVevent({ method, vevent, attendeesTo, keepDtstamp });
++    if (!inviteVevent) {
++        throw new Error('Invite vevent failed to be created');
++    }
++    const inviteVcal: RequireSome<VcalVcalendar, 'components'> = {
++        component: 'vcalendar',
++        components: [inviteVevent],
++        prodid: { value: prodId },
++        version: { value: '2.0' },
++        method: { value: method },
++        calscale: { value: 'GREGORIAN' },
++    };
++    if (vtimezones?.length) {
++        inviteVcal.components = [...vtimezones, ...inviteVcal.components];
++    }
++    return serialize(inviteVcal);
++};
++
++export const findAttendee = (email: string, attendees: VcalAttendeeProperty[] = []) => {
++    // treat all emails as internal. This is not fully correct (TO BE IMPROVED),
++    // but it's better to have some false positives rather than many false negatives
++    const canonicalEmail = canonicalizeInternalEmail(email);
++    const index = attendees.findIndex(
++        (attendee) => canonicalizeInternalEmail(getAttendeeEmail(attendee)) === canonicalEmail
++    );
++    const attendee = index !== -1 ? attendees[index] : undefined;
++    return { index, attendee };
++};
++
++export const getEventWithCalendarAlarms = (vevent: VcalVeventComponent, calendarSettings: CalendarSettings) => {
++    const { components } = vevent;
++    const isAllDay = getIsAllDay(vevent);
++    const notifications = isAllDay
++        ? calendarSettings.DefaultFullDayNotifications
++        : calendarSettings.DefaultPartDayNotifications;
++    const valarmComponents = notifications.map<VcalValarmComponent>(({ Trigger, Type }) => ({
++        component: 'valarm',
++        action: { value: Type === SETTINGS_NOTIFICATION_TYPE.EMAIL ? 'EMAIL' : 'DISPLAY' },
++        trigger: { value: fromTriggerString(Trigger) },
++    }));
++
++    return {
++        ...vevent,
++        components: components ? components.concat(valarmComponents) : valarmComponents,
++    };
++};
++
++export const getInvitedEventWithAlarms = ({
++    vevent,
++    partstat,
++    calendarSettings,
++    oldPartstat,
++}: {
++    vevent: VcalVeventComponent;
++    partstat: ICAL_ATTENDEE_STATUS;
++    calendarSettings?: CalendarSettings;
++    oldPartstat?: ICAL_ATTENDEE_STATUS;
++}) => {
++    const { components } = vevent;
++    const otherComponents = components?.filter((component) => !getIsAlarmComponent(component));
++
++    if ([ICAL_ATTENDEE_STATUS.DECLINED, ICAL_ATTENDEE_STATUS.NEEDS_ACTION].includes(partstat)) {
++        // remove all alarms in this case
++        if (otherComponents?.length) {
++            return {
++                ...vevent,
++                components: otherComponents,
++            };
++        }
++        return omit(vevent, ['components']);
++    }
++    if (oldPartstat && [ICAL_ATTENDEE_STATUS.ACCEPTED, ICAL_ATTENDEE_STATUS.TENTATIVE].includes(oldPartstat)) {
++        // Leave alarms as they are
++        return { ...vevent };
++    }
++
++    // otherwise add calendar alarms
++    if (!calendarSettings) {
++        throw new Error('Cannot retrieve calendar default notifications');
++    }
++
++    return getEventWithCalendarAlarms(vevent, calendarSettings);
++};
++
++export const getSelfAttendeeToken = (vevent?: VcalVeventComponent, addresses: Address[] = []) => {
++    if (!vevent?.attendee) {
++        return;
++    }
++    const { selfAddress, selfAttendeeIndex } = getSelfAddressData({
++        organizer: vevent.organizer,
++        attendees: vevent.attendee,
++        addresses,
++    });
++    if (!selfAddress || selfAttendeeIndex === undefined) {
++        return;
++    }
++    return vevent.attendee[selfAttendeeIndex].parameters?.['x-pm-token'];
++};
++
++export const generateVtimezonesComponents = async (
++    { dtstart, dtend, 'recurrence-id': recurrenceId, exdate = [] }: VcalVeventComponent,
++    getVTimezones: GetVTimezonesMap
++): Promise<VcalVtimezoneComponent[]> => {
++    const timezones = [dtstart, dtend, recurrenceId, ...exdate]
++        .filter(isTruthy)
++        .map(unary(getPropertyTzid))
++        .filter(isTruthy);
++
++    const vtimezonesObject = await getVTimezones(timezones);
++    return Object.values(vtimezonesObject)
++        .filter(isTruthy)
++        .map(({ vtimezone }) => vtimezone);
++};
++
++const getFormattedDateInfo = (vevent: VcalVeventComponent, options: Options = { locale: dateLocale }) => {
++    const { dtstart, dtend } = vevent;
++    const { isAllDay, isSingleAllDay } = getAllDayInfo(dtstart, dtend);
++    if (isAllDay) {
++        return {
++            formattedStart: formatUTC(toUTCDate(dtstart.value), 'cccc PPP', options),
++            formattedEnd: dtend ? formatUTC(addDays(toUTCDate(dtend.value), -1), 'cccc PPP', options) : undefined,
++            isAllDay,
++            isSingleAllDay,
++        };
++    }
++    const formattedStartDateTime = formatUTC(toUTCDate(dtstart.value), 'cccc PPPp', options);
++    const formattedEndDateTime = dtend ? formatUTC(toUTCDate(dtend.value), 'cccc PPPp', options) : undefined;
++    const { offset: startOffset } = getTimezoneOffset(propertyToUTCDate(dtstart), getPropertyTzid(dtstart) || 'UTC');
++    const { offset: endOffset } = dtend
++        ? getTimezoneOffset(propertyToUTCDate(dtend), getPropertyTzid(dtend) || 'UTC')
++        : { offset: 0 };
++    const formattedStartOffset = `GMT${formatTimezoneOffset(startOffset)}`;
++    const formattedEndOffset = `GMT${formatTimezoneOffset(endOffset)}`;
++    return {
++        formattedStart: `${formattedStartDateTime} (${formattedStartOffset})`,
++        formattedEnd: formattedEndDateTime ? `${formattedEndDateTime} (${formattedEndOffset})` : undefined,
++        isAllDay,
++        isSingleAllDay,
++    };
++};
++
++export const generateEmailSubject = ({
++    method,
++    vevent,
++    isCreateEvent,
++    dateFormatOptions,
++}: {
++    method: ICAL_METHOD;
++    vevent: VcalVeventComponent;
++    isCreateEvent?: boolean;
++    dateFormatOptions?: Options;
++}) => {
++    const { formattedStart, isSingleAllDay } = getFormattedDateInfo(vevent, dateFormatOptions);
++    const { REQUEST, CANCEL, REPLY } = ICAL_METHOD;
++
++    if (method === REQUEST) {
++        if (isSingleAllDay) {
++            return isCreateEvent
++                ? c('Email subject').t`Invitation for an event on ${formattedStart}`
++                : c('Email subject').t`Update for an event on ${formattedStart}`;
++        }
++
++        return isCreateEvent
++            ? c('Email subject').t`Invitation for an event starting on ${formattedStart}`
++            : c('Email subject').t`Update for an event starting on ${formattedStart}`;
++    }
++
++    if (method === CANCEL) {
++        return isSingleAllDay
++            ? c('Email subject').t`Cancellation of an event on ${formattedStart}`
++            : c('Email subject').t`Cancellation of an event starting on ${formattedStart}`;
++    }
++
++    if (method === REPLY) {
++        return isSingleAllDay
++            ? formatSubject(c('Email subject').t`Invitation for an event on ${formattedStart}`, RE_PREFIX)
++            : formatSubject(c('Email subject').t`Invitation for an event starting on ${formattedStart}`, RE_PREFIX);
++    }
++
++    throw new Error('Unexpected method');
++};
++
++const getWhenText = (vevent: VcalVeventComponent, dateFormatOptions?: Options) => {
++    const { formattedStart, formattedEnd, isAllDay, isSingleAllDay } = getFormattedDateInfo(vevent, dateFormatOptions);
++    if (isAllDay) {
++        return isSingleAllDay || !formattedEnd
++            ? c('Email body for invitation (date part)').t`When: ${formattedStart} (all day)`
++            : c('Email body for invitation (date part)').t`When: ${formattedStart} - ${formattedEnd}`;
++    }
++    return formattedEnd
++        ? c('Email body for invitation (date part)').t`When: ${formattedStart} - ${formattedEnd}`
++        : c('Email body for invitation (date part)').t`When: ${formattedStart}`;
++};
++
++const getEmailBodyTexts = (vevent: VcalVeventComponent, dateFormatOptions?: Options) => {
++    const { summary, location, description } = vevent;
++    const eventTitle = getDisplayTitle(summary?.value);
++    const eventLocation = location?.value;
++    const eventDescription = description?.value;
++
++    const whenText = getWhenText(vevent, dateFormatOptions);
++    const locationText = eventLocation
++        ? c('Email body for invitation (location part)').t`Where: ${eventLocation}`
++        : undefined;
++    const descriptionText = eventDescription
++        ? c('Email body for description (description part)').t`Description: ${eventDescription}`
++        : undefined;
++    const locationAndDescriptionText =
++        locationText && descriptionText
++            ? `${locationText}
++${descriptionText}`
++            : locationText || descriptionText
++            ? `${locationText || descriptionText}`
++            : '';
++    const eventDetailsText = locationAndDescriptionText
++        ? `${whenText}
++${locationAndDescriptionText}`
++        : `${whenText}`;
++
++    return { eventTitle, eventDetailsText };
++};
++
++export const generateEmailBody = ({
++    method,
++    vevent,
++    isCreateEvent,
++    partstat,
++    emailAddress,
++    options,
++}: {
++    method: ICAL_METHOD;
++    vevent: VcalVeventComponent;
++    isCreateEvent?: boolean;
++    emailAddress?: string;
++    partstat?: ICAL_ATTENDEE_STATUS;
++    options?: Options;
++}) => {
++    const { eventTitle, eventDetailsText } = getEmailBodyTexts(vevent, options);
++
++    if (method === ICAL_METHOD.REQUEST) {
++        if (isCreateEvent) {
++            return c('Email body for invitation').t`You are invited to ${eventTitle}
++${eventDetailsText}`;
++        }
++        return c('Email body for invitation').t`${eventTitle} has been updated.
++${eventDetailsText}`;
++    }
++    if (method === ICAL_METHOD.CANCEL) {
++        return c('Email body for invitation').t`${eventTitle} has been canceled.`;
++    }
++    if (method === ICAL_METHOD.REPLY) {
++        if (!partstat || !emailAddress) {
++            throw new Error('Missing parameters for reply body');
++        }
++        if (partstat === ICAL_ATTENDEE_STATUS.ACCEPTED) {
++            return c('Email body for response to invitation')
++                .t`${emailAddress} has accepted your invitation to ${eventTitle}`;
++        }
++        if (partstat === ICAL_ATTENDEE_STATUS.TENTATIVE) {
++            return c('Email body for response to invitation')
++                .t`${emailAddress} has tentatively accepted your invitation to ${eventTitle}`;
++        }
++        if (partstat === ICAL_ATTENDEE_STATUS.DECLINED) {
++            return c('Email body for response to invitation')
++                .t`${emailAddress} has declined your invitation to ${eventTitle}`;
++        }
++        throw new Error('Unanswered partstat');
++    }
++    throw new Error('Unexpected method');
++};
++
++export const getIcsMessageWithPreferences = (globalSign: number) => ({
++    MIMEType: MIME_TYPES.PLAINTEXT,
++    Flags: globalSign ? MESSAGE_FLAGS.FLAG_SIGN : undefined,
++});
++
++export const getHasUpdatedInviteData = ({
++    newVevent,
++    oldVevent,
++    hasModifiedDateTimes,
++}: {
++    newVevent: VcalVeventComponent;
++    oldVevent?: VcalVeventComponent;
++    hasModifiedDateTimes?: boolean;
++}) => {
++    if (!oldVevent) {
++        return false;
++    }
++    const hasUpdatedDateTimes =
++        hasModifiedDateTimes !== undefined ? hasModifiedDateTimes : getHasModifiedDateTimes(newVevent, oldVevent);
++
++    const keys: VcalComponentKeys[] = ['summary', 'description', 'location'];
++    const hasUpdatedTitleDescriptionOrLocation = keys.some(
++        (key) =>
++            getSupportedStringValue(newVevent[key] as VcalStringProperty) !==
++            getSupportedStringValue(oldVevent[key] as VcalStringProperty)
++    );
++    const hasUpdatedRrule = !getIsRruleEqual(newVevent.rrule, oldVevent.rrule);
++    return hasUpdatedDateTimes || hasUpdatedTitleDescriptionOrLocation || hasUpdatedRrule;
++};
++
++export const getUpdatedInviteVevent = (
++    newVevent: VcalVeventComponent,
++    oldVevent: VcalVeventComponent,
++    method?: ICAL_METHOD
++) => {
++    if (method === ICAL_METHOD.REQUEST && getSequence(newVevent) > getSequence(oldVevent)) {
++        if (!newVevent.attendee?.length) {
++            return { ...newVevent };
++        }
++        const withResetPartstatAttendees = newVevent.attendee.map((attendee) => ({
++            ...attendee,
++            parameters: {
++                ...attendee.parameters,
++                partstat: ICAL_ATTENDEE_STATUS.NEEDS_ACTION,
++            },
++        }));
++        return { ...newVevent, attendee: withResetPartstatAttendees };
++    }
++    return { ...newVevent };
++};
++
++export const getResetPartstatActions = (
++    singleEdits: CalendarEvent[],
++    token: string,
++    partstat: ICAL_ATTENDEE_STATUS
++) => {
++    const updateTime = getCurrentUnixTimestamp();
++    const updatePartstatActions = singleEdits
++        .map((event) => {
++            if (getIsEventCancelled(event)) {
++                // no need to reset the partsat as it should have been done already
++                return;
++            }
++            const selfAttendee = event.Attendees.find(({ Token }) => Token === token);
++            if (!selfAttendee) {
++                return;
++            }
++            const oldPartstat = toIcsPartstat(selfAttendee.Status);
++            if ([ICAL_ATTENDEE_STATUS.NEEDS_ACTION, partstat].includes(oldPartstat)) {
++                // no need to reset the partstat as it's already reset or it coincides with the new partstat
++                return;
++            }
++            return {
++                attendeeID: selfAttendee.ID,
++                eventID: event.ID,
++                calendarID: event.CalendarID,
++                updateTime,
++                partstat: ICAL_ATTENDEE_STATUS.NEEDS_ACTION,
++            };
++        })
++        .filter(isTruthy);
++    const updatePersonalPartActions = updatePartstatActions
++        .map(({ eventID, calendarID }) => ({ eventID, calendarID }))
++        .filter(isTruthy);
++
++    return { updatePartstatActions, updatePersonalPartActions };
++};
++
++export const getHasNonCancelledSingleEdits = (singleEdits: CalendarEvent[]) => {
++    return singleEdits.some((event) => !getIsEventCancelled(event));
++};
++
++export const getMustResetPartstat = (singleEdits: CalendarEvent[], token?: string, partstat?: ICAL_ATTENDEE_STATUS) => {
++    if (!token || !partstat) {
++        return false;
++    }
++    return singleEdits.some((event) => {
++        if (getIsEventCancelled(event)) {
++            return false;
++        }
++        const selfAttendee = event.Attendees.find(({ Token }) => Token === token);
++        if (!selfAttendee) {
++            return false;
++        }
++        const oldPartstat = toIcsPartstat(selfAttendee.Status);
++        if ([ICAL_ATTENDEE_STATUS.NEEDS_ACTION, partstat].includes(oldPartstat)) {
++            return false;
++        }
++        return true;
++    });
++};
+diff --git a/packages/shared/lib/calendar/recurrence/recurring.ts b/packages/shared/lib/calendar/recurrence/recurring.ts
+new file mode 100644
+index 000000000..b96307a03
+--- /dev/null
++++ b/packages/shared/lib/calendar/recurrence/recurring.ts
+@@ -0,0 +1,298 @@
++/* eslint-disable no-param-reassign */
++import { addDays, addMilliseconds, differenceInCalendarDays, max } from '../../date-fns-utc';
++import { convertUTCDateTimeToZone, convertZonedDateTimeToUTC, fromUTCDate, toUTCDate } from '../../date/timezone';
++import {
++    VcalDateOrDateTimeProperty,
++    VcalDateOrDateTimeValue,
++    VcalRruleProperty,
++    VcalVeventComponent,
++} from '../../interfaces/calendar/VcalModel';
++import { createExdateMap } from '../exdate';
++import { getInternalDateTimeValue, internalValueToIcalValue } from '../vcal';
++import { getDtendProperty, propertyToUTCDate } from '../vcalConverter';
++import { getIsAllDay, getPropertyTzid } from '../vcalHelper';
++
++interface CacheInner {
++    dtstart: VcalDateOrDateTimeValue;
++    utcStart: Date;
++    isAllDay: boolean;
++    eventDuration: number;
++    modifiedRrule: VcalRruleProperty;
++    exdateMap: { [key: number]: boolean };
++}
++
++export interface RecurringResult {
++    localStart: Date;
++    localEnd: Date;
++    utcStart: Date;
++    utcEnd: Date;
++    occurrenceNumber: number;
++}
++
++export interface OccurrenceIterationCache {
++    start: CacheInner;
++    iteration: {
++        iterator: any;
++        result: RecurringResult[];
++        interval: number[];
++    };
++}
++
++type RequiredVcalVeventComponent = Pick<VcalVeventComponent, 'dtstart' | 'rrule' | 'exdate'>;
++
++const YEAR_IN_MS = Date.UTC(1971, 0, 1);
++
++const isInInterval = (a1: number, a2: number, b1: number, b2: number) => a1 <= b2 && a2 >= b1;
++
++// Special case for when attempting to use occurrences when an rrule does not exist.
++// Fake an rrule so that the iteration goes through at least once
++const DEFAULT_RRULE = {
++    value: {
++        freq: 'DAILY',
++        count: 1,
++    },
++};
++
++interface FillOccurrencesBetween {
++    interval: number[];
++    iterator: any;
++    eventDuration: number;
++    originalDtstart: VcalDateOrDateTimeProperty;
++    originalDtend: VcalDateOrDateTimeProperty;
++    isAllDay: boolean;
++    exdateMap: { [key: number]: boolean };
++}
++const fillOccurrencesBetween = ({
++    interval: [start, end],
++    iterator,
++    eventDuration,
++    originalDtstart,
++    originalDtend,
++    isAllDay,
++    exdateMap,
++}: FillOccurrencesBetween) => {
++    const result = [];
++    let next;
++
++    const startTzid = getPropertyTzid(originalDtstart);
++    const endTzid = getPropertyTzid(originalDtend);
++
++    // eslint-disable-next-line no-cond-assign
++    while ((next = iterator.next())) {
++        const localStart = toUTCDate(getInternalDateTimeValue(next));
++        if (exdateMap[+localStart]) {
++            continue;
++        }
++
++        let localEnd;
++        let utcStart;
++        let utcEnd;
++
++        if (isAllDay) {
++            localEnd = addDays(localStart, eventDuration);
++            utcStart = localStart;
++            utcEnd = localEnd;
++        } else if (!startTzid || !endTzid) {
++            const endInStartTimezone = addMilliseconds(localStart, eventDuration);
++            localEnd = endInStartTimezone;
++            utcStart = localStart;
++            utcEnd = endInStartTimezone;
++        } else {
++            const endInStartTimezone = addMilliseconds(localStart, eventDuration);
++
++            const endInUTC = convertZonedDateTimeToUTC(fromUTCDate(endInStartTimezone), startTzid);
++            localEnd = toUTCDate(convertUTCDateTimeToZone(endInUTC, endTzid));
++
++            utcStart = toUTCDate(convertZonedDateTimeToUTC(fromUTCDate(localStart), startTzid));
++            utcEnd = toUTCDate(endInUTC);
++        }
++
++        if (+utcStart > end) {
++            break;
++        }
++
++        if (isInInterval(+utcStart, +utcEnd, start, end)) {
++            result.push({
++                localStart,
++                localEnd,
++                utcStart,
++                utcEnd,
++                occurrenceNumber: iterator.occurrence_number as number,
++            });
++        }
++    }
++    return result;
++};
++
++/**
++ * Convert the until property of an rrule to be in the timezone of the start date
++ */
++const getModifiedUntilRrule = (internalRrule: VcalRruleProperty, startTzid: string | undefined): VcalRruleProperty => {
++    if (!internalRrule || !internalRrule.value || !internalRrule.value.until || !startTzid) {
++        return internalRrule;
++    }
++    const utcUntil = toUTCDate(internalRrule.value.until);
++    const localUntil = convertUTCDateTimeToZone(fromUTCDate(utcUntil), startTzid);
++    return {
++        ...internalRrule,
++        value: {
++            ...internalRrule.value,
++            until: {
++                ...localUntil,
++                isUTC: true,
++            },
++        },
++    };
++};
++
++const getOccurrenceSetup = (component: RequiredVcalVeventComponent) => {
++    const { dtstart: internalDtstart, rrule: internalRrule, exdate: internalExdate } = component;
++    const internalDtEnd = getDtendProperty(component);
++
++    const isAllDay = getIsAllDay(component);
++    const dtstartType = isAllDay ? 'date' : 'date-time';
++
++    // Pretend the (local) date is in UTC time to keep the absolute times.
++    const dtstart = internalValueToIcalValue(dtstartType, {
++        ...internalDtstart.value,
++        isUTC: true,
++    }) as VcalDateOrDateTimeValue;
++    // Since the local date is pretended in UTC time, the until has to be converted into a fake local UTC time too
++    const safeRrule = getModifiedUntilRrule(internalRrule || DEFAULT_RRULE, getPropertyTzid(internalDtstart));
++
++    const utcStart = propertyToUTCDate(internalDtstart);
++    let eventDuration: number;
++
++    if (isAllDay) {
++        const rawEnd = propertyToUTCDate(internalDtEnd);
++        // Non-inclusive end...
++        const modifiedEnd = addDays(rawEnd, -1);
++        const utcEnd = max(utcStart, modifiedEnd);
++
++        eventDuration = differenceInCalendarDays(utcEnd, utcStart);
++    } else {
++        const utcStart = propertyToUTCDate(internalDtstart);
++        const utcEnd = propertyToUTCDate(internalDtEnd);
++
++        eventDuration = Math.max(+utcEnd - +utcStart, 0);
++    }
++
++    return {
++        dtstart,
++        utcStart,
++        isAllDay,
++        eventDuration,
++        modifiedRrule: safeRrule,
++        exdateMap: createExdateMap(internalExdate),
++    };
++};
++
++interface GetOccurrences {
++    component: RequiredVcalVeventComponent;
++    maxStart?: Date;
++    maxCount?: number;
++    cache?: Partial<OccurrenceIterationCache>;
++}
++export const getOccurrences = ({
++    component,
++    maxStart = new Date(9999, 0, 1),
++    maxCount = 1,
++    cache = {},
++}: GetOccurrences): Pick<RecurringResult, 'localStart' | 'localEnd' | 'occurrenceNumber'>[] => {
++    // ICAL.js ignores COUNT=0, so we have to deal with it by hand
++    if (maxCount <= 0 || component?.rrule?.value.count === 0) {
++        return [];
++    }
++
++    if (!cache.start) {
++        cache.start = getOccurrenceSetup(component);
++    }
++
++    const { eventDuration, isAllDay, dtstart, modifiedRrule, exdateMap } = cache.start;
++
++    let iterator;
++    try {
++        const rrule = internalValueToIcalValue('recur', modifiedRrule.value);
++        iterator = rrule.iterator(dtstart);
++    } catch (e: any) {
++        console.error(e);
++        // Pretend it was ok
++        return [];
++    }
++    const result = [];
++
++    let next;
++    // eslint-disable-next-line no-cond-assign
++    while ((next = iterator.next())) {
++        const localStart = toUTCDate(getInternalDateTimeValue(next));
++        if (exdateMap[+localStart]) {
++            continue;
++        }
++        if (result.length >= maxCount || localStart >= maxStart) {
++            break;
++        }
++        const localEnd = isAllDay ? addDays(localStart, eventDuration) : addMilliseconds(localStart, eventDuration);
++        result.push({
++            localStart,
++            localEnd,
++            occurrenceNumber: iterator.occurrence_number,
++        });
++    }
++    return result;
++};
++
++export const getOccurrencesBetween = (
++    component: Pick<VcalVeventComponent, 'dtstart' | 'rrule' | 'exdate'>,
++    start: number,
++    end: number,
++    cache: Partial<OccurrenceIterationCache> = {}
++): RecurringResult[] => {
++    // ICAL.js ignores COUNT=0, so we have to deal with it by hand
++    if (component?.rrule?.value.count === 0) {
++        return [];
++    }
++
++    if (!cache.start) {
++        cache.start = getOccurrenceSetup(component);
++    }
++
++    const originalDtstart = component.dtstart;
++    const originalDtend = getDtendProperty(component);
++
++    const { eventDuration, isAllDay, utcStart, dtstart, modifiedRrule, exdateMap } = cache.start;
++
++    // If it starts after the current end, ignore it
++    if (+utcStart > end) {
++        return [];
++    }
++
++    if (!cache.iteration || start < cache.iteration.interval[0] || end > cache.iteration.interval[1]) {
++        try {
++            const rrule = internalValueToIcalValue('recur', modifiedRrule.value);
++            const iterator = rrule.iterator(dtstart);
++
++            const interval = [start - YEAR_IN_MS, end + YEAR_IN_MS];
++            const result = fillOccurrencesBetween({
++                interval,
++                iterator,
++                eventDuration,
++                originalDtstart,
++                originalDtend,
++                isAllDay,
++                exdateMap,
++            });
++
++            cache.iteration = {
++                iterator,
++                result,
++                interval,
++            };
++        } catch (e: any) {
++            console.error(e);
++            // Pretend it was ok
++            return [];
++        }
++    }
++
++    return cache.iteration.result.filter(({ utcStart, utcEnd }) => isInInterval(+utcStart, +utcEnd, start, end));
++};
+diff --git a/packages/shared/lib/calendar/recurrence/rrule.ts b/packages/shared/lib/calendar/recurrence/rrule.ts
+new file mode 100644
+index 000000000..234b55907
+--- /dev/null
++++ b/packages/shared/lib/calendar/recurrence/rrule.ts
+@@ -0,0 +1,411 @@
++import {
++    convertUTCDateTimeToZone,
++    convertZonedDateTimeToUTC,
++    fromUTCDate,
++    toLocalDate,
++    toUTCDate,
++} from '../../date/timezone';
++import { omit, pick } from '../../helpers/object';
++import { RequireSome } from '../../interfaces';
++import {
++    VcalDateOrDateTimeProperty,
++    VcalDateOrDateTimeValue,
++    VcalDaysKeys,
++    VcalRruleFreqValue,
++    VcalRruleProperty,
++    VcalRrulePropertyValue,
++    VcalVeventComponent,
++} from '../../interfaces/calendar/VcalModel';
++import {
++    FREQUENCY,
++    FREQUENCY_COUNT_MAX,
++    FREQUENCY_COUNT_MAX_INVITATION,
++    FREQUENCY_INTERVALS_MAX,
++    MAXIMUM_DATE,
++    MAXIMUM_DATE_UTC,
++} from '../constants';
++import { getOccurrences } from './recurring';
++import { propertyToUTCDate } from '../vcalConverter';
++import { getIsDateTimeValue, getIsPropertyAllDay, getPropertyTzid } from '../vcalHelper';
++
++export const getIsStandardByday = (byday = ''): byday is VcalDaysKeys => {
++    return /^(SU|MO|TU|WE|TH|FR|SA)$/.test(byday);
++};
++
++export const getIsStandardBydayArray = (byday: (string | undefined)[]): byday is VcalDaysKeys[] => {
++    return !byday.some((day) => !getIsStandardByday(day));
++};
++
++export const getDayAndSetpos = (byday?: string, bysetpos?: number) => {
++    if (byday) {
++        const alternativeBydayMatch = /^([-+]?\d{1})(SU|MO|TU|WE|TH|FR|SA$)/.exec(byday);
++        if (alternativeBydayMatch) {
++            const [, pos, day] = alternativeBydayMatch;
++            return { day, setpos: +pos };
++        }
++    }
++    const result: { day?: string; setpos?: number } = {};
++    if (byday) {
++        result.day = byday;
++    }
++    if (bysetpos) {
++        result.setpos = bysetpos;
++    }
++    return result;
++};
++
++export const getRruleValue = (rrule?: VcalRruleProperty) => {
++    if (!rrule) {
++        return;
++    }
++    return { ...rrule.value };
++};
++
++const getSupportedFreq = (freq: VcalRruleFreqValue): freq is 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' => {
++    const supportedFreqs = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
++    return freq ? supportedFreqs.includes(freq) : false;
++};
++
++export const getSupportedRruleProperties = (rrule: VcalRrulePropertyValue, isInvitation = false) => {
++    const { freq } = rrule;
++
++    if (isInvitation) {
++        return [
++            'freq',
++            'count',
++            'interval',
++            'until',
++            'wkst',
++            'bysetpos',
++            'bysecond',
++            'byminute',
++            'byhour',
++            'byday',
++            'byweekno',
++            'bymonthday',
++            'bymonth',
++            'byyearday',
++        ];
++    }
++    if (freq === 'DAILY') {
++        return [
++            'freq',
++            'count',
++            'interval',
++            'until',
++            'wkst',
++            'byyearday', // supported but invalid
++        ];
++    }
++    if (freq === 'WEEKLY') {
++        return [
++            'freq',
++            'count',
++            'interval',
++            'until',
++            'wkst',
++            'byday',
++            'byyearday', // supported but invalid
++        ];
++    }
++    if (freq === 'MONTHLY') {
++        return [
++            'freq',
++            'count',
++            'interval',
++            'until',
++            'wkst',
++            'bymonthday',
++            'byday',
++            'bysetpos',
++            'byyearday', // supported but invalid
++        ];
++    }
++    if (freq === 'YEARLY') {
++        return ['freq', 'count', 'interval', 'until', 'wkst', 'bymonthday', 'bymonth', 'byyearday'];
++    }
++    return ['freq', 'count', 'interval', 'until', 'wkst', 'bysetpos', 'byday', 'bymonthday', 'bymonth', 'byyearday'];
++};
++const ALLOWED_BYSETPOS = [-1, 1, 2, 3, 4];
++
++export const getIsSupportedSetpos = (setpos: number) => {
++    return ALLOWED_BYSETPOS.includes(setpos);
++};
++
++const isLongArray = <T>(arg: T | T[] | undefined): arg is T[] => {
++    return Array.isArray(arg) && arg.length > 1;
++};
++
++const getHasUnsupportedProperties = (rruleProperty: VcalRrulePropertyValue, isInvitation = false) => {
++    const rruleProperties = Object.entries(rruleProperty)
++        .filter(([, value]) => value !== undefined)
++        .map(([field]) => field);
++    const supportedRruleProperties = getSupportedRruleProperties(rruleProperty, isInvitation);
++
++    return rruleProperties.some((property) => !supportedRruleProperties.includes(property));
++};
++
++/**
++ * Given an rrule, return true it's one of the non-custom rules that we support
++ */
++export const getIsRruleSimple = (rrule?: VcalRrulePropertyValue): boolean => {
++    if (!rrule) {
++        return false;
++    }
++    const { freq, count, interval, until, bysetpos, byday, bymonth, bymonthday, byyearday } = rrule;
++    if (!freq || getHasUnsupportedProperties(rrule)) {
++        return false;
++    }
++    const isBasicSimple = (!interval || interval === 1) && !count && !until;
++    if (freq === FREQUENCY.DAILY) {
++        return isBasicSimple;
++    }
++    if (freq === FREQUENCY.WEEKLY) {
++        if (isLongArray(byday)) {
++            return false;
++        }
++        return isBasicSimple;
++    }
++    if (freq === FREQUENCY.MONTHLY) {
++        if (byday || isLongArray(bymonthday) || bysetpos) {
++            return false;
++        }
++        return isBasicSimple;
++    }
++    if (freq === FREQUENCY.YEARLY) {
++        if (isLongArray(bymonthday) || isLongArray(bymonth) || byyearday) {
++            return false;
++        }
++        return isBasicSimple;
++    }
++    return false;
++};
++
++/**
++ * Given an rrule property, return true if it's one of our custom rules (the limits for COUNT and interval are not taken into account).
++ * If the event is not recurring or the rrule is not supported, return false.
++ */
++export const getIsRruleCustom = (rrule?: VcalRrulePropertyValue): boolean => {
++    if (!rrule) {
++        return false;
++    }
++    const { freq, count, interval, until, bysetpos, byday, bymonth, bymonthday, byyearday } = rrule;
++    if (!freq || getHasUnsupportedProperties(rrule)) {
++        return false;
++    }
++    const isBasicCustom = (interval && interval > 1) || (count && count >= 1) || !!until;
++    if (freq === FREQUENCY.DAILY) {
++        return isBasicCustom;
++    }
++    if (freq === FREQUENCY.WEEKLY) {
++        return isLongArray(byday) || isBasicCustom;
++    }
++    if (freq === FREQUENCY.MONTHLY) {
++        if (isLongArray(byday) || isLongArray(bymonthday) || isLongArray(bysetpos)) {
++            return false;
++        }
++        const { setpos } = getDayAndSetpos(byday, bysetpos);
++        return (setpos && !!byday) || isBasicCustom;
++    }
++    if (freq === FREQUENCY.YEARLY) {
++        if (isLongArray(bymonthday) || isLongArray(bymonth) || isLongArray(byyearday)) {
++            return false;
++        }
++        return isBasicCustom;
++    }
++    return false;
++};
++
++export const getIsRruleSupported = (rruleProperty?: VcalRrulePropertyValue, isInvitation = false) => {
++    if (!rruleProperty) {
++        return false;
++    }
++    const hasUnsupportedProperties = getHasUnsupportedProperties(rruleProperty, isInvitation);
++    if (hasUnsupportedProperties) {
++        return false;
++    }
++    const { freq, interval = 1, count, until, byday, bysetpos, bymonthday, bymonth, byyearday } = rruleProperty;
++    const supportedFreq = getSupportedFreq(freq);
++    if (!supportedFreq) {
++        return false;
++    }
++    if (interval > FREQUENCY_INTERVALS_MAX[freq]) {
++        return false;
++    }
++    if (count) {
++        if (count > (isInvitation ? FREQUENCY_COUNT_MAX_INVITATION : FREQUENCY_COUNT_MAX)) {
++            return false;
++        }
++    }
++    if (until) {
++        if ('isUTC' in until && until.isUTC) {
++            if (+toUTCDate(until) > +MAXIMUM_DATE_UTC) {
++                return false;
++            }
++        }
++        if (+toLocalDate(until) > +MAXIMUM_DATE) {
++            return false;
++        }
++    }
++    if (freq === 'DAILY') {
++        if (isInvitation) {
++            return !hasUnsupportedProperties;
++        }
++        return true;
++    }
++    if (freq === 'WEEKLY') {
++        if (isInvitation) {
++            return !hasUnsupportedProperties;
++        }
++        return true;
++    }
++    if (freq === 'MONTHLY') {
++        if (isInvitation) {
++            return !hasUnsupportedProperties;
++        }
++        if (isLongArray(byday) || isLongArray(bysetpos) || isLongArray(bymonthday)) {
++            return false;
++        }
++        // byday and bysetpos must both be absent or both present. If they are present, bymonthday should not be present
++        const { setpos, day } = getDayAndSetpos(byday, bysetpos);
++        if (!!day && !!setpos) {
++            return getIsStandardByday(day) && getIsSupportedSetpos(setpos) && !bymonthday;
++        }
++        if (+!!day ^ +!!setpos) {
++            return false;
++        }
++        return true;
++    }
++    if (freq === 'YEARLY') {
++        if (isInvitation) {
++            if (bymonthday && !bymonth) {
++                // These RRULEs are problematic as ICAL.js does not expand them properly.
++                // The API will reject them, so we want to block them as well
++                return false;
++            }
++            return !hasUnsupportedProperties;
++        }
++        if (isLongArray(bymonthday) || isLongArray(bymonth) || isLongArray(byyearday)) {
++            return false;
++        }
++        if (bymonthday && !bymonth) {
++            return false;
++        }
++        return true;
++    }
++    return false;
++};
++
++export const getSupportedUntil = ({
++    until,
++    dtstart,
++    guessTzid = 'UTC',
++}: {
++    until: VcalDateOrDateTimeValue;
++    dtstart: VcalDateOrDateTimeProperty;
++    guessTzid?: string;
++}) => {
++    const isAllDay = getIsPropertyAllDay(dtstart);
++    const tzid = getPropertyTzid(dtstart) || 'UTC';
++
++    const startDateUTC = propertyToUTCDate(dtstart);
++    const untilDateUTC = toUTCDate(until);
++    const startsAfterUntil = +startDateUTC > +untilDateUTC;
++
++    const adjustedUntil = startsAfterUntil ? fromUTCDate(startDateUTC) : until;
++
++    // According to the RFC, we should use UTC dates if and only if the event is not all-day.
++    if (isAllDay) {
++        // we should use a floating date in this case
++        if (getIsDateTimeValue(adjustedUntil)) {
++            // try to guess the right UNTIL
++            const untilGuess = convertUTCDateTimeToZone(adjustedUntil, guessTzid);
++            return {
++                year: untilGuess.year,
++                month: untilGuess.month,
++                day: untilGuess.day,
++            };
++        }
++        return {
++            year: adjustedUntil.year,
++            month: adjustedUntil.month,
++            day: adjustedUntil.day,
++        };
++    }
++
++    const zonedUntilDateTime = getIsDateTimeValue(adjustedUntil)
++        ? pick(adjustedUntil, ['year', 'month', 'day', 'hours', 'minutes', 'seconds'])
++        : { ...pick(adjustedUntil, ['year', 'month', 'day']), hours: 0, minutes: 0, seconds: 0 };
++    const zonedUntil = convertUTCDateTimeToZone(zonedUntilDateTime, tzid);
++    // Pick end of day in the event start date timezone
++    const zonedEndOfDay = { ...zonedUntil, hours: 23, minutes: 59, seconds: 59 };
++    const utcEndOfDay = convertZonedDateTimeToUTC(zonedEndOfDay, tzid);
++
++    return { ...utcEndOfDay, isUTC: true };
++};
++
++export const getSupportedRrule = (
++    vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>,
++    isInvitation = false,
++    guessTzid?: string
++): VcalRruleProperty | undefined => {
++    if (!vevent.rrule?.value) {
++        return;
++    }
++    const { dtstart, rrule } = vevent;
++    const { until } = rrule.value;
++    const supportedRrule = { ...rrule };
++
++    if (until) {
++        const supportedUntil = getSupportedUntil({
++            until,
++            dtstart,
++            guessTzid,
++        });
++        supportedRrule.value.until = supportedUntil;
++    }
++    if (!getIsRruleSupported(rrule.value, isInvitation)) {
++        return;
++    }
++    return supportedRrule;
++};
++
++export const getHasOccurrences = (vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>) =>
++    !!getOccurrences({ component: vevent, maxCount: 1 }).length;
++
++export const getHasConsistentRrule = (vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>) => {
++    const { rrule } = vevent;
++
++    if (!rrule?.value) {
++        return true;
++    }
++
++    const { freq, until, count, byyearday } = rrule.value;
++
++    if (byyearday && freq !== 'YEARLY') {
++        // According to the RFC, the BYYEARDAY rule part MUST NOT be specified when the FREQ
++        // rule part is set to DAILY, WEEKLY, or MONTHLY
++        return false;
++    }
++
++    if (until && count !== undefined) {
++        return false;
++    }
++
++    // make sure DTSTART matches the pattern of the recurring series (we exclude EXDATE and COUNT/UNTIL here)
++    const rruleValueWithNoCountOrUntil = omit(rrule.value, ['count', 'until']);
++    const [first] = getOccurrences({
++        component: omit({ ...vevent, rrule: { value: rruleValueWithNoCountOrUntil } }, ['exdate']),
++        maxCount: 1,
++    });
++
++    if (!first) {
++        return false;
++    }
++
++    if (+first.localStart !== +toUTCDate(vevent.dtstart.value)) {
++        return false;
++    }
++
++    return true;
++};
+diff --git a/packages/shared/lib/calendar/recurring.ts b/packages/shared/lib/calendar/recurring.ts
+index 9dc9c85cd..0fde97e15 100644
+--- a/packages/shared/lib/calendar/recurring.ts
++++ b/packages/shared/lib/calendar/recurring.ts
+@@ -1,298 +1,2 @@
+-/* eslint-disable no-param-reassign */
+-import { addDays, addMilliseconds, differenceInCalendarDays, max } from '../date-fns-utc';
+-import { convertUTCDateTimeToZone, convertZonedDateTimeToUTC, fromUTCDate, toUTCDate } from '../date/timezone';
+-import {
+-    VcalDateOrDateTimeProperty,
+-    VcalDateOrDateTimeValue,
+-    VcalRruleProperty,
+-    VcalVeventComponent,
+-} from '../interfaces/calendar/VcalModel';
+-import { createExdateMap } from './exdate';
+-import { getInternalDateTimeValue, internalValueToIcalValue } from './vcal';
+-import { getDtendProperty, propertyToUTCDate } from './vcalConverter';
+-import { getIsAllDay, getPropertyTzid } from './vcalHelper';
+-
+-interface CacheInner {
+-    dtstart: VcalDateOrDateTimeValue;
+-    utcStart: Date;
+-    isAllDay: boolean;
+-    eventDuration: number;
+-    modifiedRrule: VcalRruleProperty;
+-    exdateMap: { [key: number]: boolean };
+-}
+-
+-export interface RecurringResult {
+-    localStart: Date;
+-    localEnd: Date;
+-    utcStart: Date;
+-    utcEnd: Date;
+-    occurrenceNumber: number;
+-}
+-
+-export interface OccurrenceIterationCache {
+-    start: CacheInner;
+-    iteration: {
+-        iterator: any;
+-        result: RecurringResult[];
+-        interval: number[];
+-    };
+-}
+-
+-type RequiredVcalVeventComponent = Pick<VcalVeventComponent, 'dtstart' | 'rrule' | 'exdate'>;
+-
+-const YEAR_IN_MS = Date.UTC(1971, 0, 1);
+-
+-const isInInterval = (a1: number, a2: number, b1: number, b2: number) => a1 <= b2 && a2 >= b1;
+-
+-// Special case for when attempting to use occurrences when an rrule does not exist.
+-// Fake an rrule so that the iteration goes through at least once
+-const DEFAULT_RRULE = {
+-    value: {
+-        freq: 'DAILY',
+-        count: 1,
+-    },
+-};
+-
+-interface FillOccurrencesBetween {
+-    interval: number[];
+-    iterator: any;
+-    eventDuration: number;
+-    originalDtstart: VcalDateOrDateTimeProperty;
+-    originalDtend: VcalDateOrDateTimeProperty;
+-    isAllDay: boolean;
+-    exdateMap: { [key: number]: boolean };
+-}
+-const fillOccurrencesBetween = ({
+-    interval: [start, end],
+-    iterator,
+-    eventDuration,
+-    originalDtstart,
+-    originalDtend,
+-    isAllDay,
+-    exdateMap,
+-}: FillOccurrencesBetween) => {
+-    const result = [];
+-    let next;
+-
+-    const startTzid = getPropertyTzid(originalDtstart);
+-    const endTzid = getPropertyTzid(originalDtend);
+-
+-    // eslint-disable-next-line no-cond-assign
+-    while ((next = iterator.next())) {
+-        const localStart = toUTCDate(getInternalDateTimeValue(next));
+-        if (exdateMap[+localStart]) {
+-            continue;
+-        }
+-
+-        let localEnd;
+-        let utcStart;
+-        let utcEnd;
+-
+-        if (isAllDay) {
+-            localEnd = addDays(localStart, eventDuration);
+-            utcStart = localStart;
+-            utcEnd = localEnd;
+-        } else if (!startTzid || !endTzid) {
+-            const endInStartTimezone = addMilliseconds(localStart, eventDuration);
+-            localEnd = endInStartTimezone;
+-            utcStart = localStart;
+-            utcEnd = endInStartTimezone;
+-        } else {
+-            const endInStartTimezone = addMilliseconds(localStart, eventDuration);
+-
+-            const endInUTC = convertZonedDateTimeToUTC(fromUTCDate(endInStartTimezone), startTzid);
+-            localEnd = toUTCDate(convertUTCDateTimeToZone(endInUTC, endTzid));
+-
+-            utcStart = toUTCDate(convertZonedDateTimeToUTC(fromUTCDate(localStart), startTzid));
+-            utcEnd = toUTCDate(endInUTC);
+-        }
+-
+-        if (+utcStart > end) {
+-            break;
+-        }
+-
+-        if (isInInterval(+utcStart, +utcEnd, start, end)) {
+-            result.push({
+-                localStart,
+-                localEnd,
+-                utcStart,
+-                utcEnd,
+-                occurrenceNumber: iterator.occurrence_number as number,
+-            });
+-        }
+-    }
+-    return result;
+-};
+-
+-/**
+- * Convert the until property of an rrule to be in the timezone of the start date
+- */
+-const getModifiedUntilRrule = (internalRrule: VcalRruleProperty, startTzid: string | undefined): VcalRruleProperty => {
+-    if (!internalRrule || !internalRrule.value || !internalRrule.value.until || !startTzid) {
+-        return internalRrule;
+-    }
+-    const utcUntil = toUTCDate(internalRrule.value.until);
+-    const localUntil = convertUTCDateTimeToZone(fromUTCDate(utcUntil), startTzid);
+-    return {
+-        ...internalRrule,
+-        value: {
+-            ...internalRrule.value,
+-            until: {
+-                ...localUntil,
+-                isUTC: true,
+-            },
+-        },
+-    };
+-};
+-
+-const getOccurrenceSetup = (component: RequiredVcalVeventComponent) => {
+-    const { dtstart: internalDtstart, rrule: internalRrule, exdate: internalExdate } = component;
+-    const internalDtEnd = getDtendProperty(component);
+-
+-    const isAllDay = getIsAllDay(component);
+-    const dtstartType = isAllDay ? 'date' : 'date-time';
+-
+-    // Pretend the (local) date is in UTC time to keep the absolute times.
+-    const dtstart = internalValueToIcalValue(dtstartType, {
+-        ...internalDtstart.value,
+-        isUTC: true,
+-    }) as VcalDateOrDateTimeValue;
+-    // Since the local date is pretended in UTC time, the until has to be converted into a fake local UTC time too
+-    const safeRrule = getModifiedUntilRrule(internalRrule || DEFAULT_RRULE, getPropertyTzid(internalDtstart));
+-
+-    const utcStart = propertyToUTCDate(internalDtstart);
+-    let eventDuration: number;
+-
+-    if (isAllDay) {
+-        const rawEnd = propertyToUTCDate(internalDtEnd);
+-        // Non-inclusive end...
+-        const modifiedEnd = addDays(rawEnd, -1);
+-        const utcEnd = max(utcStart, modifiedEnd);
+-
+-        eventDuration = differenceInCalendarDays(utcEnd, utcStart);
+-    } else {
+-        const utcStart = propertyToUTCDate(internalDtstart);
+-        const utcEnd = propertyToUTCDate(internalDtEnd);
+-
+-        eventDuration = Math.max(+utcEnd - +utcStart, 0);
+-    }
+-
+-    return {
+-        dtstart,
+-        utcStart,
+-        isAllDay,
+-        eventDuration,
+-        modifiedRrule: safeRrule,
+-        exdateMap: createExdateMap(internalExdate),
+-    };
+-};
+-
+-interface GetOccurrences {
+-    component: RequiredVcalVeventComponent;
+-    maxStart?: Date;
+-    maxCount?: number;
+-    cache?: Partial<OccurrenceIterationCache>;
+-}
+-export const getOccurrences = ({
+-    component,
+-    maxStart = new Date(9999, 0, 1),
+-    maxCount = 1,
+-    cache = {},
+-}: GetOccurrences): Pick<RecurringResult, 'localStart' | 'localEnd' | 'occurrenceNumber'>[] => {
+-    // ICAL.js ignores COUNT=0, so we have to deal with it by hand
+-    if (maxCount <= 0 || component?.rrule?.value.count === 0) {
+-        return [];
+-    }
+-
+-    if (!cache.start) {
+-        cache.start = getOccurrenceSetup(component);
+-    }
+-
+-    const { eventDuration, isAllDay, dtstart, modifiedRrule, exdateMap } = cache.start;
+-
+-    let iterator;
+-    try {
+-        const rrule = internalValueToIcalValue('recur', modifiedRrule.value);
+-        iterator = rrule.iterator(dtstart);
+-    } catch (e: any) {
+-        console.error(e);
+-        // Pretend it was ok
+-        return [];
+-    }
+-    const result = [];
+-
+-    let next;
+-    // eslint-disable-next-line no-cond-assign
+-    while ((next = iterator.next())) {
+-        const localStart = toUTCDate(getInternalDateTimeValue(next));
+-        if (exdateMap[+localStart]) {
+-            continue;
+-        }
+-        if (result.length >= maxCount || localStart >= maxStart) {
+-            break;
+-        }
+-        const localEnd = isAllDay ? addDays(localStart, eventDuration) : addMilliseconds(localStart, eventDuration);
+-        result.push({
+-            localStart,
+-            localEnd,
+-            occurrenceNumber: iterator.occurrence_number,
+-        });
+-    }
+-    return result;
+-};
+-
+-export const getOccurrencesBetween = (
+-    component: Pick<VcalVeventComponent, 'dtstart' | 'rrule' | 'exdate'>,
+-    start: number,
+-    end: number,
+-    cache: Partial<OccurrenceIterationCache> = {}
+-): RecurringResult[] => {
+-    // ICAL.js ignores COUNT=0, so we have to deal with it by hand
+-    if (component?.rrule?.value.count === 0) {
+-        return [];
+-    }
+-
+-    if (!cache.start) {
+-        cache.start = getOccurrenceSetup(component);
+-    }
+-
+-    const originalDtstart = component.dtstart;
+-    const originalDtend = getDtendProperty(component);
+-
+-    const { eventDuration, isAllDay, utcStart, dtstart, modifiedRrule, exdateMap } = cache.start;
+-
+-    // If it starts after the current end, ignore it
+-    if (+utcStart > end) {
+-        return [];
+-    }
+-
+-    if (!cache.iteration || start < cache.iteration.interval[0] || end > cache.iteration.interval[1]) {
+-        try {
+-            const rrule = internalValueToIcalValue('recur', modifiedRrule.value);
+-            const iterator = rrule.iterator(dtstart);
+-
+-            const interval = [start - YEAR_IN_MS, end + YEAR_IN_MS];
+-            const result = fillOccurrencesBetween({
+-                interval,
+-                iterator,
+-                eventDuration,
+-                originalDtstart,
+-                originalDtend,
+-                isAllDay,
+-                exdateMap,
+-            });
+-
+-            cache.iteration = {
+-                iterator,
+-                result,
+-                interval,
+-            };
+-        } catch (e: any) {
+-            console.error(e);
+-            // Pretend it was ok
+-            return [];
+-        }
+-    }
+-
+-    return cache.iteration.result.filter(({ utcStart, utcEnd }) => isInInterval(+utcStart, +utcEnd, start, end));
+-};
++// Re-export from the new recurrence module
++export { getOccurrences, getOccurrencesBetween, RecurringResult, OccurrenceIterationCache } from './recurrence/recurring';
+diff --git a/packages/shared/lib/calendar/rrule.ts b/packages/shared/lib/calendar/rrule.ts
+index f15cc2ad1..7ccd52899 100644
+--- a/packages/shared/lib/calendar/rrule.ts
++++ b/packages/shared/lib/calendar/rrule.ts
+@@ -1,411 +1,17 @@
+-import {
+-    convertUTCDateTimeToZone,
+-    convertZonedDateTimeToUTC,
+-    fromUTCDate,
+-    toLocalDate,
+-    toUTCDate,
+-} from '../date/timezone';
+-import { omit, pick } from '../helpers/object';
+-import { RequireSome } from '../interfaces';
+-import {
+-    VcalDateOrDateTimeProperty,
+-    VcalDateOrDateTimeValue,
+-    VcalDaysKeys,
+-    VcalRruleFreqValue,
+-    VcalRruleProperty,
+-    VcalRrulePropertyValue,
+-    VcalVeventComponent,
+-} from '../interfaces/calendar/VcalModel';
+-import {
+-    FREQUENCY,
+-    FREQUENCY_COUNT_MAX,
+-    FREQUENCY_COUNT_MAX_INVITATION,
+-    FREQUENCY_INTERVALS_MAX,
+-    MAXIMUM_DATE,
+-    MAXIMUM_DATE_UTC,
+-} from './constants';
+-import { getOccurrences } from './recurring';
+-import { propertyToUTCDate } from './vcalConverter';
+-import { getIsDateTimeValue, getIsPropertyAllDay, getPropertyTzid } from './vcalHelper';
++// Re-export from the new recurrence module
++export {
++    getDayAndSetpos,
++    getHasConsistentRrule,
++    getHasOccurrences,
++    getIsRruleCustom,
++    getIsRruleSimple,
++    getIsRruleSupported,
++    getIsStandardByday,
++    getIsStandardBydayArray,
++    getIsSupportedSetpos,
++    getRruleValue,
++    getSupportedRrule,
++    getSupportedRruleProperties,
++    getSupportedUntil,
++} from './recurrence/rrule';
+ 
+-export const getIsStandardByday = (byday = ''): byday is VcalDaysKeys => {
+-    return /^(SU|MO|TU|WE|TH|FR|SA)$/.test(byday);
+-};
+-
+-export const getIsStandardBydayArray = (byday: (string | undefined)[]): byday is VcalDaysKeys[] => {
+-    return !byday.some((day) => !getIsStandardByday(day));
+-};
+-
+-export const getDayAndSetpos = (byday?: string, bysetpos?: number) => {
+-    if (byday) {
+-        const alternativeBydayMatch = /^([-+]?\d{1})(SU|MO|TU|WE|TH|FR|SA$)/.exec(byday);
+-        if (alternativeBydayMatch) {
+-            const [, pos, day] = alternativeBydayMatch;
+-            return { day, setpos: +pos };
+-        }
+-    }
+-    const result: { day?: string; setpos?: number } = {};
+-    if (byday) {
+-        result.day = byday;
+-    }
+-    if (bysetpos) {
+-        result.setpos = bysetpos;
+-    }
+-    return result;
+-};
+-
+-export const getRruleValue = (rrule?: VcalRruleProperty) => {
+-    if (!rrule) {
+-        return;
+-    }
+-    return { ...rrule.value };
+-};
+-
+-const getSupportedFreq = (freq: VcalRruleFreqValue): freq is 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' => {
+-    const supportedFreqs = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
+-    return freq ? supportedFreqs.includes(freq) : false;
+-};
+-
+-export const getSupportedRruleProperties = (rrule: VcalRrulePropertyValue, isInvitation = false) => {
+-    const { freq } = rrule;
+-
+-    if (isInvitation) {
+-        return [
+-            'freq',
+-            'count',
+-            'interval',
+-            'until',
+-            'wkst',
+-            'bysetpos',
+-            'bysecond',
+-            'byminute',
+-            'byhour',
+-            'byday',
+-            'byweekno',
+-            'bymonthday',
+-            'bymonth',
+-            'byyearday',
+-        ];
+-    }
+-    if (freq === 'DAILY') {
+-        return [
+-            'freq',
+-            'count',
+-            'interval',
+-            'until',
+-            'wkst',
+-            'byyearday', // supported but invalid
+-        ];
+-    }
+-    if (freq === 'WEEKLY') {
+-        return [
+-            'freq',
+-            'count',
+-            'interval',
+-            'until',
+-            'wkst',
+-            'byday',
+-            'byyearday', // supported but invalid
+-        ];
+-    }
+-    if (freq === 'MONTHLY') {
+-        return [
+-            'freq',
+-            'count',
+-            'interval',
+-            'until',
+-            'wkst',
+-            'bymonthday',
+-            'byday',
+-            'bysetpos',
+-            'byyearday', // supported but invalid
+-        ];
+-    }
+-    if (freq === 'YEARLY') {
+-        return ['freq', 'count', 'interval', 'until', 'wkst', 'bymonthday', 'bymonth', 'byyearday'];
+-    }
+-    return ['freq', 'count', 'interval', 'until', 'wkst', 'bysetpos', 'byday', 'bymonthday', 'bymonth', 'byyearday'];
+-};
+-const ALLOWED_BYSETPOS = [-1, 1, 2, 3, 4];
+-
+-export const getIsSupportedSetpos = (setpos: number) => {
+-    return ALLOWED_BYSETPOS.includes(setpos);
+-};
+-
+-const isLongArray = <T>(arg: T | T[] | undefined): arg is T[] => {
+-    return Array.isArray(arg) && arg.length > 1;
+-};
+-
+-const getHasUnsupportedProperties = (rruleProperty: VcalRrulePropertyValue, isInvitation = false) => {
+-    const rruleProperties = Object.entries(rruleProperty)
+-        .filter(([, value]) => value !== undefined)
+-        .map(([field]) => field);
+-    const supportedRruleProperties = getSupportedRruleProperties(rruleProperty, isInvitation);
+-
+-    return rruleProperties.some((property) => !supportedRruleProperties.includes(property));
+-};
+-
+-/**
+- * Given an rrule, return true it's one of the non-custom rules that we support
+- */
+-export const getIsRruleSimple = (rrule?: VcalRrulePropertyValue): boolean => {
+-    if (!rrule) {
+-        return false;
+-    }
+-    const { freq, count, interval, until, bysetpos, byday, bymonth, bymonthday, byyearday } = rrule;
+-    if (!freq || getHasUnsupportedProperties(rrule)) {
+-        return false;
+-    }
+-    const isBasicSimple = (!interval || interval === 1) && !count && !until;
+-    if (freq === FREQUENCY.DAILY) {
+-        return isBasicSimple;
+-    }
+-    if (freq === FREQUENCY.WEEKLY) {
+-        if (isLongArray(byday)) {
+-            return false;
+-        }
+-        return isBasicSimple;
+-    }
+-    if (freq === FREQUENCY.MONTHLY) {
+-        if (byday || isLongArray(bymonthday) || bysetpos) {
+-            return false;
+-        }
+-        return isBasicSimple;
+-    }
+-    if (freq === FREQUENCY.YEARLY) {
+-        if (isLongArray(bymonthday) || isLongArray(bymonth) || byyearday) {
+-            return false;
+-        }
+-        return isBasicSimple;
+-    }
+-    return false;
+-};
+-
+-/**
+- * Given an rrule property, return true if it's one of our custom rules (the limits for COUNT and interval are not taken into account).
+- * If the event is not recurring or the rrule is not supported, return false.
+- */
+-export const getIsRruleCustom = (rrule?: VcalRrulePropertyValue): boolean => {
+-    if (!rrule) {
+-        return false;
+-    }
+-    const { freq, count, interval, until, bysetpos, byday, bymonth, bymonthday, byyearday } = rrule;
+-    if (!freq || getHasUnsupportedProperties(rrule)) {
+-        return false;
+-    }
+-    const isBasicCustom = (interval && interval > 1) || (count && count >= 1) || !!until;
+-    if (freq === FREQUENCY.DAILY) {
+-        return isBasicCustom;
+-    }
+-    if (freq === FREQUENCY.WEEKLY) {
+-        return isLongArray(byday) || isBasicCustom;
+-    }
+-    if (freq === FREQUENCY.MONTHLY) {
+-        if (isLongArray(byday) || isLongArray(bymonthday) || isLongArray(bysetpos)) {
+-            return false;
+-        }
+-        const { setpos } = getDayAndSetpos(byday, bysetpos);
+-        return (setpos && !!byday) || isBasicCustom;
+-    }
+-    if (freq === FREQUENCY.YEARLY) {
+-        if (isLongArray(bymonthday) || isLongArray(bymonth) || isLongArray(byyearday)) {
+-            return false;
+-        }
+-        return isBasicCustom;
+-    }
+-    return false;
+-};
+-
+-export const getIsRruleSupported = (rruleProperty?: VcalRrulePropertyValue, isInvitation = false) => {
+-    if (!rruleProperty) {
+-        return false;
+-    }
+-    const hasUnsupportedProperties = getHasUnsupportedProperties(rruleProperty, isInvitation);
+-    if (hasUnsupportedProperties) {
+-        return false;
+-    }
+-    const { freq, interval = 1, count, until, byday, bysetpos, bymonthday, bymonth, byyearday } = rruleProperty;
+-    const supportedFreq = getSupportedFreq(freq);
+-    if (!supportedFreq) {
+-        return false;
+-    }
+-    if (interval > FREQUENCY_INTERVALS_MAX[freq]) {
+-        return false;
+-    }
+-    if (count) {
+-        if (count > (isInvitation ? FREQUENCY_COUNT_MAX_INVITATION : FREQUENCY_COUNT_MAX)) {
+-            return false;
+-        }
+-    }
+-    if (until) {
+-        if ('isUTC' in until && until.isUTC) {
+-            if (+toUTCDate(until) > +MAXIMUM_DATE_UTC) {
+-                return false;
+-            }
+-        }
+-        if (+toLocalDate(until) > +MAXIMUM_DATE) {
+-            return false;
+-        }
+-    }
+-    if (freq === 'DAILY') {
+-        if (isInvitation) {
+-            return !hasUnsupportedProperties;
+-        }
+-        return true;
+-    }
+-    if (freq === 'WEEKLY') {
+-        if (isInvitation) {
+-            return !hasUnsupportedProperties;
+-        }
+-        return true;
+-    }
+-    if (freq === 'MONTHLY') {
+-        if (isInvitation) {
+-            return !hasUnsupportedProperties;
+-        }
+-        if (isLongArray(byday) || isLongArray(bysetpos) || isLongArray(bymonthday)) {
+-            return false;
+-        }
+-        // byday and bysetpos must both be absent or both present. If they are present, bymonthday should not be present
+-        const { setpos, day } = getDayAndSetpos(byday, bysetpos);
+-        if (!!day && !!setpos) {
+-            return getIsStandardByday(day) && getIsSupportedSetpos(setpos) && !bymonthday;
+-        }
+-        if (+!!day ^ +!!setpos) {
+-            return false;
+-        }
+-        return true;
+-    }
+-    if (freq === 'YEARLY') {
+-        if (isInvitation) {
+-            if (bymonthday && !bymonth) {
+-                // These RRULEs are problematic as ICAL.js does not expand them properly.
+-                // The API will reject them, so we want to block them as well
+-                return false;
+-            }
+-            return !hasUnsupportedProperties;
+-        }
+-        if (isLongArray(bymonthday) || isLongArray(bymonth) || isLongArray(byyearday)) {
+-            return false;
+-        }
+-        if (bymonthday && !bymonth) {
+-            return false;
+-        }
+-        return true;
+-    }
+-    return false;
+-};
+-
+-export const getSupportedUntil = ({
+-    until,
+-    dtstart,
+-    guessTzid = 'UTC',
+-}: {
+-    until: VcalDateOrDateTimeValue;
+-    dtstart: VcalDateOrDateTimeProperty;
+-    guessTzid?: string;
+-}) => {
+-    const isAllDay = getIsPropertyAllDay(dtstart);
+-    const tzid = getPropertyTzid(dtstart) || 'UTC';
+-
+-    const startDateUTC = propertyToUTCDate(dtstart);
+-    const untilDateUTC = toUTCDate(until);
+-    const startsAfterUntil = +startDateUTC > +untilDateUTC;
+-
+-    const adjustedUntil = startsAfterUntil ? fromUTCDate(startDateUTC) : until;
+-
+-    // According to the RFC, we should use UTC dates if and only if the event is not all-day.
+-    if (isAllDay) {
+-        // we should use a floating date in this case
+-        if (getIsDateTimeValue(adjustedUntil)) {
+-            // try to guess the right UNTIL
+-            const untilGuess = convertUTCDateTimeToZone(adjustedUntil, guessTzid);
+-            return {
+-                year: untilGuess.year,
+-                month: untilGuess.month,
+-                day: untilGuess.day,
+-            };
+-        }
+-        return {
+-            year: adjustedUntil.year,
+-            month: adjustedUntil.month,
+-            day: adjustedUntil.day,
+-        };
+-    }
+-
+-    const zonedUntilDateTime = getIsDateTimeValue(adjustedUntil)
+-        ? pick(adjustedUntil, ['year', 'month', 'day', 'hours', 'minutes', 'seconds'])
+-        : { ...pick(adjustedUntil, ['year', 'month', 'day']), hours: 0, minutes: 0, seconds: 0 };
+-    const zonedUntil = convertUTCDateTimeToZone(zonedUntilDateTime, tzid);
+-    // Pick end of day in the event start date timezone
+-    const zonedEndOfDay = { ...zonedUntil, hours: 23, minutes: 59, seconds: 59 };
+-    const utcEndOfDay = convertZonedDateTimeToUTC(zonedEndOfDay, tzid);
+-
+-    return { ...utcEndOfDay, isUTC: true };
+-};
+-
+-export const getSupportedRrule = (
+-    vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>,
+-    isInvitation = false,
+-    guessTzid?: string
+-): VcalRruleProperty | undefined => {
+-    if (!vevent.rrule?.value) {
+-        return;
+-    }
+-    const { dtstart, rrule } = vevent;
+-    const { until } = rrule.value;
+-    const supportedRrule = { ...rrule };
+-
+-    if (until) {
+-        const supportedUntil = getSupportedUntil({
+-            until,
+-            dtstart,
+-            guessTzid,
+-        });
+-        supportedRrule.value.until = supportedUntil;
+-    }
+-    if (!getIsRruleSupported(rrule.value, isInvitation)) {
+-        return;
+-    }
+-    return supportedRrule;
+-};
+-
+-export const getHasOccurrences = (vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>) =>
+-    !!getOccurrences({ component: vevent, maxCount: 1 }).length;
+-
+-export const getHasConsistentRrule = (vevent: RequireSome<Partial<VcalVeventComponent>, 'dtstart'>) => {
+-    const { rrule } = vevent;
+-
+-    if (!rrule?.value) {
+-        return true;
+-    }
+-
+-    const { freq, until, count, byyearday } = rrule.value;
+-
+-    if (byyearday && freq !== 'YEARLY') {
+-        // According to the RFC, the BYYEARDAY rule part MUST NOT be specified when the FREQ
+-        // rule part is set to DAILY, WEEKLY, or MONTHLY
+-        return false;
+-    }
+-
+-    if (until && count !== undefined) {
+-        return false;
+-    }
+-
+-    // make sure DTSTART matches the pattern of the recurring series (we exclude EXDATE and COUNT/UNTIL here)
+-    const rruleValueWithNoCountOrUntil = omit(rrule.value, ['count', 'until']);
+-    const [first] = getOccurrences({
+-        component: omit({ ...vevent, rrule: { value: rruleValueWithNoCountOrUntil } }, ['exdate']),
+-        maxCount: 1,
+-    });
+-
+-    if (!first) {
+-        return false;
+-    }
+-
+-    if (+first.localStart !== +toUTCDate(vevent.dtstart.value)) {
+-        return false;
+-    }
+-
+-    return true;
+-};

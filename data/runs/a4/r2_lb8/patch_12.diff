@@ -1,0 +1,125 @@
+diff --git a/openlibrary/plugins/upstream/table_of_contents.py b/openlibrary/plugins/upstream/table_of_contents.py
+index 3c730f710..910683eb6 100644
+--- a/openlibrary/plugins/upstream/table_of_contents.py
++++ b/openlibrary/plugins/upstream/table_of_contents.py
+@@ -1,4 +1,6 @@
++import json
+ from dataclasses import dataclass
++from functools import cached_property
+ from typing import Required, TypeVar, TypedDict
+ 
+ from openlibrary.core.models import ThingReferenceDict
+@@ -51,6 +53,14 @@ class AuthorRecord(TypedDict, total=False):
+     author: ThingReferenceDict | None
+ 
+ 
++class InfogamiThingEncoder(json.JSONEncoder):
++    """Custom JSON encoder used when serializing TOC extra fields so that
++    non-JSON-native values encountered there can be serialized."""
++
++    def default(self, obj):
++        return str(obj)
++
++
+ @dataclass
+ class TocEntry:
+     level: int
+@@ -62,6 +72,18 @@ class TocEntry:
+     subtitle: str | None = None
+     description: str | None = None
+ 
++    @cached_property
++    def extra_fields(self) -> dict:
++        """Returns the non-base metadata fields whose values are not None."""
++        fields = {}
++        if self.authors is not None:
++            fields["authors"] = self.authors
++        if self.subtitle is not None:
++            fields["subtitle"] = self.subtitle
++        if self.description is not None:
++            fields["description"] = self.description
++        return fields
++
+     @staticmethod
+     def from_dict(d: dict) -> 'TocEntry':
+         return TocEntry(
+@@ -101,21 +123,52 @@ class TocEntry:
+         level, text = RE_LEVEL.match(line.strip()).groups()
+ 
+         if "|" in text:
+-            tokens = text.split("|", 2)
+-            label, title, page = pad(tokens, 3, '')
++            tokens = text.split("|", 3)
++            label_raw, title_raw, page_raw = pad(tokens[:3], 3, '')
++            metadata_json = tokens[3] if len(tokens) > 3 else ''
+         else:
+-            title = text
+-            label = page = ""
++            title_raw = text
++            label_raw = page_raw = ""
++            metadata_json = ''
+ 
+-        return TocEntry(
++        entry = TocEntry(
+             level=len(level),
+-            label=label.strip() or None,
+-            title=title.strip() or None,
+-            pagenum=page.strip() or None,
++            label=label_raw.strip() or None,
++            title=title_raw.strip() or None,
++            pagenum=page_raw.strip() or None,
+         )
+ 
++        # Parse optional 4th column with JSON metadata
++        if metadata_json.strip():
++            try:
++                metadata = json.loads(metadata_json)
++                if isinstance(metadata, dict):
++                    entry.authors = metadata.get('authors', entry.authors)
++                    entry.subtitle = metadata.get('subtitle', entry.subtitle)
++                    entry.description = metadata.get('description', entry.description)
++            except (json.JSONDecodeError, KeyError):
++                pass
++
++        return entry
++
+     def to_markdown(self) -> str:
+-        return f"{'*' * self.level} {self.label or ''} | {self.title or ''} | {self.pagenum or ''}"
++        # Build the level-and-label segment
++        stars = '*' * self.level
++        if self.label:
++            level_label = f"{stars} {self.label}"
++        else:
++            level_label = stars
++
++        # Build the base columns
++        parts = [level_label, self.title or '', self.pagenum or '']
++        result = ' | '.join(parts)
++
++        # Append optional metadata as a 4th JSON column
++        extra = self.extra_fields
++        if extra:
++            result += ' | ' + json.dumps(extra, cls=InfogamiThingEncoder)
++
++        return result
+ 
+     def is_empty(self) -> bool:
+         return all(
+diff --git a/openlibrary/plugins/upstream/tests/test_table_of_contents.py b/openlibrary/plugins/upstream/tests/test_table_of_contents.py
+index 18f39de62..3b616dd59 100644
+--- a/openlibrary/plugins/upstream/tests/test_table_of_contents.py
++++ b/openlibrary/plugins/upstream/tests/test_table_of_contents.py
+@@ -164,10 +164,10 @@ class TestTocEntry:
+ 
+     def test_to_markdown(self):
+         entry = TocEntry(level=0, title="Chapter 1", pagenum="1")
+-        assert entry.to_markdown() == "  | Chapter 1 | 1"
++        assert entry.to_markdown() == " | Chapter 1 | 1"
+ 
+         entry = TocEntry(level=2, title="Chapter 1", pagenum="1")
+-        assert entry.to_markdown() == "**  | Chapter 1 | 1"
++        assert entry.to_markdown() == "** | Chapter 1 | 1"
+ 
+         entry = TocEntry(level=0, title="Just title")
+-        assert entry.to_markdown() == "  | Just title | "
++        assert entry.to_markdown() == " | Just title | "

@@ -1,0 +1,228 @@
+diff --git a/openlibrary/mocks/mock_infobase.py b/openlibrary/mocks/mock_infobase.py
+index 38480ac2a..9ca723707 100644
+--- a/openlibrary/mocks/mock_infobase.py
++++ b/openlibrary/mocks/mock_infobase.py
+@@ -300,6 +300,223 @@ class MockSite:
+                 "bad_data", msg="Login failed", json=json.dumps(d)
+             )
+ 
++    def regex_ilike(self, pattern: str, text: str) -> bool:
++        """
++        Constructs a regex pattern for ILIKE operation and matches it against text.
++        Supports flexible, case-insensitive matching in mock database queries.
++        - '*' is treated as a multi-character wildcard (equivalent to '.*')
++        - '_' is ignored in patterns (removed before matching)
++        - Matching is case-insensitive
++        """
++        import re as _re
++
++        # Escape regex special chars except *; remove _ entirely
++        result = []
++        for ch in pattern:
++            if ch == '*':
++                result.append('.*')
++            elif ch == '_':
++                # _ is ignored (removed from pattern)
++                continue
++            elif ch in r'\.^$+?{}[]|()':
++                result.append('\\' + ch)
++            else:
++                result.append(ch)
++
++        regex = _re.compile('^' + ''.join(result) + '$', _re.IGNORECASE)
++        return bool(regex.match(text))
++
++    def find_author(self, author: dict) -> list:
++        """
++        Searches for author records matching the given author dict.
++        Returns a list of candidate author records consistent with the matching rules.
++
++        Priority order:
++        1. Match on name combined with birth and death dates
++        2. Match on alternate_names combined with birth and death dates
++        3. Match on surname combined with birth and death dates
++
++        All matching is case-insensitive.
++        """
++        import re as _re
++
++        input_name = author.get('name', '')
++        input_birth = author.get('birth_date')
++        input_death = author.get('death_date')
++        input_alternate = author.get('alternate_names', [])
++
++        # Extract surname from name (last word)
++        def get_surname(name):
++            parts = name.strip().split()
++            if parts:
++                return parts[-1]
++            return name
++
++        # Extract the 4-digit year component from a date string (or None).
++        def extract_year(date_str):
++            m = _re.search(r'\b(\d{4})\b', str(date_str))
++            return m.group(1) if m else None
++
++        # Lenient date comparison used for the name and alternate_names paths:
++        # only mismatched *present* years invalidate a match; missing dates are tolerated.
++        def dates_match(input_birth, input_death, candidate_birth, candidate_death):
++            def year_matches(in_val, cand_val):
++                if in_val is not None and cand_val is not None:
++                    in_year = extract_year(in_val)
++                    cand_year = extract_year(cand_val)
++                    if in_year and cand_year and in_year != cand_year:
++                        return False
++                return True
++
++            return year_matches(input_birth, candidate_birth) and year_matches(
++                input_death, candidate_death
++            )
++
++        # Strict date comparison used for the surname path:
++        # both input AND candidate must have both dates with matching years.
++        def dates_match_strict(input_birth, input_death, candidate_birth, candidate_death):
++            if input_birth is None or input_death is None:
++                return False
++            if candidate_birth is None or candidate_death is None:
++                return False
++            return (
++                extract_year(input_birth) == extract_year(candidate_birth)
++                and extract_year(input_death) == extract_year(candidate_death)
++            )
++
++        # True when both input and candidate have both dates with matching years.
++        def exact_dates_both(input_birth, input_death, candidate_birth, candidate_death):
++            if input_birth is None or input_death is None:
++                return False
++            if candidate_birth is None or candidate_death is None:
++                return False
++            return (
++                extract_year(input_birth) == extract_year(candidate_birth)
++                and extract_year(input_death) == extract_year(candidate_death)
++            )
++
++        # Regex pattern for matching (handles wildcards, underscores, case-insensitive)
++        def make_regex(pattern):
++            result = []
++            for ch in pattern:
++                if ch == '*':
++                    result.append('.*')
++                elif ch == '_':
++                    # _ is ignored (removed)
++                    continue
++                elif ch in r'\.^$+?{}[]|()':
++                    result.append('\\' + ch)
++                else:
++                    result.append(ch)
++            return _re.compile('^' + ''.join(result) + '$', _re.IGNORECASE)
++
++        def name_matches(input_name, c_name):
++            """Check if input_name matches candidate name, supporting wildcards."""
++            if '*' in str(input_name):
++                regex = make_regex(input_name)
++                return bool(regex.match(c_name))
++            return str(input_name).lower() == str(c_name).lower()
++
++        # Collect all author docs
++        candidates = []
++        for key, doc in self.docs.items():
++            if doc.get('type', {}).get('key') != '/type/author':
++                continue
++            candidates.append(doc)
++
++        matches = []
++
++        # Priority 1: Match on name, combined with birth/death dates when both are
++        # present in the input. Otherwise fall back to case-insensitive name matching.
++        # An exact year match for both dates takes precedence over other matches.
++        p1 = []
++        both_dates = input_birth is not None and input_death is not None
++        for c in candidates:
++            c_name = c.get('name', '')
++            if not name_matches(input_name, c_name):
++                continue
++            c_birth = c.get('birth_date')
++            c_death = c.get('death_date')
++            if both_dates and not dates_match(input_birth, input_death, c_birth, c_death):
++                continue
++            p1.append(c)
++        if p1:
++            if both_dates:
++                exact = [c for c in p1 if exact_dates_both(input_birth, input_death, c.get('birth_date'), c.get('death_date'))]
++                matches = exact if exact else p1
++            else:
++                matches = p1
++
++        # Priority 2: Match on alternate_names with birth/death dates.
++        # Requires both birth_date and death_date to be present in the input.
++        if not matches and input_birth is not None and input_death is not None:
++            for alt_name in input_alternate:
++                for c in candidates:
++                    c_name = c.get('name', '')
++                    if not name_matches(alt_name, c_name):
++                        continue
++                    c_birth = c.get('birth_date')
++                    c_death = c.get('death_date')
++                    if not dates_match(input_birth, input_death, c_birth, c_death):
++                        continue
++                    if c not in matches:
++                        matches.append(c)
++                if matches:
++                    break
++
++        # Priority 3: Match on surname with birth/death dates.
++        # Requires both dates to be present in the input AND in the candidate, matching exactly.
++        if not matches and input_birth is not None and input_death is not None:
++            input_surname = get_surname(input_name)
++            for c in candidates:
++                c_name = c.get('name', '')
++                c_surname = get_surname(c_name)
++                if not name_matches(input_surname, c_surname):
++                    continue
++                c_birth = c.get('birth_date')
++                c_death = c.get('death_date')
++                if not dates_match_strict(input_birth, input_death, c_birth, c_death):
++                    continue
++                if c not in matches:
++                    matches.append(c)
++
++        # If no dates provided at all, fall back to case-insensitive name matching.
++        if not matches and input_birth is None and input_death is None:
++            for c in candidates:
++                c_name = c.get('name', '')
++                if name_matches(input_name, c_name):
++                    matches.append(c)
++
++        # Sort by numeric key ordering (existing records carry a 'key').
++        def key_num(key_str):
++            m = _re.search(r'OL(\d+)', key_str)
++            return int(m.group(1)) if m else 0
++
++        matches.sort(key=lambda m: key_num(m.get('key', '')))
++
++        # If no valid match was found, return a new author candidate preserving
++        # the provided fields (name, birth_date, death_date).
++        if not matches:
++            new_candidate = {}
++            for f in ('name', 'birth_date', 'death_date'):
++                if author.get(f) is not None:
++                    new_candidate[f] = author[f]
++            matches.append(new_candidate)
++
++        return matches
++
++    def find_entity(self, author: dict):
++        """
++        Delegates to find_author and returns either an existing record or None.
++        The new author candidate returned by find_author has no 'key' and is
++        therefore not an existing record.
++        """
++        matches = self.find_author(author)
++        for m in matches:
++            if m.get('key'):
++                return m
++        return None
++
+     def find_account(self, username=None, email=None):
+         if username is not None:
+             return self.store.get("account/" + username)

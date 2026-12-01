@@ -1,0 +1,169 @@
+diff --git a/qutebrowser/app.py b/qutebrowser/app.py
+index 249f8da1e..e4bee1f85 100644
+--- a/qutebrowser/app.py
++++ b/qutebrowser/app.py
+@@ -384,9 +384,8 @@ def _open_special_pages(args):
+             general_sect[state] = '1'
+ 
+     # Show changelog on new releases
+-    if not configfiles.state.qutebrowser_version_changed:
+-        return
+-    if not config.val.changelog_after_upgrade:
++    if not configfiles.state.qutebrowser_version_changed.matches_filter(
++            config.val.changelog_after_upgrade):
+         log.init.debug("Showing changelog is disabled")
+         return
+ 
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 96ea5ee21..b25f8a1c4 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -36,9 +36,11 @@ history_gap_interval:
+     `:history`. Use -1 to disable separation.
+ 
+ changelog_after_upgrade:
+-  type: Bool
+-  default: true
+-  desc: Whether to show a changelog after qutebrowser was upgraded.
++  type: String
++  default: major
++  desc: What upgrade types should show the changelog.  'never' to disable,
++    'patch' to show after any upgrade, 'minor' to show after minor and major
++    upgrades, or 'major' to show after major upgrades only.
+ 
+ ignore_case:
+   renamed: search.ignore_case
+diff --git a/qutebrowser/config/configfiles.py b/qutebrowser/config/configfiles.py
+index 542e66eea..15c8a4552 100644
+--- a/qutebrowser/config/configfiles.py
++++ b/qutebrowser/config/configfiles.py
+@@ -27,10 +27,12 @@ import textwrap
+ import traceback
+ import configparser
+ import contextlib
++import enum
+ import re
+ from typing import (TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Mapping,
+                     MutableMapping, Optional, cast)
+ 
++from packaging import version as packaging_version
+ import yaml
+ from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject, QSettings, qVersion
+ 
+@@ -51,6 +53,46 @@ state = cast('StateConfig', None)
+ _SettingsType = Dict[str, Dict[str, Any]]
+ 
+ 
++class VersionChange(int, enum.Enum):
++    """Enum representing the type of version change when comparing two versions."""
++
++    unknown = 0
++    equal = 1
++    downgrade = 2
++    patch = 3
++    minor = 4
++    major = 5
++
++    def __eq__(self, other: object) -> bool:
++        if other is True or other is False:
++            if self in (VersionChange.unknown, VersionChange.equal):
++                return other is False
++            return other is True
++        return super().__eq__(other)
++
++    def __hash__(self) -> int:
++        return super().__hash__()
++
++    def matches_filter(self, filterstr: str) -> bool:
++        """Determine whether the version change matches the filter.
++
++        Args:
++            filterstr: One of 'never', 'major', 'minor', 'patch'.
++
++        Returns:
++            True if the version change matches the filter, False otherwise.
++        """
++        if filterstr == 'never':
++            return False
++        elif filterstr == 'major':
++            return self == VersionChange.major
++        elif filterstr == 'minor':
++            return self in (VersionChange.major, VersionChange.minor)
++        elif filterstr == 'patch':
++            return self in (VersionChange.major, VersionChange.minor, VersionChange.patch)
++        return False
++
++
+ class StateConfig(configparser.ConfigParser):
+ 
+     """The "state" file saving various application state."""
+@@ -68,11 +110,14 @@ class StateConfig(configparser.ConfigParser):
+             old_qt_version = self['general'].get('qt_version', None)
+             old_qutebrowser_version = self['general'].get('version', None)
+             self.qt_version_changed = old_qt_version != qt_version
+-            self.qutebrowser_version_changed = (
+-                old_qutebrowser_version != qutebrowser.__version__)
++            self.qutebrowser_version_changed = self._classify_version_change(
++                old_qutebrowser_version,
++                qutebrowser.__version__()
++                    if callable(qutebrowser.__version__)
++                    else qutebrowser.__version__)
+         else:
+             self.qt_version_changed = False
+-            self.qutebrowser_version_changed = False
++            self.qutebrowser_version_changed = VersionChange.unknown
+ 
+         for sect in ['general', 'geometry', 'inspector']:
+             try:
+@@ -90,7 +135,50 @@ class StateConfig(configparser.ConfigParser):
+             self[sect].pop(key, None)
+ 
+         self['general']['qt_version'] = qt_version
+-        self['general']['version'] = qutebrowser.__version__
++        self['general']['version'] = (
++            qutebrowser.__version__()
++                if callable(qutebrowser.__version__)
++                else qutebrowser.__version__)
++
++    @staticmethod
++    def _classify_version_change(
++            old_version: Optional[str], new_version: str) -> VersionChange:
++        """Classify the change from old_version to new_version.
++
++        Args:
++            old_version: The previously stored version string, or None.
++            new_version: The current version string.
++
++        Returns:
++            A VersionChange enum value.
++        """
++        if old_version is None:
++            return VersionChange.unknown
++
++        try:
++            old_ver = packaging_version.parse(old_version)
++            new_ver = packaging_version.parse(new_version)
++        except (packaging_version.InvalidVersion, TypeError, AttributeError):
++            log.init.warning(f'Unable to parse old version {old_version}')
++            return VersionChange.unknown
++
++        if isinstance(old_ver, packaging_version.LegacyVersion):
++            log.init.warning(f'Unable to parse old version {old_version}')
++            return VersionChange.unknown
++
++        if isinstance(new_ver, packaging_version.LegacyVersion):
++            return VersionChange.unknown
++
++        if new_ver < old_ver:
++            return VersionChange.downgrade
++        elif new_ver == old_ver:
++            return VersionChange.equal
++        elif old_ver.major == new_ver.major and old_ver.minor == new_ver.minor:
++            return VersionChange.patch
++        elif old_ver.major == new_ver.major:
++            return VersionChange.minor
++        else:
++            return VersionChange.major
+ 
+     def init_save_manager(self,
+                           save_manager: 'savemanager.SaveManager') -> None:

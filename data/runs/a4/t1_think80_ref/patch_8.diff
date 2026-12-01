@@ -1,0 +1,238 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..2cb3a16 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -394,6 +394,16 @@ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release s
+ 			continue
+ 		}
+ 
++		// Alpine: handle source package vs binary package correctly
++		if family == constant.Alpine {
++			if !req.isSrcPack {
++				// Binary package: not affected (OVAL refers to source package)
++				return false, false, "", "", nil
++			}
++			// Source package: affected with the version from OVAL
++			return true, false, "", ovalPack.Version, nil
++		}
++
+ 		switch family {
+ 		case constant.Oracle, constant.Amazon, constant.Fedora:
+ 			if ovalPack.Arch == "" {
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..3629aae 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -135,8 +135,210 @@ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	return parseApkInstalledList(stdout)
++}
++
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++		// Skip empty lines
++		if strings.TrimSpace(line) == "" {
++			continue
++		}
++		// Skip WARNING lines
++		if strings.HasPrefix(line, "WARNING") {
++			continue
++		}
++
++		// Parse: <name>-<version> <arch> {<origin>} (<license>) [installed]
++
++		// Find the [installed] suffix
++		installedIdx := strings.Index(line, "[installed]")
++		if installedIdx == -1 {
++			continue
++		}
++		entry := strings.TrimSpace(line[:installedIdx])
++
++		// Extract {origin}
++		origin := ""
++		originIdx := strings.LastIndex(entry, "{")
++		if originIdx != -1 {
++			endIdx := strings.Index(entry[originIdx:], "}")
++			if endIdx != -1 {
++				origin = entry[originIdx+1 : originIdx+endIdx]
++			}
++		}
++
++		// Parse name-version and arch
++		parts := strings.Fields(entry)
++		if len(parts) < 2 {
++			continue
++		}
++		nameVer := parts[0]
++		arch := parts[1]
++
++		// Split name-version by dashes: last part is version, rest is name
++		dashParts := strings.Split(nameVer, "-")
++		if len(dashParts) < 2 {
++			continue
++		}
++
++		var name, version string
++		if len(dashParts) >= 3 {
++			name = strings.Join(dashParts[:len(dashParts)-1], "-")
++			version = dashParts[len(dashParts)-1]
++		} else {
++			// Only 2 parts: name-version
++			name = dashParts[0]
++			version = dashParts[1]
++		}
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		// Associate with source package
++		if origin != "" {
++			if _, ok := srcPacks[origin]; !ok {
++				srcPacks[origin] = models.SrcPackage{
++					Name:        origin,
++					Version:     version,
++					BinaryNames: []string{name},
++				}
++			} else {
++				sp := srcPacks[origin]
++				sp.BinaryNames = append(sp.BinaryNames, name)
++				srcPacks[origin] = sp
++			}
++		}
++	}
++	_ = scanner.Err()
++	return packs, srcPacks, nil
++}
++
++// parseApkIndex parses APKINDEX output.
++// Records are separated by blank lines, with P: as binary name, V: as version,
++// A: as arch, and o: as origin.
++func parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	var currentPkg models.Package
++	var currentOrigin string
++
++	for scanner.Scan() {
++		line := strings.TrimSpace(scanner.Text())
++		if line == "" {
++			// End of record, save if we have one
++			if currentPkg.Name != "" {
++				packs[currentPkg.Name] = currentPkg
++				if currentOrigin != "" {
++					if _, ok := srcPacks[currentOrigin]; !ok {
++						srcPacks[currentOrigin] = models.SrcPackage{
++							Name:        currentOrigin,
++							Version:     currentPkg.Version,
++							BinaryNames: []string{currentPkg.Name},
++						}
++					} else {
++						sp := srcPacks[currentOrigin]
++						sp.BinaryNames = append(sp.BinaryNames, currentPkg.Name)
++						srcPacks[currentOrigin] = sp
++					}
++				}
++				currentPkg = models.Package{}
++			}
++			currentOrigin = ""
++			continue
++		}
++
++		switch {
++		case strings.HasPrefix(line, "P:"):
++			currentPkg.Name = strings.TrimSpace(strings.TrimPrefix(line, "P:"))
++		case strings.HasPrefix(line, "V:"):
++			currentPkg.Version = strings.TrimSpace(strings.TrimPrefix(line, "V:"))
++		case strings.HasPrefix(line, "A:"):
++			currentPkg.Arch = strings.TrimSpace(strings.TrimPrefix(line, "A:"))
++		case strings.HasPrefix(line, "o:"):
++			currentOrigin = strings.TrimSpace(strings.TrimPrefix(line, "o:"))
++		}
++	}
++	_ = scanner.Err()
++
++	// Handle last record
++	if currentPkg.Name != "" {
++		packs[currentPkg.Name] = currentPkg
++		if currentOrigin != "" {
++			if _, ok := srcPacks[currentOrigin]; !ok {
++				srcPacks[currentOrigin] = models.SrcPackage{
++					Name:        currentOrigin,
++					Version:     currentPkg.Version,
++					BinaryNames: []string{currentPkg.Name},
++				}
++			} else {
++				sp := srcPacks[currentOrigin]
++				sp.BinaryNames = append(sp.BinaryNames, currentPkg.Name)
++				srcPacks[currentOrigin] = sp
++			}
++		}
++	}
++
++	return packs, srcPacks, nil
++}
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++
++		// Find the [upgradable from: ...] suffix
++		upgIdx := strings.Index(line, "[upgradable")
++		if upgIdx == -1 {
++			continue
++		}
++		entry := strings.TrimSpace(line[:upgIdx])
++
++		parts := strings.Fields(entry)
++		if len(parts) < 2 {
++			continue
++		}
++		nameVer := parts[0]
++		arch := parts[1]
++
++		dashParts := strings.Split(nameVer, "-")
++		if len(dashParts) < 2 {
++			continue
++		}
++
++		var name, newVersion string
++		if len(dashParts) >= 3 {
++			name = strings.Join(dashParts[:len(dashParts)-1], "-")
++			newVersion = dashParts[len(dashParts)-1]
++		} else {
++			name = dashParts[0]
++			newVersion = dashParts[1]
++		}
++
++		packs[name] = models.Package{
++			Name:       name,
++			NewVersion: newVersion,
++			Arch:       arch,
++		}
++	}
++	_ = scanner.Err()
++	return packs, nil
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {

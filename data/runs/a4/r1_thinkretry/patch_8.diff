@@ -1,0 +1,269 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..4db4651 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -389,6 +389,21 @@ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release s
+ 		}
+ 	}
+ 
++	// Alpine-specific handling: differentiate between binary and source packages
++	if family == constant.Alpine {
++		if !req.isSrcPack {
++			// Binary package: report not affected with empty fixedIn
++			return false, false, "", "", nil
++		}
++		// Source package: match against AffectedPacks
++		for _, ovalPack := range def.AffectedPacks {
++			if req.packName == ovalPack.Name {
++				return true, false, "", ovalPack.Version, nil
++			}
++		}
++		return false, false, "", "", nil
++	}
++
+ 	for _, ovalPack := range def.AffectedPacks {
+ 		if req.packName != ovalPack.Name {
+ 			continue
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..aad48aa 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -2,6 +2,7 @@ package scanner
+ 
+ import (
+ 	"bufio"
++	"regexp"
+ 	"strings"
+ 
+ 	"github.com/future-architect/vuls/config"
+@@ -105,7 +106,7 @@ func (o *alpine) scanPackages() error {
+ 		Version: version,
+ 	}
+ 
+-	installed, err := o.scanInstalledPackages()
++	installed, srcPacks, err := o.parseInstalledPackagesForScan()
+ 	if err != nil {
+ 		o.log.Errorf("Failed to scan installed packages: %s", err)
+ 		return err
+@@ -122,9 +123,19 @@ func (o *alpine) scanPackages() error {
+ 	}
+ 
+ 	o.Packages = installed
++	o.SrcPackages = srcPacks
+ 	return nil
+ }
+ 
++func (o *alpine) parseInstalledPackagesForScan() (models.Packages, models.SrcPackages, error) {
++	cmd := util.PrependProxyEnv("apk list --installed")
++	r := o.exec(cmd, noSudo)
++	if !r.isSuccess() {
++		return nil, nil, xerrors.Errorf("Failed to SSH: %s", r)
++	}
++	return parseApkInstalledList(r.Stdout)
++}
++
+ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+ 	cmd := util.PrependProxyEnv("apk info -v")
+ 	r := o.exec(cmd, noSudo)
+@@ -135,8 +146,7 @@ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	return parseApkInstalledList(stdout)
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+@@ -161,12 +171,12 @@ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+ }
+ 
+ func (o *alpine) scanUpdatablePackages() (models.Packages, error) {
+-	cmd := util.PrependProxyEnv("apk version")
++	cmd := util.PrependProxyEnv("apk list --upgradable")
+ 	r := o.exec(cmd, noSudo)
+ 	if !r.isSuccess() {
+ 		return nil, xerrors.Errorf("Failed to SSH: %s", r)
+ 	}
+-	return o.parseApkVersion(r.Stdout)
++	return parseApkUpgradableList(r.Stdout)
+ }
+ 
+ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+@@ -188,3 +198,163 @@ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	}
+ 	return packs, nil
+ }
++
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	// Pattern to match installed package lines
++	// <name>-<version> <arch> {<origin>} (<license>) [installed]
++	re := regexp.MustCompile(`^([^\s]+)-([^\s]+)\s+(\S+)\s+\{([^}]+)\}\s+\([^)]+\)\s+\[installed\]$`)
++
++	for scanner.Scan() {
++		line := scanner.Text()
++		// Skip WARNING lines and other non-matching lines
++		if strings.Contains(line, "WARNING") {
++			continue
++		}
++
++		matches := re.FindStringSubmatch(line)
++		if matches == nil {
++			continue
++		}
++
++		name := matches[1]
++		version := matches[2]
++		arch := matches[3]
++		origin := matches[4]
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		// Handle source package
++		if existing, ok := srcPacks[origin]; ok {
++			existing.AddBinaryName(name)
++			srcPacks[origin] = existing
++		} else {
++			srcPacks[origin] = models.SrcPackage{
++				Name:        origin,
++				Version:     version,
++				BinaryNames: []string{name},
++			}
++		}
++	}
++
++	return packs, srcPacks, scanner.Err()
++}
++
++// parseApkIndex parses APKINDEX output.
++// Records are separated by blank lines, with fields P:, V:, A:, o:
++func parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	var currentPkgName, currentVersion, currentArch, currentOrigin string
++
++	for scanner.Scan() {
++		line := strings.TrimSpace(scanner.Text())
++		if line == "" {
++			// End of record - finalize the package
++			if currentPkgName != "" {
++				packs[currentPkgName] = models.Package{
++					Name:    currentPkgName,
++					Version: currentVersion,
++					Arch:    currentArch,
++				}
++
++				if currentOrigin != "" {
++					if existing, ok := srcPacks[currentOrigin]; ok {
++						existing.AddBinaryName(currentPkgName)
++						srcPacks[currentOrigin] = existing
++					} else {
++						srcPacks[currentOrigin] = models.SrcPackage{
++							Name:        currentOrigin,
++							Version:     currentVersion,
++							BinaryNames: []string{currentPkgName},
++						}
++					}
++				}
++
++				currentPkgName = ""
++				currentVersion = ""
++				currentArch = ""
++				currentOrigin = ""
++			}
++			continue
++		}
++
++		if strings.HasPrefix(line, "P:") {
++			currentPkgName = strings.TrimSpace(strings.TrimPrefix(line, "P:"))
++		} else if strings.HasPrefix(line, "V:") {
++			currentVersion = strings.TrimSpace(strings.TrimPrefix(line, "V:"))
++		} else if strings.HasPrefix(line, "A:") {
++			currentArch = strings.TrimSpace(strings.TrimPrefix(line, "A:"))
++		} else if strings.HasPrefix(line, "o:") {
++			currentOrigin = strings.TrimSpace(strings.TrimPrefix(line, "o:"))
++		}
++	}
++
++	// Handle last record if file doesn't end with blank line
++	if currentPkgName != "" {
++		packs[currentPkgName] = models.Package{
++			Name:    currentPkgName,
++			Version: currentVersion,
++			Arch:    currentArch,
++		}
++
++		if currentOrigin != "" {
++			if existing, ok := srcPacks[currentOrigin]; ok {
++				existing.AddBinaryName(currentPkgName)
++				srcPacks[currentOrigin] = existing
++			} else {
++				srcPacks[currentOrigin] = models.SrcPackage{
++					Name:        currentOrigin,
++					Version:     currentVersion,
++					BinaryNames: []string{currentPkgName},
++				}
++			}
++		}
++	}
++
++	return packs, srcPacks, scanner.Err()
++}
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	// Pattern to match upgradable package lines
++	re := regexp.MustCompile(`^([^\s]+)-([^\s]+)\s+(\S+)\s+\{([^}]+)\}\s+\([^)]+\)\s+\[upgradable from: [^\]]*\]$`)
++
++	for scanner.Scan() {
++		line := scanner.Text()
++		// Skip WARNING lines and other non-matching lines
++		if strings.Contains(line, "WARNING") {
++			continue
++		}
++
++		matches := re.FindStringSubmatch(line)
++		if matches == nil {
++			continue
++		}
++
++		name := matches[1]
++		newVersion := matches[2]
++
++		packs[name] = models.Package{
++			Name:       name,
++			NewVersion: newVersion,
++		}
++	}
++
++	return packs, scanner.Err()
++}
+diff --git a/scanner/scanner.go b/scanner/scanner.go
+index 9d1385c..40d82ef 100644
+--- a/scanner/scanner.go
++++ b/scanner/scanner.go
+@@ -286,6 +286,8 @@ func ParseInstalledPkgs(distro config.Distro, kernel models.Kernel, pkgList stri
+ 		osType = &windows{base: base}
+ 	case constant.MacOSX, constant.MacOSXServer, constant.MacOS, constant.MacOSServer:
+ 		osType = &macos{base: base}
++	case constant.Alpine:
++		osType = &alpine{base: base}
+ 	default:
+ 		return models.Packages{}, models.SrcPackages{}, xerrors.Errorf("Server mode for %s is not implemented yet", base.Distro.Family)
+ 	}

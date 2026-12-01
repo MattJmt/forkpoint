@@ -1,0 +1,189 @@
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..aca9a6c 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -2,6 +2,8 @@ package scanner
+ 
+ import (
+ 	"bufio"
++	"regexp"
++	"sort"
+ 	"strings"
+ 
+ 	"github.com/future-architect/vuls/config"
+@@ -126,17 +128,17 @@ func (o *alpine) scanPackages() error {
+ }
+ 
+ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+-	cmd := util.PrependProxyEnv("apk info -v")
++	cmd := util.PrependProxyEnv("apk list --installed")
+ 	r := o.exec(cmd, noSudo)
+ 	if !r.isSuccess() {
+ 		return nil, xerrors.Errorf("Failed to SSH: %s", r)
+ 	}
+-	return o.parseApkInfo(r.Stdout)
++	packs, _, err := parseApkInstalledList(r.Stdout)
++	return packs, err
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	return parseApkInstalledList(stdout)
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+@@ -161,14 +163,151 @@ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+ }
+ 
+ func (o *alpine) scanUpdatablePackages() (models.Packages, error) {
+-	cmd := util.PrependProxyEnv("apk version")
++	cmd := util.PrependProxyEnv("apk list --upgradable")
+ 	r := o.exec(cmd, noSudo)
+ 	if !r.isSuccess() {
+ 		return nil, xerrors.Errorf("Failed to SSH: %s", r)
+ 	}
+-	return o.parseApkVersion(r.Stdout)
++	return parseApkUpgradableList(r.Stdout)
+ }
+ 
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++
++		// Skip non-package lines (WARNING, etc.)
++		if strings.HasPrefix(strings.TrimSpace(line), "WARNING") {
++			continue
++		}
++
++		re := regexp.MustCompile(`^(\S+)-(\S+)\s+(\S+)\s+\{(\S+)\}\s+\(\S*\)\s+\[installed\]`)
++		m := re.FindStringSubmatch(line)
++		if m == nil {
++			// Skip lines that don't match the expected format
++			continue
++		}
++
++		binName := m[1]
++		binVer := m[2]
++		arch := m[3]
++		origin := m[4]
++
++		packs[binName] = models.Package{
++			Name:    binName,
++			Version: binVer,
++			Arch:    arch,
++		}
++
++		if src, ok := srcPacks[origin]; ok {
++			src.AddBinaryName(binName)
++			srcPacks[origin] = src
++		} else {
++			srcPacks[origin] = models.SrcPackage{
++				Name:        origin,
++				Version:     binVer,
++				BinaryNames: []string{binName},
++			}
++		}
++	}
++
++	return packs, models.SrcPackages(srcPacks), nil
++}
++
++// parseApkIndex parses APKINDEX format (records separated by blank lines).
++// Fields: P: (binary name), V: (version), A: (arch), o: (origin)
++func parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPacks := models.SrcPackages{}
++
++	records := strings.Split(strings.TrimSpace(stdout), "\n\n")
++	for _, record := range records {
++		record = strings.TrimSpace(record)
++		if record == "" {
++			continue
++		}
++
++		var binName, ver, arch, origin string
++		lines := strings.Split(record, "\n")
++		for _, line := range lines {
++			line = strings.TrimSpace(line)
++			if strings.HasPrefix(line, "P:") {
++				binName = strings.TrimSpace(strings.TrimPrefix(line, "P:"))
++			} else if strings.HasPrefix(line, "V:") {
++				ver = strings.TrimSpace(strings.TrimPrefix(line, "V:"))
++			} else if strings.HasPrefix(line, "A:") {
++				arch = strings.TrimSpace(strings.TrimPrefix(line, "A:"))
++			} else if strings.HasPrefix(line, "o:") {
++				origin = strings.TrimSpace(strings.TrimPrefix(line, "o:"))
++			}
++		}
++
++		if binName == "" || ver == "" {
++			continue
++		}
++
++		packs[binName] = models.Package{
++			Name:    binName,
++			Version: ver,
++			Arch:    arch,
++		}
++
++		if origin != "" {
++			if src, ok := srcPacks[origin]; ok {
++				src.AddBinaryName(binName)
++				srcPacks[origin] = src
++			} else {
++				srcPacks[origin] = models.SrcPackage{
++					Name:        origin,
++					Version:     ver,
++					BinaryNames: []string{binName},
++				}
++			}
++		}
++	}
++
++	return packs, models.SrcPackages(srcPacks), nil
++}
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	for scanner.Scan() {
++		line := scanner.Text()
++
++		// Skip non-package lines
++		if strings.HasPrefix(strings.TrimSpace(line), "WARNING") {
++			continue
++		}
++
++		re := regexp.MustCompile(`^(\S+)-(\S+)\s+\S+\s+\{[^}]*\}\s+\([^)]*\)\s+\[upgradable from: [^\]]*\]`)
++		m := re.FindStringSubmatch(line)
++		if m == nil {
++			continue
++		}
++
++		binName := m[1]
++		newVer := m[2]
++
++		packs[binName] = models.Package{
++			Name:       binName,
++			NewVersion: newVer,
++		}
++	}
++
++	return packs, nil
++}
++
++// parseApkVersion retains existing functionality for backward compatibility.
++// Retains the existing parseApkVersion method; the new upgradable parser is additional.
+ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	packs := models.Packages{}
+ 	scanner := bufio.NewScanner(strings.NewReader(stdout))

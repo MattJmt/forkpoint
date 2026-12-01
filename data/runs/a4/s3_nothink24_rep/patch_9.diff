@@ -1,0 +1,265 @@
+diff --git a/models/packages.go b/models/packages.go
+index 343d711..8c46d9e 100644
+--- a/models/packages.go
++++ b/models/packages.go
+@@ -9,6 +9,13 @@ import (
+ 	"golang.org/x/xerrors"
+ )
+ 
++// ListenPort represents a structured endpoint with address, port, and successful port scan results.
++type ListenPort struct {
++	Address           string   `json:"address,omitempty"`
++	Port              string   `json:"port,omitempty"`
++	PortScanSuccessOn []string `json:"portScanSuccessOn,omitempty"`
++}
++
+ // Packages is Map of Package
+ // { "package-name": Package }
+ type Packages map[string]Package
+@@ -102,6 +109,18 @@ func (p Package) FQPN() string {
+ 	return fqpn
+ }
+ 
++// HasPortScanSuccessOn checks if any ListenPort in the package's AffectedProcs has a non-empty PortScanSuccessOn slice.
++func (p Package) HasPortScanSuccessOn() bool {
++	for _, proc := range p.AffectedProcs {
++		for _, lp := range proc.ListenPorts {
++			if len(lp.PortScanSuccessOn) > 0 {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ // FormatVer returns package version-release
+ func (p Package) FormatVer() string {
+ 	ver := p.Version
+@@ -174,9 +193,9 @@ type Changelog struct {
+ 
+ // AffectedProcess keep a processes information affected by software update
+ type AffectedProcess struct {
+-	PID         string   `json:"pid,omitempty"`
+-	Name        string   `json:"name,omitempty"`
+-	ListenPorts []string `json:"listenPorts,omitempty"`
++	PID         string       `json:"pid,omitempty"`
++	Name        string       `json:"name,omitempty"`
++	ListenPorts []ListenPort `json:"listenPorts,omitempty"`
+ }
+ 
+ // NeedRestartProcess keep a processes information affected by software update
+diff --git a/models/scanresults.go b/models/scanresults.go
+index 59517f2..340b705 100644
+--- a/models/scanresults.go
++++ b/models/scanresults.go
+@@ -503,3 +503,124 @@ func (r ScanResult) RemoveRaspbianPackFromResult() ScanResult {
+ 
+ 	return result
+ }
++
++// DetectScanDest gathers the listening destinations across all packages and returns them as a list of plain address:port texts.
++// An Address of "*" is expanded into the server's IPv4 addresses. Duplicates are removed.
++// Returns an empty (non-nil) list when there are no listening endpoints.
++func (r ScanResult) DetectScanDest() []string {
++	result := []string{}
++	seen := map[string]bool{}
++
++	for _, pack := range r.Packages {
++		for _, proc := range pack.AffectedProcs {
++			for _, lp := range proc.ListenPorts {
++				if lp.Address == "*" {
++					for _, ip := range r.IPv4Addrs {
++						entry := ip + ":" + lp.Port
++						if !seen[entry] {
++							seen[entry] = true
++							result = append(result, entry)
++						}
++					}
++				} else {
++					entry := lp.Address + ":" + lp.Port
++					if !seen[entry] {
++						seen[entry] = true
++						result = append(result, entry)
++					}
++				}
++			}
++		}
++	}
++
++	if result == nil {
++		result = []string{}
++	}
++	return result
++}
++
++// UpdatePortStatus records on each ListenPort the addresses on which that port was confirmed reachable,
++// matching by plain text comparison with no network access:
++// - a ListenPort whose Address is "*" takes every reachable IP whose Port matches
++// - a ListenPort with a specific address takes only the exact Address and Port match
++// - a port that matches nothing gets an empty (non-nil) list
++// - any package or process without listening endpoints is left untouched.
++func (r ScanResult) UpdatePortStatus(reachable []string) {
++	for name, pack := range r.Packages {
++		if len(pack.AffectedProcs) == 0 {
++			continue
++		}
++		for _, proc := range pack.AffectedProcs {
++			for i, lp := range proc.ListenPorts {
++				proc.ListenPorts[i].PortScanSuccessOn = r.updateListenPort(lp, reachable)
++			}
++		}
++		r.Packages[name] = pack
++	}
++}
++
++// UpdateListenPort returns the addresses on which the given ListenPort was confirmed reachable.
++func (r ScanResult) updateListenPort(lp ListenPort, reachable []string) []string {
++	if len(reachable) == 0 {
++		return []string{}
++	}
++
++	successOn := []string{}
++	for _, entry := range reachable {
++		if lp.Address == "*" {
++			// Wildcard: match every reachable IP whose Port matches
++			parts := strings.SplitN(entry, ":", -1)
++			if len(parts) >= 2 {
++				port := parts[len(parts)-1]
++				if port == lp.Port {
++					successOn = append(successOn, parts[0])
++				}
++			}
++		} else {
++			// Specific address: match exact Address and Port
++			if strings.HasSuffix(entry, ":"+lp.Port) {
++				addr := strings.TrimSuffix(entry, ":"+lp.Port)
++				if addr == lp.Address {
++					successOn = append(successOn, addr)
++				}
++			}
++		}
++	}
++
++	if successOn == nil {
++		successOn = []string{}
++	}
++	return successOn
++}
++
++// ParseListenPorts turns one address:port text into a ListenPort where Port is the part after the final colon
++// and Address the rest, preserving IPv6 brackets such as [::1], keeping "*" as the Address,
++// leaving PortScanSuccessOn unset, and yielding an empty Address and Port for empty input.
++func (r ScanResult) ParseListenPorts(input string) ListenPort {
++	if input == "" {
++		return ListenPort{
++			Address:           "",
++			Port:              "",
++			PortScanSuccessOn: nil,
++		}
++	}
++
++	// Find the last colon to separate address and port
++	idx := strings.LastIndex(input, ":")
++	if idx < 0 {
++		return ListenPort{
++			Address:           input,
++			Port:              "",
++			PortScanSuccessOn: nil,
++		}
++	}
++
++	address := input[:idx]
++	port := input[idx+1:]
++
++	return ListenPort{
++		Address:           address,
++		Port:              port,
++		PortScanSuccessOn: nil,
++	}
++}
+diff --git a/report/tui.go b/report/tui.go
+index 9fcd134..13ae681 100644
+--- a/report/tui.go
++++ b/report/tui.go
+@@ -710,8 +710,12 @@ func setChangelogLayout(g *gocui.Gui) error {
+ 
+ 				if len(pack.AffectedProcs) != 0 {
+ 					for _, p := range pack.AffectedProcs {
++						portStrs := make([]string, len(p.ListenPorts))
++						for i, lp := range p.ListenPorts {
++							portStrs[i] = lp.Port
++						}
+ 						lines = append(lines, fmt.Sprintf("  * PID: %s %s Port: %s",
+-							p.PID, p.Name, p.ListenPorts))
++							p.PID, p.Name, strings.Join(portStrs, ", ")))
+ 					}
+ 				}
+ 			}
+diff --git a/report/util.go b/report/util.go
+index f58853d..4c158c6 100644
+--- a/report/util.go
++++ b/report/util.go
+@@ -261,8 +261,12 @@ No CVE-IDs are found in updatable packages.
+ 
+ 				if len(pack.AffectedProcs) != 0 {
+ 					for _, p := range pack.AffectedProcs {
++						portStrs := make([]string, len(p.ListenPorts))
++						for i, lp := range p.ListenPorts {
++							portStrs[i] = lp.Port
++						}
+ 						data = append(data, []string{"",
+-							fmt.Sprintf("  - PID: %s %s, Port: %s", p.PID, p.Name, p.ListenPorts)})
++							fmt.Sprintf("  - PID: %s %s, Port: %s", p.PID, p.Name, strings.Join(portStrs, ", "))})
+ 					}
+ 				}
+ 			}
+diff --git a/scan/debian.go b/scan/debian.go
+index 92e7db0..1a95574 100644
+--- a/scan/debian.go
++++ b/scan/debian.go
+@@ -1294,14 +1294,18 @@ func (o *debian) dpkgPs() error {
+ 		pidLoadedFiles[pid] = append(pidLoadedFiles[pid], ss...)
+ 	}
+ 
+-	pidListenPorts := map[string][]string{}
++	pidListenPorts := map[string][]models.ListenPort{}
+ 	stdout, err = o.lsOfListen()
+ 	if err != nil {
+ 		return xerrors.Errorf("Failed to ls of: %w", err)
+ 	}
+ 	portPid := o.parseLsOf(stdout)
+ 	for port, pid := range portPid {
+-		pidListenPorts[pid] = append(pidListenPorts[pid], port)
++		pidListenPorts[pid] = append(pidListenPorts[pid], models.ListenPort{
++			Address:           "",
++			Port:              port,
++			PortScanSuccessOn: nil,
++		})
+ 	}
+ 
+ 	for pid, loadedFiles := range pidLoadedFiles {
+diff --git a/scan/redhatbase.go b/scan/redhatbase.go
+index 2cc270f..8412e98 100644
+--- a/scan/redhatbase.go
++++ b/scan/redhatbase.go
+@@ -491,14 +491,18 @@ func (o *redhatBase) yumPs() error {
+ 		pidLoadedFiles[pid] = append(pidLoadedFiles[pid], ss...)
+ 	}
+ 
+-	pidListenPorts := map[string][]string{}
++	pidListenPorts := map[string][]models.ListenPort{}
+ 	stdout, err = o.lsOfListen()
+ 	if err != nil {
+ 		return xerrors.Errorf("Failed to ls of: %w", err)
+ 	}
+ 	portPid := o.parseLsOf(stdout)
+ 	for port, pid := range portPid {
+-		pidListenPorts[pid] = append(pidListenPorts[pid], port)
++		pidListenPorts[pid] = append(pidListenPorts[pid], models.ListenPort{
++			Address:           "",
++			Port:              port,
++			PortScanSuccessOn: nil,
++		})
+ 	}
+ 
+ 	for pid, loadedFiles := range pidLoadedFiles {

@@ -1,0 +1,190 @@
+diff --git a/cmd/flipt/bundle.go b/cmd/flipt/bundle.go
+index 826546fd..b9a89442 100644
+--- a/cmd/flipt/bundle.go
++++ b/cmd/flipt/bundle.go
+@@ -151,21 +151,21 @@ func (c *bundleCommand) getStore() (*oci.Store, error) {
+ 		return nil, err
+ 	}
+ 
+-	var opts []containers.Option[oci.StoreOptions]
++	var dir string
+ 	if cfg := cfg.Storage.OCI; cfg != nil {
+-		if cfg.BundleDirectory != "" {
+-			opts = append(opts, oci.WithBundleDir(cfg.BundleDirectory))
+-		}
++		dir = cfg.BundlesDirectory
+ 
+ 		if cfg.Authentication != nil {
++			var opts []containers.Option[oci.StoreOptions]
+ 			opts = append(opts, oci.WithCredentials(
+ 				cfg.Authentication.Username,
+ 				cfg.Authentication.Password,
+ 			))
++			return oci.NewStore(logger, dir, opts...)
+ 		}
+ 	}
+ 
+-	return oci.NewStore(logger, opts...)
++	return oci.NewStore(logger, dir)
+ }
+ 
+ func writer() *tabwriter.Writer {
+diff --git a/internal/config/storage.go b/internal/config/storage.go
+index bb55aa06..19c9b5d0 100644
+--- a/internal/config/storage.go
++++ b/internal/config/storage.go
+@@ -3,10 +3,10 @@ package config
+ import (
+ 	"errors"
+ 	"fmt"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/spf13/viper"
+-	"oras.land/oras-go/v2/registry"
+ )
+ 
+ // cheers up the unparam linter
+@@ -99,8 +99,8 @@ func (c *StorageConfig) validate() error {
+ 			return errors.New("oci storage repository must be specified")
+ 		}
+ 
+-		if _, err := registry.ParseReference(c.OCI.Repository); err != nil {
+-			return fmt.Errorf("validating OCI configuration: %w", err)
++		if err := c.OCI.validate(); err != nil {
++			return err
+ 		}
+ 	}
+ 
+@@ -243,12 +243,14 @@ type OCI struct {
+ 	// When the registry is omitted, the bundle is referenced via the local bundle store.
+ 	// Tag defaults to 'latest' when not supplied.
+ 	Repository string `json:"repository,omitempty" mapstructure:"repository" yaml:"repository,omitempty"`
+-	// BundleDirectory is the root directory in which Flipt will store and access local feature bundles.
+-	BundleDirectory string `json:"bundles_directory,omitempty" mapstructure:"bundles_directory" yaml:"bundles_directory,omitempty"`
++	// BundlesDirectory is the root directory in which Flipt will store and access local feature bundles.
++	BundlesDirectory string `json:"bundles_directory,omitempty" mapstructure:"bundles_directory" yaml:"bundles_directory,omitempty"`
++	// PollInterval is the interval at which to poll the OCI repository for new bundles.
++	PollInterval time.Duration `json:"poll_interval,omitempty" mapstructure:"poll_interval" yaml:"poll_interval,omitempty"`
+ 	// Insecure configures whether or not to use HTTP instead of HTTPS
+ 	Insecure bool `json:"insecure,omitempty" mapstructure:"insecure" yaml:"insecure,omitempty"`
+ 	// Authentication configures authentication credentials for accessing the target registry
+-	Authentication *OCIAuthentication `json:"-,omitempty" mapstructure:"authentication" yaml:"-,omitempty"`
++	Authentication *OCIAuthentication `json:"authentication,omitempty" mapstructure:"authentication" yaml:"authentication,omitempty"`
+ }
+ 
+ // OCIAuthentication configures the credentials for authenticating against a target OCI regitstry
+@@ -256,3 +258,19 @@ type OCIAuthentication struct {
+ 	Username string `json:"-" mapstructure:"username" yaml:"-"`
+ 	Password string `json:"-" mapstructure:"password" yaml:"-"`
+ }
++
++func (o *OCI) validate() error {
++	// Extract scheme from repository URL
++	if idx := strings.Index(o.Repository, "://"); idx != -1 {
++		scheme := o.Repository[:idx]
++		switch scheme {
++		case "http", "https", "flipt":
++			return nil
++		default:
++			return fmt.Errorf("validating OCI configuration: unexpected repository scheme: %q should be one of [http|https|flipt]", scheme)
++		}
++	}
++
++	// No scheme means it defaults to HTTPS (which is supported)
++	return nil
++}
+diff --git a/internal/oci/file.go b/internal/oci/file.go
+index d09c4b96..d1352c25 100644
+--- a/internal/oci/file.go
++++ b/internal/oci/file.go
+@@ -45,24 +45,16 @@ type Store struct {
+ }
+ 
+ // StoreOptions are used to configure call to NewStore
+-// This shouldn't be handled directory, instead use one of the function options
+-// e.g. WithBundleDir or WithCredentials
++// This shouldn't be handled directly, instead use one of the function options
++// e.g. WithCredentials
+ type StoreOptions struct {
+-	bundleDir string
+-	auth      *struct {
++	bundlesDir string
++	auth       *struct {
+ 		username string
+ 		password string
+ 	}
+ }
+ 
+-// WithBundleDir overrides the default bundles directory on the host for storing
+-// local builds of Flipt bundles
+-func WithBundleDir(dir string) containers.Option[StoreOptions] {
+-	return func(so *StoreOptions) {
+-		so.bundleDir = dir
+-	}
+-}
+-
+ // WithCredentials configures username and password credentials used for authenticating
+ // with remote registries
+ func WithCredentials(user, pass string) containers.Option[StoreOptions] {
+@@ -77,20 +69,16 @@ func WithCredentials(user, pass string) containers.Option[StoreOptions] {
+ 	}
+ }
+ 
+-// NewStore constructs and configures an instance of *Store for the provided config
+-func NewStore(logger *zap.Logger, opts ...containers.Option[StoreOptions]) (*Store, error) {
++// NewStore constructs and configures an instance of *Store for the provided config.
++// The dir argument is the path to the local bundles directory.
++func NewStore(logger *zap.Logger, dir string, opts ...containers.Option[StoreOptions]) (*Store, error) {
+ 	store := &Store{
+ 		opts:   StoreOptions{},
+ 		logger: logger,
+ 		local:  memory.New(),
+ 	}
+ 
+-	dir, err := defaultBundleDirectory()
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	store.opts.bundleDir = dir
++	store.opts.bundlesDir = dir
+ 
+ 	containers.ApplyAll(&store.opts, opts...)
+ 
+@@ -149,7 +137,7 @@ func (s *Store) getTarget(ref Reference) (oras.Target, error) {
+ 		return remote, nil
+ 	case SchemeFlipt:
+ 		// build the store once to ensure it is valid
+-		store, err := oci.New(path.Join(s.opts.bundleDir, ref.Repository))
++		store, err := oci.New(path.Join(s.opts.bundlesDir, ref.Repository))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -298,7 +286,7 @@ type Bundle struct {
+ 
+ // List returns a slice of bundles available on the host
+ func (s *Store) List(ctx context.Context) (bundles []Bundle, _ error) {
+-	fi, err := os.Open(s.opts.bundleDir)
++	fi, err := os.Open(s.opts.bundlesDir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -311,7 +299,7 @@ func (s *Store) List(ctx context.Context) (bundles []Bundle, _ error) {
+ 	}
+ 
+ 	for _, entry := range entries {
+-		bytes, err := os.ReadFile(filepath.Join(s.opts.bundleDir, entry.Name(), v1.ImageIndexFile))
++		bytes, err := os.ReadFile(filepath.Join(s.opts.bundlesDir, entry.Name(), v1.ImageIndexFile))
+ 		if err != nil {
+ 			if errors.Is(err, os.ErrNotExist) {
+ 				return nil, nil
+@@ -327,7 +315,7 @@ func (s *Store) List(ctx context.Context) (bundles []Bundle, _ error) {
+ 
+ 		for _, manifest := range index.Manifests {
+ 			digest := manifest.Digest
+-			path := filepath.Join(s.opts.bundleDir, entry.Name(), "blobs", digest.Algorithm().String(), digest.Hex())
++			path := filepath.Join(s.opts.bundlesDir, entry.Name(), "blobs", digest.Algorithm().String(), digest.Hex())
+ 			bytes, err := os.ReadFile(path)
+ 			if err != nil {
+ 				return nil, err

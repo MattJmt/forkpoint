@@ -1,0 +1,205 @@
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 34d8bec96..4cd7314e0 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -298,6 +298,23 @@ qt.highdpi:
+     As an alternative to this, it's possible to set font sizes and the
+     `zoom.default` setting.
+ 
++qt.workarounds.locale:
++  type: Bool
++  default: false
++  backend: QtWebEngine
++  desc: >-
++    Workaround for QtWebEngine 5.15.3 locale issues on Linux.
++
++    When enabled, this setting attempts to work around a bug in QtWebEngine 5.15.3
++    on Linux where Chromium's subprocesses fail to start with certain locales. The
++    bug occurs when no Chromium locale file (a qtwebengine_locales/<locale>.pak)
++    matches the active BCP47 locale, which is common for region-specific variants
++    such as xx_YY.UTF-8.
++
++    When enabled, qutebrowser detects the active locale and, if necessary, maps it
++    to a locale for which a .pak file exists. This is passed to Chromium via the
++    --lang command-line flag.
++
+ qt.workarounds.remove_service_workers:
+   type: Bool
+   default: false
+diff --git a/qutebrowser/config/qtargs.py b/qutebrowser/config/qtargs.py
+index b7b339f8d..ea2b34843 100644
+--- a/qutebrowser/config/qtargs.py
++++ b/qutebrowser/config/qtargs.py
+@@ -20,10 +20,13 @@
+ """Get arguments to pass to Qt."""
+ 
+ import os
++import pathlib
+ import sys
+ import argparse
+ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+ 
++from PyQt5.QtCore import QLibraryInfo
++
+ from qutebrowser.config import config
+ from qutebrowser.misc import objects
+ from qutebrowser.utils import usertypes, qtutils, utils, log, version
+@@ -34,6 +37,125 @@ _DISABLE_FEATURES = '--disable-features='
+ _BLINK_SETTINGS = '--blink-settings='
+ 
+ 
++def _get_locale_pak_path(locales_path: pathlib.Path, locale_name: str) -> pathlib.Path:
++    """Get the path to a locale .pak file.
++
++    Args:
++        locales_path: The path to the qtwebengine_locales directory.
++        locale_name: The BCP47 locale name (e.g., 'en-US').
++
++    Return:
++        The path to the <locale_name>.pak file.
++    """
++    return locales_path / f'{locale_name}.pak'
++
++
++def _get_lang_override(
++    webengine_version: utils.VersionNumber,
++    locale_name: str,
++) -> Optional[str]:
++    """Determine the Chromium --lang override for a locale.
++
++    This works around a bug in QtWebEngine 5.15.3 on Linux where
++    Chromium's subprocesses fail to start with certain locales because
++    no matching qtwebengine_locales/<locale>.pak file exists.
++
++    Args:
++        webengine_version: The QtWebEngine version.
++        locale_name: The BCP47 name of the active locale.
++
++    Return:
++        The override locale name (e.g., 'en-US'), or None if no override
++        is needed. The returned value is always a bare locale name, never
++        a --lang=-prefixed argument.
++    """
++    # Check if the workaround is enabled
++    if not config.val.qt.workarounds.locale:
++        return None
++
++    # Only apply to QtWebEngine 5.15.3 on Linux
++    if webengine_version != utils.VersionNumber(5, 15, 3):
++        return None
++
++    if not utils.is_linux:
++        return None
++
++    # Find the qtwebengine_locales directory
++    try:
++        translations_path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
++    except Exception:
++        return None
++
++    qtwebengine_locales_path = pathlib.Path(translations_path) / 'qtwebengine_locales'
++
++    if not qtwebengine_locales_path.is_dir():
++        return None
++
++    # If a .pak file already exists for the current locale, no override needed
++    pak_path = _get_locale_pak_path(qtwebengine_locales_path, locale_name)
++    if pak_path.exists():
++        return None
++
++    # Compute a candidate override from locale_name
++    candidate = _compute_locale_candidate(locale_name)
++
++    # Check if the candidate has a .pak file
++    candidate_pak_path = _get_locale_pak_path(qtwebengine_locales_path, candidate)
++    if candidate_pak_path.exists():
++        log.init.debug(
++            f"Locale override: {locale_name!r} -> {candidate!r} "
++            f"(pak file found for candidate)"
++        )
++        return candidate
++
++    # No candidate pak found; fall back to en-US
++    fallback = 'en-US'
++    log.init.debug(
++        f"Locale override: {locale_name!r} -> {fallback!r} "
++        f"(no pak file for candidate {candidate!r}, using fallback)"
++    )
++    return fallback
++
++
++def _compute_locale_candidate(locale_name: str) -> str:
++    """Compute a candidate locale from a BCP47 locale name.
++
++    Mapping rules:
++        "en", "en-PH", "en-LR" -> "en-US"
++        "en-*" (other) -> "en-GB"
++        "es-*" -> "es-419"
++        "pt" -> "pt-BR"
++        "pt-*" (other) -> "pt-PT"
++        "zh-HK", "zh-MO" -> "zh-TW"
++        "zh", "zh-*" (other) -> "zh-CN"
++        other -> language part only (before first "-")
++
++    Args:
++        locale_name: The BCP47 locale name.
++
++    Return:
++        The candidate locale name.
++    """
++    if locale_name in ('en', 'en-PH', 'en-LR'):
++        return 'en-US'
++    if locale_name.startswith('en-'):
++        return 'en-GB'
++    if locale_name.startswith('es-'):
++        return 'es-419'
++    if locale_name == 'pt':
++        return 'pt-BR'
++    if locale_name.startswith('pt-'):
++        return 'pt-PT'
++    if locale_name in ('zh-HK', 'zh-MO'):
++        return 'zh-TW'
++    if locale_name == 'zh' or locale_name.startswith('zh-'):
++        return 'zh-CN'
++    # Default: language part only
++    if '-' in locale_name:
++        return locale_name.split('-', 1)[0]
++    return locale_name
++
++
+ def qt_args(namespace: argparse.Namespace) -> List[str]:
+     """Get the Qt QApplication arguments based on an argparse namespace.
+ 
+@@ -77,9 +199,32 @@ def qt_args(namespace: argparse.Namespace) -> List[str]:
+     argv = [flag for flag in argv if not flag.startswith(special_prefixes)]
+     argv += list(_qtwebengine_args(namespace, special_flags))
+ 
++    # Locale workaround: add --lang override if needed
++    override = _get_locale_override()
++    if override is not None:
++        argv += ['--lang=' + override]
++
+     return argv
+ 
+ 
++def _get_locale_override() -> Optional[str]:
++    """Get the locale override argument value for QtWebEngine 5.15.3.
++
++    Returns the locale override string from _get_lang_override, or None
++    if no override is needed. This is a wrapper that resolves the
++    active locale name at runtime.
++    """
++    from PyQt5.QtCore import QLocale
++
++    versions = version.qtwebengine_versions(avoid_init=True)
++    locale_name = QLocale().name()
++
++    return _get_lang_override(
++        webengine_version=versions.webengine,
++        locale_name=locale_name,
++    )
++
++
+ def _qtwebengine_features(
+         versions: version.WebEngineVersions,
+         special_flags: Sequence[str],

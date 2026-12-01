@@ -1,0 +1,134 @@
+diff --git a/applications/drive/src/app/store/_shares/useShareActions.ts b/applications/drive/src/app/store/_shares/useShareActions.ts
+index 6817e11775..36690ff681 100644
+--- a/applications/drive/src/app/store/_shares/useShareActions.ts
++++ b/applications/drive/src/app/store/_shares/useShareActions.ts
+@@ -1,9 +1,11 @@
+ import { usePreventLeave } from '@proton/components';
+-import { queryCreateShare, queryDeleteShare } from '@proton/shared/lib/api/drive/share';
++import { queryCreateShare, queryDeleteShare, queryMigrateLegacyShares, queryUnmigratedShares } from '@proton/shared/lib/api/drive/share';
+ import { getEncryptedSessionKey } from '@proton/shared/lib/calendar/crypto/encrypt';
+ import { uint8ArrayToBase64String } from '@proton/shared/lib/helpers/encoding';
+ import { generateShareKeys } from '@proton/shared/lib/keys/driveKeys';
+ import { getDecryptedSessionKey } from '@proton/shared/lib/keys/drivePassphrase';
++import { HTTP_STATUS_CODE } from '@proton/shared/lib/constants';
++import chunk from '@proton/utils/chunk';
+ 
+ import { EnrichedError } from '../../utils/errorHandling/EnrichedError';
+ import { useDebouncedRequest } from '../_api';
+@@ -17,7 +19,7 @@ export default function useShareActions() {
+     const { preventLeave } = usePreventLeave();
+     const debouncedRequest = useDebouncedRequest();
+     const { getLink, getLinkPassphraseAndSessionKey, getLinkPrivateKey } = useLink();
+-    const { getShareCreatorKeys } = useShare();
++    const { getShare, getShareSessionKey, getShareCreatorKeys } = useShare();
+ 
+     const createShare = async (abortSignal: AbortSignal, shareId: string, volumeId: string, linkId: string) => {
+         const [{ address, privateKey: addressPrivateKey }, { passphraseSessionKey }, link, linkPrivateKey] =
+@@ -128,8 +130,75 @@ export default function useShareActions() {
+         await preventLeave(debouncedRequest(queryDeleteShare(shareId)));
+     };
+ 
++    const migrateShares = async (): Promise<void> => {
++        const isNotFoundError = (err: any): boolean => err?.data?.Code === HTTP_STATUS_CODE.NOT_FOUND;
++
++        let unmigratedRequest;
++        try {
++            unmigratedRequest = await debouncedRequest<Record<string, string[]>>(queryUnmigratedShares());
++        } catch (err: any) {
++            if (isNotFoundError(err)) {
++                return;
++            }
++            throw err;
++        }
++
++        const { ShareIDs } = unmigratedRequest;
++
++        if (!ShareIDs || ShareIDs.length === 0) {
++            return;
++        }
++
++        const batches = chunk(ShareIDs, 50);
++
++        for (const batch of batches) {
++            const PassphraseNodeKeyPackets: { ShareID: string; PassphraseNodeKeyPacket: string }[] = [];
++            const UnreadableShareIDs: string[] = [];
++
++            for (const shareId of batch) {
++                try {
++                    const abortSignal = new AbortController().signal;
++                    const share = await getShare(abortSignal, shareId);
++                    const linkPrivateKey = await getLinkPrivateKey(abortSignal, shareId, share.rootLinkId);
++                    const sessionKey = await getShareSessionKey(abortSignal, shareId, linkPrivateKey);
++
++                    const encryptedSessionKey = await getEncryptedSessionKey(sessionKey, linkPrivateKey);
++                    const encryptedKeyBase64 = await uint8ArrayToBase64String(encryptedSessionKey);
++
++                    PassphraseNodeKeyPackets.push({
++                        ShareID: shareId,
++                        PassphraseNodeKeyPacket: encryptedKeyBase64,
++                    });
++                } catch (err) {
++                    UnreadableShareIDs.push(shareId);
++                }
++            }
++
++            const migrateData: {
++                PassphraseNodeKeyPackets: { ShareID: string; PassphraseNodeKeyPacket: string }[];
++                UnreadableShareIDs?: string[];
++            } = {
++                PassphraseNodeKeyPackets,
++            };
++
++            if (UnreadableShareIDs.length > 0) {
++                migrateData.UnreadableShareIDs = UnreadableShareIDs;
++            }
++
++            try {
++                await debouncedRequest(queryMigrateLegacyShares(migrateData));
++            } catch (err: any) {
++                if (isNotFoundError(err)) {
++                    return;
++                }
++                throw err;
++            }
++        }
++    };
++
+     return {
+         createShare,
+         deleteShare,
++        migrateShares,
+     };
+ }
+diff --git a/packages/shared/lib/api/drive/share.ts b/packages/shared/lib/api/drive/share.ts
+index 70baace1b3..0ac93a014e 100644
+--- a/packages/shared/lib/api/drive/share.ts
++++ b/packages/shared/lib/api/drive/share.ts
+@@ -1,6 +1,7 @@
+ import { EXPENSIVE_REQUEST_TIMEOUT } from '../../drive/constants';
+ import { MoveLink } from '../../interfaces/drive/link';
+ import { CreateDrivePhotosShare, CreateDriveShare } from '../../interfaces/drive/share';
++import { HTTP_STATUS_CODE } from '../../constants';
+ 
+ export const queryCreateShare = (volumeID: string, data: CreateDriveShare) => ({
+     method: 'post',
+@@ -56,3 +57,19 @@ export const queryDeleteShare = (shareID: string) => ({
+     url: `drive/shares/${shareID}`,
+     method: 'delete',
+ });
++
++export const queryUnmigratedShares = () => ({
++    method: 'get',
++    url: 'drive/migrations/shareaccesswithnode/unmigrated',
++    silence: [HTTP_STATUS_CODE.NOT_FOUND],
++});
++
++export const queryMigrateLegacyShares = (data: {
++    PassphraseNodeKeyPackets: { ShareID: string; PassphraseNodeKeyPacket: string }[];
++    UnreadableShareIDs?: string[];
++}) => ({
++    method: 'post',
++    url: 'drive/migrations/shareaccesswithnode',
++    data,
++    silence: [HTTP_STATUS_CODE.NOT_FOUND],
++});

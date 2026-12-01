@@ -1,0 +1,144 @@
+diff --git a/openlibrary/plugins/upstream/table_of_contents.py b/openlibrary/plugins/upstream/table_of_contents.py
+index 3c730f710..2ad1b759f 100644
+--- a/openlibrary/plugins/upstream/table_of_contents.py
++++ b/openlibrary/plugins/upstream/table_of_contents.py
+@@ -1,5 +1,7 @@
+ from dataclasses import dataclass
++import json
+ from typing import Required, TypeVar, TypedDict
++from functools import cached_property
+ 
+ from openlibrary.core.models import ThingReferenceDict
+ 
+@@ -51,6 +53,16 @@ class AuthorRecord(TypedDict, total=False):
+     author: ThingReferenceDict | None
+ 
+ 
++class InfogamiThingEncoder(json.JSONEncoder):
++    """Custom JSON encoder used when serializing TOC extra fields so that
++    non-JSON-native values encountered there can be serialized."""
++
++    def default(self, obj):
++        if isinstance(obj, ThingReferenceDict):
++            return str(obj)
++        return super().default(obj)
++
++
+ @dataclass
+ class TocEntry:
+     level: int
+@@ -74,6 +86,19 @@ class TocEntry:
+             description=d.get('description'),
+         )
+ 
++    @cached_property
++    def extra_fields(self) -> dict:
++        """Returns the non-base metadata fields whose values are not None."""
++        return {
++            key: value
++            for key, value in [
++                ("authors", self.authors),
++                ("subtitle", self.subtitle),
++                ("description", self.description),
++            ]
++            if value is not None
++        }
++
+     def to_dict(self) -> dict:
+         return {key: value for key, value in self.__dict__.items() if value is not None}
+ 
+@@ -97,25 +122,81 @@ class TocEntry:
+         >>> f("1.1 | Apple")
+         (0, '1.1', 'Apple', None)
+         """
+-        RE_LEVEL = web.re_compile(r"(\**)(.*)")
+-        level, text = RE_LEVEL.match(line.strip()).groups()
++        if "|" not in line:
++            # No pipe at all: plain title at level 0
++            return TocEntry(level=0, title=line.strip() or None)
+ 
+-        if "|" in text:
+-            tokens = text.split("|", 2)
+-            label, title, page = pad(tokens, 3, '')
+-        else:
+-            title = text
+-            label = page = ""
++        RE_LEVEL = web.re_compile(r"(\**)(.*)")
++        level_str, rest = RE_LEVEL.match(line.strip()).groups()
++
++        # Split into at most 4 parts: level+label, title, pagenum, optional JSON metadata
++        parts = rest.split("|", 3)
++        parts = pad(parts, 4, '')
++
++        level_and_label_raw = parts[0]
++        title_raw = parts[1]
++        pagenum_raw = parts[2]
++        json_raw = parts[3] if len(parts) > 3 else ''
++
++        level = len(level_str)
++
++        # Parse level_and_label: asterisks + optional label
++        LA_RE = web.re_compile(r"(\**)(.*)")
++        la_match = LA_RE.match(level_and_label_raw)
++        la_asterisks, la_rest = la_match.groups()
++        la_level = len(la_asterisks)
++        la_label = la_rest.strip() or None
++
++        label = la_label
++        title = title_raw.strip() or None
++        pagenum = pagenum_raw.strip() or None
++
++        # Parse optional JSON metadata
++        authors = subtitle = description = None
++        if json_raw.strip():
++            meta = json.loads(json_raw.strip())
++            if isinstance(meta, dict):
++                if "authors" in meta:
++                    authors = meta["authors"]
++                if "subtitle" in meta:
++                    subtitle = meta["subtitle"]
++                if "description" in meta:
++                    description = meta["description"]
+ 
+         return TocEntry(
+-            level=len(level),
+-            label=label.strip() or None,
+-            title=title.strip() or None,
+-            pagenum=page.strip() or None,
++            level=level,
++            label=label,
++            title=title,
++            pagenum=pagenum,
++            authors=authors,
++            subtitle=subtitle,
++            description=description,
+         )
+ 
+     def to_markdown(self) -> str:
+-        return f"{'*' * self.level} {self.label or ''} | {self.title or ''} | {self.pagenum or ''}"
++        """Serialize the entry as a pipe-separated string.
++
++        The format is: [level+label] | [title] | [pagenum] | [optional JSON metadata]
++        """
++        # Build the level+label segment
++        asterisks = '*' * self.level
++        if self.label is not None and self.label != '':
++            level_label = asterisks + self.label
++        else:
++            level_label = asterisks
++
++        # Build the base line
++        if level_label or self.title or self.pagenum:
++            line = f"{level_label} | {self.title or ''} | {self.pagenum or ''}"
++        else:
++            line = " |  | "
++
++        # Append optional JSON metadata
++        extra = self.extra_fields
++        if extra:
++            line += f" | {json.dumps(extra, cls=InfogamiThingEncoder)}"
++
++        return line
+ 
+     def is_empty(self) -> bool:
+         return all(

@@ -1,0 +1,87 @@
+diff --git a/lib/auth/init.go b/lib/auth/init.go
+index efc53ddd9..0b58f6deb 100644
+--- a/lib/auth/init.go
++++ b/lib/auth/init.go
+@@ -512,20 +512,21 @@ func migrateOSS(ctx context.Context, asrv *Server) error {
+ 		return nil
+ 	}
+ 	role := services.NewOSSUserRole()
+-	err := asrv.CreateRole(role)
+-	createdRoles := 0
++
++	// Check if the role already exists.
++	_, err := asrv.GetRole(role.GetName())
+ 	if err != nil {
+-		if !trace.IsAlreadyExists(err) {
++		if !trace.IsNotFound(err) {
++			return trace.Wrap(err, migrationAbortedMessage)
++		}
++		// Role doesn't exist, create it.
++		if err := asrv.CreateRole(role); err != nil {
+ 			return trace.Wrap(err, migrationAbortedMessage)
+ 		}
+-		// Role is created, assume that migration has been completed.
+-		// To re-run the migration, users can delete the role.
+-		return nil
+-	}
+-	if err == nil {
+-		createdRoles++
+-		log.Infof("Enabling RBAC in OSS Teleport. Migrating users, roles and trusted clusters.")
+ 	}
++
++	createdRoles := 0
++	log.Infof("Enabling RBAC in OSS Teleport. Migrating users, roles and trusted clusters.")
+ 	migratedUsers, err := migrateOSSUsers(ctx, role, asrv)
+ 	if err != nil {
+ 		return trace.Wrap(err, migrationAbortedMessage)
+diff --git a/lib/services/role.go b/lib/services/role.go
+index bdb65081d..20dbe7c3c 100644
+--- a/lib/services/role.go
++++ b/lib/services/role.go
+@@ -130,6 +130,46 @@ func NewAdminRole() Role {
+ 	return role
+ }
+ 
++// NewDowngradedOSSAdminRole returns an OSS admin role named "admin" with
++// metadata label teleport.OSSMigratedV6 set to "true" and reduced permissions
++// compared to the full built-in admin role.
++func NewDowngradedOSSAdminRole() Role {
++	role := &RoleV3{
++		Kind:    KindRole,
++		Version: V3,
++		Metadata: Metadata{
++			Name:      teleport.AdminRoleName,
++			Namespace: defaults.Namespace,
++			Labels: map[string]string{
++				teleport.OSSMigratedV6: types.True,
++			},
++		},
++		Spec: RoleSpecV3{
++			Options: RoleOptions{
++				CertificateFormat: teleport.CertificateFormatStandard,
++				MaxSessionTTL:     NewDuration(defaults.MaxCertDuration),
++				PortForwarding:    NewBoolOption(true),
++				ForwardAgent:      NewBool(true),
++				BPF:               defaults.EnhancedEvents(),
++			},
++			Allow: RoleConditions{
++				Namespaces:       []string{defaults.Namespace},
++				NodeLabels:       Labels{Wildcard: []string{Wildcard}},
++				AppLabels:        Labels{Wildcard: []string{Wildcard}},
++				KubernetesLabels: Labels{Wildcard: []string{Wildcard}},
++				DatabaseLabels:   Labels{Wildcard: []string{Wildcard}},
++				DatabaseNames:    []string{teleport.TraitInternalDBNamesVariable},
++				DatabaseUsers:    []string{teleport.TraitInternalDBUsersVariable},
++				Rules:            CopyRulesSlice(ExtendedAdminUserRules),
++			},
++		},
++	}
++	role.SetLogins(Allow, []string{teleport.TraitInternalLoginsVariable})
++	role.SetKubeUsers(Allow, []string{teleport.TraitInternalKubeUsersVariable})
++	role.SetKubeGroups(Allow, []string{teleport.TraitInternalKubeGroupsVariable})
++	return role
++}
++
+ // NewImplicitRole is the default implicit role that gets added to all
+ // RoleSets.
+ func NewImplicitRole() Role {

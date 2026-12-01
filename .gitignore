@@ -1,0 +1,6 @@
+work/
+__pycache__/
+*.pyc
+
+# personal Claude Code context (not for the public repo)
+CLAUDE.local.md

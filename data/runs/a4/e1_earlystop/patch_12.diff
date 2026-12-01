@@ -1,0 +1,113 @@
+diff --git a/openlibrary/plugins/upstream/table_of_contents.py b/openlibrary/plugins/upstream/table_of_contents.py
+index 3c730f710..f71451c60 100644
+--- a/openlibrary/plugins/upstream/table_of_contents.py
++++ b/openlibrary/plugins/upstream/table_of_contents.py
+@@ -1,4 +1,6 @@
++import json
+ from dataclasses import dataclass
++from functools import cached_property
+ from typing import Required, TypeVar, TypedDict
+ 
+ from openlibrary.core.models import ThingReferenceDict
+@@ -96,26 +98,69 @@ class TocEntry:
+         (0, None, 'Preface', '1')
+         >>> f("1.1 | Apple")
+         (0, '1.1', 'Apple', None)
++        >>> TocEntry.from_markdown("Chapter missing pipe") == TocEntry(level=0, title="Chapter missing pipe")
++        True
+         """
+-        RE_LEVEL = web.re_compile(r"(\**)(.*)")
+-        level, text = RE_LEVEL.match(line.strip()).groups()
++        # A line without pipe-separated fields is a plain title at level 0
++        if "|" not in line:
++            return TocEntry(level=0, title=line.strip() if line.strip() else None)
+ 
+-        if "|" in text:
+-            tokens = text.split("|", 2)
+-            label, title, page = pad(tokens, 3, '')
+-        else:
+-            title = text
+-            label = page = ""
++        RE_LEVEL = web.re_compile(r"(\**)(.*)")
++        level_str, text = RE_LEVEL.match(line.strip()).groups()
++
++        # Split into up to 4 parts (3 base columns + optional metadata)
++        tokens = text.split("|", 3)
++        label = tokens[0].strip() if len(tokens) > 0 else ""
++        title = tokens[1].strip() if len(tokens) > 1 else ""
++        page = tokens[2].strip() if len(tokens) > 2 else ""
++        metadata_json = tokens[3].strip() if len(tokens) > 3 else ""
++
++        # Parse optional metadata from JSON
++        metadata: dict = {}
++        if metadata_json:
++            try:
++                metadata = json.loads(metadata_json)
++            except json.JSONDecodeError:
++                metadata = {}
+ 
+         return TocEntry(
+-            level=len(level),
++            level=len(level_str),
+             label=label.strip() or None,
+             title=title.strip() or None,
+             pagenum=page.strip() or None,
++            authors=metadata.get('authors'),
++            subtitle=metadata.get('subtitle'),
++            description=metadata.get('description'),
+         )
+ 
+     def to_markdown(self) -> str:
+-        return f"{'*' * self.level} {self.label or ''} | {self.title or ''} | {self.pagenum or ''}"
++        # Build level-and-label segment
++        if self.level > 0:
++            level_and_label = '*' * self.level + (f' {self.label}' if self.label else '')
++        else:
++            level_and_label = ''
++
++        # Build base fields with " | " separator
++        parts = [level_and_label, self.title or '', self.pagenum or '']
++        result = ' | '.join(parts)
++
++        # Append optional metadata as JSON
++        extra = self.extra_fields
++        if extra:
++            metadata_json = json.dumps(extra, separators=(', ', ': '))
++            result = result + ' | ' + metadata_json
++
++        return result
++
++    @cached_property
++    def extra_fields(self) -> dict:
++        """Returns the non-base metadata fields whose values are not None."""
++        result: dict = {}
++        for field in ('authors', 'subtitle', 'description'):
++            value = getattr(self, field)
++            if value is not None:
++                result[field] = value
++        return result
+ 
+     def is_empty(self) -> bool:
+         return all(
+@@ -137,3 +182,21 @@ def pad(seq: list[T], size: int, e: T) -> list[T]:
+     while len(seq) < size:
+         seq.append(e)
+     return seq
++
++
++class InfogamiThingEncoder(json.JSONEncoder):
++    """Custom JSON encoder used when serializing TOC extra fields so that
++    non-JSON-native values encountered there can be serialized."""
++
++    def default(self, o):
++        # Handle web.py database types
++        db_type_name = type(o).__module__
++        if db_type_name == "web.database" or (
++            hasattr(o, "get") and callable(getattr(o, "get"))
++        ):
++            return str(o)
++        if hasattr(o, "__dict__"):
++            return o.__dict__
++        if hasattr(o, "keys"):
++            return dict(o)
++        return super().default(o)

@@ -1,0 +1,81 @@
+diff --git a/lib/ansible/config/manager.py b/lib/ansible/config/manager.py
+index b8dada4ba4..332fe742c4 100644
+--- a/lib/ansible/config/manager.py
++++ b/lib/ansible/config/manager.py
+@@ -15,7 +15,7 @@ from collections import namedtuple
+ from collections.abc import Mapping, Sequence
+ from jinja2.nativetypes import NativeEnvironment
+ 
+-from ansible.errors import AnsibleOptionsError, AnsibleError
++from ansible.errors import AnsibleOptionsError, AnsibleError, AnsibleRequiredOptionError
+ from ansible.module_utils.common.text.converters import to_text, to_bytes, to_native
+ from ansible.module_utils.common.yaml import yaml_load
+ from ansible.module_utils.six import string_types
+@@ -562,7 +562,7 @@ class ConfigManager(object):
+             if value is None:
+                 if defs[config].get('required', False):
+                     if not plugin_type or config not in INTERNAL_DEFS.get(plugin_type, {}):
+-                        raise AnsibleError("No setting was provided for required configuration %s" %
++                        raise AnsibleRequiredOptionError("No setting was provided for required configuration %s" %
+                                            to_native(_get_entry(plugin_type, plugin_name, config)))
+                 else:
+                     origin = 'default'
+@@ -617,3 +617,45 @@ class ConfigManager(object):
+             self._plugins[plugin_type] = {}
+ 
+         self._plugins[plugin_type][name] = defs
++
++    def load_galaxy_server_defs(self, server_list):
++        '''Dynamically register configuration definitions for each Galaxy server in the server_list.'''
++        from ansible.cli.galaxy import SERVER_DEF, SERVER_ADDITIONAL
++
++        for server_key in server_list:
++            # Skip empty or falsy entries (including whitespace-only strings)
++            if not server_key or not str(server_key).strip():
++                continue
++
++            # Convert to string and strip whitespace
++            server_key = str(server_key).strip()
++
++            # Build proper defs dict with all server options
++            defs = {}
++            for key, required, option_type in SERVER_DEF:
++                config_entry = {
++                    'description': 'The %s of the %s Galaxy server' % (key, server_key),
++                    'required': required,
++                    'type': option_type,
++                    'ini': [
++                        {
++                            'section': 'galaxy_server.%s' % server_key,
++                            'key': key,
++                        }
++                    ],
++                    'env': [
++                        {'name': 'ANSIBLE_GALAXY_SERVER_%s_%s' % (server_key.upper(), key.upper())},
++                    ],
++                }
++                if key in SERVER_ADDITIONAL:
++                    config_entry.update(SERVER_ADDITIONAL[key])
++                defs[key] = config_entry
++
++            self.initialize_plugin_configuration_definitions('galaxy_server', server_key, defs)
++
++
++# Galaxy server configuration definitions - exported from this module
++# for discoverability through ansible.config.manager
++from ansible.cli.galaxy import SERVER_DEF as GALAXY_SERVER_DEF
++from ansible.cli.galaxy import SERVER_ADDITIONAL as GALAXY_SERVER_ADDITIONAL
++from ansible.constants import GALAXY_SERVER_TIMEOUT
+diff --git a/lib/ansible/errors/__init__.py b/lib/ansible/errors/__init__.py
+index 8e33bef120..4174d3df61 100644
+--- a/lib/ansible/errors/__init__.py
++++ b/lib/ansible/errors/__init__.py
+@@ -377,3 +377,8 @@ class AnsibleFilterTypeError(AnsibleTemplateError, TypeError):
+ class AnsiblePluginNotFound(AnsiblePluginError):
+     ''' Indicates we did not find an Ansible plugin '''
+     pass
++
++
++class AnsibleRequiredOptionError(AnsibleError):
++    ''' A required configuration option is missing '''
++    pass

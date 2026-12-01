@@ -1,0 +1,163 @@
+diff --git a/lib/asciitable/table.go b/lib/asciitable/table.go
+index 94b5e9ced..e4d6ebd82 100644
+--- a/lib/asciitable/table.go
++++ b/lib/asciitable/table.go
+@@ -25,17 +25,32 @@ import (
+ 	"text/tabwriter"
+ )
+ 
+-// column represents a column in the table. Contains the maximum width of the
+-// column as well as the title.
++// Column describes a column in the table.
++type Column struct {
++	Title         string
++	MaxCellLength int
++	FootnoteLabel string
++}
++
++// footnote holds a registered footnote label and its note text.
++type footnote struct {
++	label string
++	note  string
++}
++
++// column represents a column in the table.
+ type column struct {
+-	width int
+-	title string
++	width       int
++	title       string
++	maxCellLen  int
++	footnoteLbl string
+ }
+ 
+ // Table holds tabular values in a rows and columns format.
+ type Table struct {
+-	columns []column
+-	rows    [][]string
++	columns  []column
++	rows     [][]string
++	footnote map[string]footnote
+ }
+ 
+ // MakeTable creates a new instance of the table with given column names.
+@@ -44,27 +59,63 @@ func MakeTable(headers []string) Table {
+ 	for i := range t.columns {
+ 		t.columns[i].title = headers[i]
+ 		t.columns[i].width = len(headers[i])
++		t.columns[i].maxCellLen = 0
+ 	}
+ 	return t
+ }
+ 
+-// MakeTable creates a new instance of the table without any column names.
++// MakeHeadlessTable creates a new instance of the table without any column names.
+ // The number of columns is required.
+ func MakeHeadlessTable(columnCount int) Table {
+ 	return Table{
+-		columns: make([]column, columnCount),
+-		rows:    make([][]string, 0),
++		columns:  make([]column, columnCount),
++		rows:     make([][]string, 0),
++		footnote: make(map[string]footnote),
+ 	}
+ }
+ 
++// AddColumn appends a configured column to the table.
++func (t *Table) AddColumn(c Column) {
++	t.columns = append(t.columns, column{
++		width:       0,
++		title:       c.Title,
++		maxCellLen:  c.MaxCellLength,
++		footnoteLbl: c.FootnoteLabel,
++	})
++}
++
++// AddFootnote associates explanatory text with a footnote label
++// that is displayed when truncated cells reference that label.
++func (t *Table) AddFootnote(label string, note string) {
++	t.footnote[label] = footnote{label: label, note: note}
++}
++
+ // AddRow adds a row of cells to the table.
+ func (t *Table) AddRow(row []string) {
+ 	limit := min(len(row), len(t.columns))
+-	for i := 0; i < limit; i++ {
+-		cellWidth := len(row[i])
+-		t.columns[i].width = max(cellWidth, t.columns[i].width)
++	renderedRow := make([]string, len(t.columns))
++	for i := 0; i < len(t.columns); i++ {
++		if i < limit {
++			var cellStr string
++			if t.columns[i].maxCellLen > 0 && len(row[i]) > t.columns[i].maxCellLen {
++				// Truncate the cell
++				cellStr = row[i][:t.columns[i].maxCellLen] + "..."
++				if t.columns[i].footnoteLbl != "" {
++					cellStr += " " + t.columns[i].footnoteLbl
++				}
++			} else {
++				cellStr = row[i]
++			}
++			renderedRow[i] = cellStr
++		} else {
++			renderedRow[i] = ""
++		}
++		cellWidth := len(renderedRow[i])
++		if cellWidth > t.columns[i].width {
++			t.columns[i].width = cellWidth
++		}
+ 	}
+-	t.rows = append(t.rows, row[:limit])
++	t.rows = append(t.rows, renderedRow)
+ }
+ 
+ // AsBuffer returns a *bytes.Buffer with the printed output of the table.
+@@ -97,9 +148,48 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	}
+ 
+ 	writer.Flush()
++
++	// Footnotes.
++	renderedFootnotes := t.collectRenderedFootnotes()
++	if len(renderedFootnotes) > 0 {
++		buffer.WriteString("\n")
++		for _, fLabel := range renderedFootnotes {
++			fn := t.footnote[fLabel]
++			fmt.Fprintf(&buffer, "%s %s\n", fn.label, fn.note)
++		}
++	}
++
+ 	return &buffer
+ }
+ 
++// collectRenderedFootnotes returns the unique footnote labels that were
++// actually referenced by truncated cells, in the order they were encountered.
++func (t *Table) collectRenderedFootnotes() []string {
++	seen := make(map[string]bool)
++	var order []string
++	for _, col := range t.columns {
++		if col.footnoteLbl == "" {
++			continue
++		}
++		if seen[col.footnoteLbl] {
++			continue
++		}
++		for _, row := range t.rows {
++			for _, cell := range row {
++				if strings.HasSuffix(cell, " "+col.footnoteLbl) {
++					seen[col.footnoteLbl] = true
++					order = append(order, col.footnoteLbl)
++					break
++				}
++			}
++			if seen[col.footnoteLbl] {
++				break
++			}
++		}
++	}
++	return order
++}
++
+ // IsHeadless returns true if none of the table title cells contains any text.
+ func (t *Table) IsHeadless() bool {
+ 	total := 0

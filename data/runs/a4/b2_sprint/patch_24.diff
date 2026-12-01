@@ -1,0 +1,104 @@
+diff --git a/log/formatters.go b/log/formatters.go
+index 5cc1ca41..cbf18dd4 100644
+--- a/log/formatters.go
++++ b/log/formatters.go
+@@ -1,10 +1,70 @@
+ package log
+ 
+ import (
++	"io"
+ 	"strings"
+ 	"time"
+ )
+ 
++// CRLFWriter wraps an io.Writer so that bare line feed bytes are converted
++// to carriage return + line feed (CRLF) sequences before being written.
++// An existing \r\n pair is passed through unchanged, including when split
++// across separate Write calls.
++func CRLFWriter(w io.Writer) io.Writer {
++	return &crlfWriter{w: w}
++}
++
++type crlfWriter struct {
++	w    io.Writer
++	last byte
++}
++
++func (c *crlfWriter) Write(p []byte) (n int, err error) {
++	n = len(p)
++
++	if len(p) == 0 {
++		return 0, nil
++	}
++
++	// Check if we have a pending \r from a previous Write call
++	hasPendingCR := c.last == '\r'
++
++	var out []byte
++	for _, b := range p {
++		if b == '\n' && hasPendingCR {
++			// \r from previous write was already sent, \n from this write
++			// Output just the \n since the \r was already flushed
++			out = append(out, '\n')
++			hasPendingCR = false
++		} else if b == '\n' {
++			// Bare \n, prepend \r
++			out = append(out, '\r', '\n')
++			hasPendingCR = false
++		} else if b == '\r' {
++			// Write \r and mark for potential pairing with next byte
++			out = append(out, '\r')
++			hasPendingCR = true
++		} else {
++			out = append(out, b)
++			hasPendingCR = false
++		}
++	}
++
++	c.last = 0
++	if len(p) > 0 {
++		c.last = p[len(p)-1]
++	}
++	if c.last != '\r' {
++		c.last = 0
++	}
++
++	_, writeErr := c.w.Write(out)
++	if writeErr != nil {
++		return n, writeErr
++	}
++	return n, nil
++}
++
+ func ShortDur(d time.Duration) string {
+ 	var s string
+ 	switch {
+diff --git a/log/log.go b/log/log.go
+index fdb29595..de347215 100644
+--- a/log/log.go
++++ b/log/log.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/http"
+ 	"os"
+ 	"reflect"
+@@ -153,6 +154,16 @@ func SetDefaultLogger(l *logrus.Logger) {
+ 	defaultLogger = l
+ }
+ 
++// SetOutput sets the writer that the default logger sends its output to,
++// wrapping it so that bare \n bytes are converted to \r\n on write,
++// while preserving existing \r\n sequences (including across separate
++// Write calls). Returns the wrapped writer.
++func SetOutput(w io.Writer) io.Writer {
++	wrapped := CRLFWriter(w)
++	defaultLogger.SetOutput(wrapped)
++	return wrapped
++}
++
+ func CurrentLevel() Level {
+ 	return currentLevel
+ }

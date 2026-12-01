@@ -1,0 +1,197 @@
+diff --git a/lib/asciitable/table.go b/lib/asciitable/table.go
+index 94b5e9ced..571c83046 100644
+--- a/lib/asciitable/table.go
++++ b/lib/asciitable/table.go
+@@ -25,6 +25,15 @@ import (
+ 	"text/tabwriter"
+ )
+ 
++// Column is a public column descriptor exposing the column title, an optional
++// cell-length limit, and a marker (footnote label) appended to truncated cells.
++// A MaxCellLength value of 0 disables truncation for that column.
++type Column struct {
++	Title         string
++	MaxCellLength int
++	FootnoteLabel string
++}
++
+ // column represents a column in the table. Contains the maximum width of the
+ // column as well as the title.
+ type column struct {
+@@ -34,8 +43,10 @@ type column struct {
+ 
+ // Table holds tabular values in a rows and columns format.
+ type Table struct {
+-	columns []column
+-	rows    [][]string
++	columns   []column
++	rows      [][]string
++	columnDef []Column // public column descriptors (may be nil for legacy MakeTable)
++	footnotes map[string]string
+ }
+ 
+ // MakeTable creates a new instance of the table with given column names.
+@@ -48,22 +59,78 @@ func MakeTable(headers []string) Table {
+ 	return t
+ }
+ 
+-// MakeTable creates a new instance of the table without any column names.
++// MakeHeadlessTable creates a new instance of the table without any column names.
+ // The number of columns is required.
+ func MakeHeadlessTable(columnCount int) Table {
+ 	return Table{
+-		columns: make([]column, columnCount),
+-		rows:    make([][]string, 0),
++		columns:   make([]column, columnCount),
++		rows:      make([][]string, 0),
++		footnotes: make(map[string]string),
++	}
++}
++
++// AddColumn appends a configured column to the table.
++// If the table has fewer internal columns than columnDef entries,
++// extra internal columns are created to match.
++func (t *Table) AddColumn(c Column) {
++	// Ensure there's an internal column for this new entry
++	newLen := len(t.columnDef) + 1
++	for i := len(t.columns); i < newLen; i++ {
++		t.columns = append(t.columns, column{})
+ 	}
++	t.columnDef = append(t.columnDef, c)
++}
++
++// AddFootnote associates explanatory text with a footnote label that is
++// displayed when truncated cells reference that label.
++func (t *Table) AddFootnote(label string, note string) {
++	if t.footnotes == nil {
++		t.footnotes = make(map[string]string)
++	}
++	t.footnotes[label] = note
+ }
+ 
+ // AddRow adds a row of cells to the table.
+ func (t *Table) AddRow(row []string) {
+ 	limit := min(len(row), len(t.columns))
+-	for i := 0; i < limit; i++ {
+-		cellWidth := len(row[i])
++
++	// Determine how many columns this row has based on available columns.
++	// If no public column defs, fall back to using all columns (legacy behavior).
++	numCols := len(t.columns)
++	if t.columnDef != nil {
++		numCols = min(len(t.columnDef), numCols)
++		if numCols == 0 && len(t.columnDef) == 0 {
++			numCols = len(t.columns)
++		}
++	}
++	if numCols > limit {
++		numCols = limit
++	}
++
++	for i := 0; i < numCols; i++ {
++		var renderedCell string
++		if t.columnDef != nil && i < len(t.columnDef) {
++			c := t.columnDef[i]
++			if c.MaxCellLength > 0 && len(row[i]) > c.MaxCellLength {
++				// Truncate with ellipsis and optional footnote label
++				renderedCell = row[i][:c.MaxCellLength] + "..."
++				if c.FootnoteLabel != "" {
++					renderedCell += " " + c.FootnoteLabel
++				}
++			} else {
++				renderedCell = row[i]
++			}
++		} else {
++			renderedCell = row[i]
++		}
++		cellWidth := len(renderedCell)
+ 		t.columns[i].width = max(cellWidth, t.columns[i].width)
+ 	}
++
++	// Pad row to match number of columns (to avoid tabwriter issues with missing cells)
++	for len(row) < len(t.columns) {
++		row = append(row, "")
++	}
+ 	t.rows = append(t.rows, row[:limit])
+ }
+ 
+@@ -90,16 +157,78 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	// Body.
+ 	for _, row := range t.rows {
+ 		var rowi []interface{}
+-		for _, cell := range row {
++		for i, cell := range row {
++			if i < len(t.columns) {
++				cell = t.renderCell(cell, i)
++			}
+ 			rowi = append(rowi, cell)
+ 		}
++		// Pad with empty strings for missing cells (tabwriter requires N values for N placeholders)
++		for len(rowi) < len(t.columns) {
++			rowi = append(rowi, "")
++		}
+ 		fmt.Fprintf(writer, template+"\n", rowi...)
+ 	}
+ 
+ 	writer.Flush()
++
++	// Collect footnotes that are referenced by truncated cells, in order.
++	referencedFootnotes := t.collectReferencedFootnotes()
++	if len(referencedFootnotes) > 0 {
++		buffer.WriteString("\n")
++		for _, label := range referencedFootnotes {
++			buffer.WriteString(fmt.Sprintf("%s %s\n", label, t.footnotes[label]))
++		}
++	}
++
+ 	return &buffer
+ }
+ 
++// renderCell returns the rendered cell text, applying truncation and
++// footnote label if needed.
++func (t *Table) renderCell(cell string, colIdx int) string {
++	if t.columnDef != nil && colIdx < len(t.columnDef) {
++		c := t.columnDef[colIdx]
++		if c.MaxCellLength > 0 && len(cell) > c.MaxCellLength {
++			// Truncate with ellipsis and optional footnote label
++			rendered := cell[:c.MaxCellLength] + "..."
++			if c.FootnoteLabel != "" {
++				rendered += " " + c.FootnoteLabel
++			}
++			return rendered
++		}
++	}
++	return cell
++}
++
++// collectReferencedFootnotes returns the list of footnote labels that are
++// referenced by truncated cells, in the order they first appear, with no
++// duplicates.
++func (t *Table) collectReferencedFootnotes() []string {
++	var result []string
++	seen := make(map[string]bool)
++
++	if t.columnDef == nil {
++		return result
++	}
++
++	for _, row := range t.rows {
++		for colIdx, cell := range row {
++			if colIdx >= len(t.columnDef) {
++				continue
++			}
++			c := t.columnDef[colIdx]
++			if c.MaxCellLength > 0 && len(cell) > c.MaxCellLength && c.FootnoteLabel != "" {
++				if !seen[c.FootnoteLabel] {
++					seen[c.FootnoteLabel] = true
++					result = append(result, c.FootnoteLabel)
++				}
++			}
++		}
++	}
++	return result
++}
++
+ // IsHeadless returns true if none of the table title cells contains any text.
+ func (t *Table) IsHeadless() bool {
+ 	total := 0

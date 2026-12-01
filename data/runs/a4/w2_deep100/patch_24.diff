@@ -1,0 +1,73 @@
+diff --git a/log/formatters.go b/log/formatters.go
+index 5cc1ca41..20f146d9 100644
+--- a/log/formatters.go
++++ b/log/formatters.go
+@@ -1,10 +1,42 @@
+ package log
+ 
+ import (
++	"io"
+ 	"strings"
+ 	"time"
+ )
+ 
++// CRLFWriter wraps a writer so that bare line feeds (\\n not immediately preceded by \\r)
++// are converted to carriage return + line feed (\\r\\n) on write. Existing \\r\\n sequences
++// are passed through unchanged. This conversion is unconditional and does not depend on
++// the host operating system.
++func CRLFWriter(w io.Writer) io.Writer {
++	return &crlfWriter{w: w}
++}
++
++type crlfWriter struct {
++	w    io.Writer
++	last byte // last byte written, 0 if none
++}
++
++func (c *crlfWriter) Write(p []byte) (n int, err error) {
++	for _, b := range p {
++		if b == '\n' && c.last != '\r' {
++			_, err := c.w.Write([]byte{'\r'})
++			if err != nil {
++				return n, err
++			}
++		}
++		_, err := c.w.Write([]byte{b})
++		if err != nil {
++			return n, err
++		}
++		c.last = b
++		n++
++	}
++	return n, nil
++}
++
+ func ShortDur(d time.Duration) string {
+ 	var s string
+ 	switch {
+diff --git a/log/log.go b/log/log.go
+index fdb29595..d7a0c60c 100644
+--- a/log/log.go
++++ b/log/log.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/http"
+ 	"os"
+ 	"reflect"
+@@ -153,6 +154,13 @@ func SetDefaultLogger(l *logrus.Logger) {
+ 	defaultLogger = l
+ }
+ 
++// SetOutput sets the writer that the default logger sends its output to.
++// The writer is wrapped so that bare \\n bytes are converted to \\r\\n on write,
++// while preserving existing \\r\\n sequences (including across separate Write calls).
++func SetOutput(w io.Writer) {
++	defaultLogger.Out = CRLFWriter(w)
++}
++
+ func CurrentLevel() Level {
+ 	return currentLevel
+ }

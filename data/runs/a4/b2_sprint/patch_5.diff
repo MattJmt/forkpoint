@@ -1,0 +1,76 @@
+diff --git a/lib/auth/init.go b/lib/auth/init.go
+index efc53ddd9..eab538a60 100644
+--- a/lib/auth/init.go
++++ b/lib/auth/init.go
+@@ -503,7 +503,7 @@ func migrateLegacyResources(ctx context.Context, cfg InitConfig, asrv *Server) e
+ const migrationAbortedMessage = "migration to RBAC has aborted because of the backend error, restart teleport to try again"
+ 
+ // migrateOSS performs migration to enable role-based access controls
+-// to open source users. It creates a less privileged role 'ossuser'
++// to open source users. It creates a downgraded admin role 'admin'
+ // and migrates all users and trusted cluster mappings to it
+ // this function can be called multiple times
+ // DELETE IN(7.0)
+@@ -511,7 +511,7 @@ func migrateOSS(ctx context.Context, asrv *Server) error {
+ 	if modules.GetModules().BuildType() != modules.BuildOSS {
+ 		return nil
+ 	}
+-	role := services.NewOSSUserRole()
++	role := services.NewDowngradedOSSAdminRole()
+ 	err := asrv.CreateRole(role)
+ 	createdRoles := 0
+ 	if err != nil {
+diff --git a/lib/services/role.go b/lib/services/role.go
+index bdb65081d..b1a2b98cd 100644
+--- a/lib/services/role.go
++++ b/lib/services/role.go
+@@ -191,6 +191,49 @@ func RoleForUser(u User) Role {
+ 	}
+ }
+ 
++// NewDowngradedOSSAdminRole returns an OSS admin role named "admin" with
++// metadata label "migrate-v6.0" set to "true" and reduced permissions
++// compared to the full built-in admin role.
++func NewDowngradedOSSAdminRole() Role {
++	role := &RoleV3{
++		Kind:    KindRole,
++		Version: V3,
++		Metadata: Metadata{
++			Name:      teleport.AdminRoleName,
++			Namespace: defaults.Namespace,
++			Labels: map[string]string{
++				teleport.OSSMigratedV6: types.True,
++			},
++		},
++		Spec: RoleSpecV3{
++			Options: RoleOptions{
++				CertificateFormat: teleport.CertificateFormatStandard,
++				MaxSessionTTL:     NewDuration(defaults.MaxCertDuration),
++				PortForwarding:    NewBoolOption(true),
++				ForwardAgent:      NewBool(true),
++				BPF:               defaults.EnhancedEvents(),
++			},
++			Allow: RoleConditions{
++				Namespaces:       []string{defaults.Namespace},
++				NodeLabels:       Labels{Wildcard: []string{Wildcard}},
++				AppLabels:        Labels{Wildcard: []string{Wildcard}},
++				KubernetesLabels: Labels{Wildcard: []string{Wildcard}},
++				DatabaseLabels:   Labels{Wildcard: []string{Wildcard}},
++				DatabaseNames:    []string{teleport.TraitInternalDBNamesVariable},
++				DatabaseUsers:    []string{teleport.TraitInternalDBUsersVariable},
++				Rules: []Rule{
++					NewRule(KindEvent, RO()),
++					NewRule(KindSession, RO()),
++				},
++			},
++		},
++	}
++	role.SetLogins(Allow, []string{teleport.TraitInternalLoginsVariable, teleport.Root})
++	role.SetKubeUsers(Allow, []string{teleport.TraitInternalKubeUsersVariable})
++	role.SetKubeGroups(Allow, []string{teleport.TraitInternalKubeGroupsVariable})
++	return role
++}
++
+ // NewOSSUserRole is a role for enabling RBAC for open source users.
+ // This is a limited role
+ func NewOSSUserRole(name ...string) Role {

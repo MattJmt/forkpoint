@@ -1,0 +1,38 @@
+diff --git a/scanner/windows.go b/scanner/windows.go
+index ec4f5a6..52c2545 100644
+--- a/scanner/windows.go
++++ b/scanner/windows.go
+@@ -2901,9 +2901,17 @@ var windowsReleases = map[string]map[string]map[string]updateProgram{
+ 					{revision: "4412", kb: "5037768"},
+ 					{revision: "4474", kb: "5037849"},
+ 					{revision: "4529", kb: "5039211"},
+-				},
++					{revision: "4599", kb: "5039299"},
++					{revision: "4665", kb: "5040427"},
++					{revision: "4720", kb: "5040525"},
++					{revision: "4785", kb: "5041580"},
++					{revision: "4840", kb: "5041582"},
++					{revision: "4906", kb: "5043064"},
++					{revision: "4961", kb: "5043131"},
++					{revision: "5027", kb: "5044273"},
+ 			},
+ 		},
++		},
+ 		"11": {
+ 			// https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
+ 			// https://support.microsoft.com/en-us/topic/windows-11-version-21h2-update-history-a19cd327-b57f-44b9-84e0-26ced7109ba9/
+@@ -3016,6 +3024,14 @@ var windowsReleases = map[string]map[string]map[string]updateProgram{
+ 					{revision: "3593", kb: "5037771"},
+ 					{revision: "3672", kb: "5037853"},
+ 					{revision: "3737", kb: "5039212"},
++					{revision: "3815", kb: "5039302"},
++					{revision: "3888", kb: "5040442"},
++					{revision: "3950", kb: "5040527"},
++					{revision: "4025", kb: "5041585"},
++					{revision: "4080", kb: "5041587"},
++					{revision: "4150", kb: "5043076"},
++					{revision: "4210", kb: "5043145"},
++					{revision: "4280", kb: "5044285"}
+ 				},
+ 			},
+ 			"22631": {

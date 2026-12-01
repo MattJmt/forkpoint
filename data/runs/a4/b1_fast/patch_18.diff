@@ -1,0 +1,255 @@
+diff --git a/applications/mail/src/app/components/attachment/AttachmentList.tsx b/applications/mail/src/app/components/attachment/AttachmentList.tsx
+index 6661b5abd..112f26527 100644
+--- a/applications/mail/src/app/components/attachment/AttachmentList.tsx
++++ b/applications/mail/src/app/components/attachment/AttachmentList.tsx
+@@ -180,7 +180,7 @@ const AttachmentList = ({
+             />
+             <div
+                 className="flex flex-row w100 pt0-5 flex-justify-space-between composer-attachment-list-wrapper"
+-                data-testid="attachments-header"
++                data-testid="attachment-list:header"
+             >
+                 <TagButton
+                     type="button"
+@@ -208,7 +208,7 @@ const AttachmentList = ({
+                         </span>
+                     )}
+                     {showCollapseButton && (
+-                        <span className="link align-baseline text-left mr0-5" data-testid="attachment-list-toggle">
++                        <span className="link align-baseline text-left mr0-5" data-testid="attachment-list:toggle">
+                             {expanded ? c('Action').t`Hide` : c('Action').t`Show`}
+                         </span>
+                     )}
+diff --git a/applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx b/applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx
+index 25cb53f36..517c3cdc4 100644
+--- a/applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx
++++ b/applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx
+@@ -79,7 +79,7 @@ describe('Encrypted Outside message attachments', () => {
+         const body = '<div><img src="cid:cid-embedded"/></div>';
+         const { getByTestId } = await setup({ attachments: Attachments, numAttachments: NumAttachments, body: body });
+ 
+-        const header = await waitFor(() => getByTestId('attachments-header'));
++        const header = await waitFor(() => getByTestId('attachment-list:header'));
+ 
+         expect(header.textContent).toMatch(String(totalSize));
+         expect(header.textContent).toMatch(/2\s*files/);
+diff --git a/applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx b/applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx
+index 389525eab..2472987e0 100644
+--- a/applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx
++++ b/applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx
+@@ -37,7 +37,7 @@ describe('EO Reply attachments', () => {
+             await wait(100);
+         });
+ 
+-        const toggleList = await waitFor(() => getByTestId('attachment-list-toggle'));
++        const toggleList = await waitFor(() => getByTestId('attachment-list:toggle'));
+         fireEvent.click(toggleList);
+ 
+         await tick();
+diff --git a/applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx b/applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx
+index 8a1f31b56..c280db0c7 100644
+--- a/applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx
++++ b/applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx
+@@ -61,7 +61,7 @@ const ExtraSpamScore = ({ message }: Props) => {
+         return (
+             <div
+                 className="bg-danger border border-danger rounded pl0-5 pr0-25 on-mobile-pr0-5 on-mobile-pb0-5 py0-25 mb0-85 flex flex-nowrap"
+-                data-testid="phishing-banner"
++                data-testid="spam-banner:phishing-banner"
+             >
+                 <Icon name="exclamation-circle-filled" className="flex-item-noshrink ml0-2 mt0-4" />
+                 <span className="pl0-5 mt0-2 pr0-5 flex-item-fluid">
+diff --git a/applications/mail/src/app/components/message/recipients/MailRecipientItemSingle.tsx b/applications/mail/src/app/components/message/recipients/MailRecipientItemSingle.tsx
+index 141d0f116..2e1a4efa1 100644
+--- a/applications/mail/src/app/components/message/recipients/MailRecipientItemSingle.tsx
++++ b/applications/mail/src/app/components/message/recipients/MailRecipientItemSingle.tsx
+@@ -41,6 +41,7 @@ interface Props {
+     isExpanded?: boolean;
+     onContactDetails: (contactID: string) => void;
+     onContactEdit: (props: ContactEditProps) => void;
++    email?: string;
+ }
+ 
+ const MailRecipientItemSingle = ({
+@@ -58,6 +59,7 @@ const MailRecipientItemSingle = ({
+     isExpanded,
+     onContactDetails,
+     onContactEdit,
++    email,
+ }: Props) => {
+     const { anchorRef, isOpen, toggle, close } = usePopperAnchor<HTMLButtonElement>();
+     const history = useHistory();
+@@ -232,6 +234,7 @@ const MailRecipientItemSingle = ({
+                 hideAddress={hideAddress}
+                 isRecipient={isRecipient}
+                 isExpanded={isExpanded}
++                email={email}
+             />
+             {renderTrustPublicKeyModal && <TrustPublicKeyModal contact={contact} {...trustPublicKeyModalProps} />}
+             {blockSenderModal}
+diff --git a/applications/mail/src/app/components/message/recipients/RecipientItem.tsx b/applications/mail/src/app/components/message/recipients/RecipientItem.tsx
+index 1f85daf0e..5cdd0cd5d 100644
+--- a/applications/mail/src/app/components/message/recipients/RecipientItem.tsx
++++ b/applications/mail/src/app/components/message/recipients/RecipientItem.tsx
+@@ -30,6 +30,7 @@ interface Props {
+     isExpanded?: boolean;
+     onContactDetails: (contactID: string) => void;
+     onContactEdit: (props: ContactEditProps) => void;
++    email?: string;
+ }
+ 
+ const RecipientItem = ({
+@@ -48,6 +49,7 @@ const RecipientItem = ({
+     isExpanded,
+     onContactDetails,
+     onContactEdit,
++    email,
+ }: Props) => {
+     const ref = useRef<HTMLButtonElement>(null);
+ 
+@@ -88,6 +90,7 @@ const RecipientItem = ({
+                     isExpanded={isExpanded}
+                     onContactDetails={onContactDetails}
+                     onContactEdit={onContactEdit}
++                    email={email}
+                 />
+             );
+         }
+diff --git a/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx b/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
+index 0eaf74b76..b10c364ba 100644
+--- a/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
++++ b/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
+@@ -36,6 +36,10 @@ interface Props {
+      * The recipient item is not the sender
+      */
+     isRecipient?: boolean;
++    /**
++     * Email address for the recipient, used to generate scoped test ID
++     */
++    email?: string;
+ }
+ 
+ const RecipientItemLayout = ({
+@@ -56,6 +60,7 @@ const RecipientItemLayout = ({
+     showDropdown = true,
+     isOutside = false,
+     isRecipient = false,
++    email,
+ }: Props) => {
+     // When displaying messages sent as Encrypted Outside, this component is used
+     // almost in isolation, specifically without the usual mail app (and authenticated
+@@ -120,7 +125,7 @@ const RecipientItemLayout = ({
+             ])}
+             role="button"
+             tabIndex={0}
+-            data-testid="message-header:from"
++            data-testid={email ? `recipient:details-dropdown-${email}` : undefined}
+             onClick={handleClick}
+             ref={combinedRef}
+             aria-label={labelMessageRecipientButton}
+diff --git a/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx b/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
+index 363cad7df..d2533aa82 100644
+--- a/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
++++ b/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
+@@ -27,6 +27,7 @@ interface Props {
+     hideAddress?: boolean;
+     isRecipient?: boolean;
+     isExpanded?: boolean;
++    email?: string;
+ }
+ 
+ const RecipientItemSingle = ({
+@@ -46,6 +47,7 @@ const RecipientItemSingle = ({
+     hideAddress = false,
+     isRecipient = false,
+     isExpanded = false,
++    email,
+ }: Props) => {
+     const [uid] = useState(generateUID('dropdown-recipient'));
+ 
+@@ -108,6 +110,7 @@ const RecipientItemSingle = ({
+             }
+             isOutside={isOutside}
+             isRecipient={isRecipient}
++            email={email}
+         />
+     );
+ };
+diff --git a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx
+index 116a20a48..e628f5fab 100644
+--- a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx
++++ b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx
+@@ -52,9 +52,9 @@ const getTestMessageToBlock = (sender: Recipient) => {
+     } as MessageState;
+ };
+ 
+-const openDropdown = async (container: RenderResult) => {
++const openDropdown = async (container: RenderResult, email: string) => {
+     const { getByTestId } = container;
+-    const recipientItem = await getByTestId('message-header:from');
++    const recipientItem = await getByTestId(`recipient:details-dropdown-${email}`);
+ 
+     fireEvent.click(recipientItem);
+ 
+@@ -109,11 +109,11 @@ const setup = async (sender: Recipient, isRecipient = false, hasBlockSenderConfi
+     const message = getTestMessageToBlock(sender);
+ 
+     const container = await render(
+-        <MailRecipientItemSingle message={message} recipient={sender} isRecipient={isRecipient} {...modalsHandlers} />,
++        <MailRecipientItemSingle message={message} recipient={sender} isRecipient={isRecipient} email={sender.Address} {...modalsHandlers} />,
+         false
+     );
+ 
+-    const dropdown = await openDropdown(container);
++    const dropdown = await openDropdown(container, sender.Address);
+ 
+     const blockSenderOption = queryByTestId(dropdown, 'block-sender:button');
+ 
+diff --git a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
+index f5fad17cf..0f5c6d077 100644
+--- a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
++++ b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
+@@ -39,7 +39,7 @@ describe('MailRecipientItemSingle trust public key item in dropdown', () => {
+         getByText: (text: Matcher) => HTMLElement
+     ) => {
+         // Open the dropdown
+-        const recipientItem = getByTestId('message-header:from');
++        const recipientItem = getByTestId(`recipient:details-dropdown-${senderAddress}`);
+         fireEvent.click(recipientItem);
+         await tick();
+ 
+@@ -49,7 +49,7 @@ describe('MailRecipientItemSingle trust public key item in dropdown', () => {
+ 
+     it('should not contain the trust key action in the dropdown', async () => {
+         const { queryByText, getByTestId, getByText } = await render(
+-            <MailRecipientItemSingle recipient={sender} {...modalsHandlers} />
++            <MailRecipientItemSingle recipient={sender} email={sender.Address} {...modalsHandlers} />
+         );
+ 
+         await openDropdown(getByTestId, getByText);
+diff --git a/applications/mail/src/app/components/message/tests/Message.attachments.test.tsx b/applications/mail/src/app/components/message/tests/Message.attachments.test.tsx
+index f3d5b1108..207282e7b 100644
+--- a/applications/mail/src/app/components/message/tests/Message.attachments.test.tsx
++++ b/applications/mail/src/app/components/message/tests/Message.attachments.test.tsx
+@@ -89,7 +89,7 @@ describe('Message attachments', () => {
+ 
+         const { getByTestId } = await setup();
+ 
+-        const header = getByTestId('attachments-header');
++        const header = getByTestId('attachment-list:header');
+ 
+         expect(header.textContent).toMatch(String(totalSize));
+         expect(header.textContent).toMatch(/2\s*files/);
+diff --git a/applications/mail/src/app/components/message/tests/Message.banners.test.tsx b/applications/mail/src/app/components/message/tests/Message.banners.test.tsx
+index fb1a0e6f5..f374dda13 100644
+--- a/applications/mail/src/app/components/message/tests/Message.banners.test.tsx
++++ b/applications/mail/src/app/components/message/tests/Message.banners.test.tsx
+@@ -46,7 +46,7 @@ describe('Message banners', () => {
+ 
+         const { getByTestId } = await setup();
+ 
+-        const banner = getByTestId('phishing-banner');
++        const banner = getByTestId('spam-banner:phishing-banner');
+ 
+         expect(banner.textContent).toMatch(/phishing/);
+     });

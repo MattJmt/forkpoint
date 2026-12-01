@@ -1,0 +1,201 @@
+diff --git a/lib/ansible/cli/galaxy.py b/lib/ansible/cli/galaxy.py
+index 805bd65037..357336dbdb 100755
+--- a/lib/ansible/cli/galaxy.py
++++ b/lib/ansible/cli/galaxy.py
+@@ -28,6 +28,7 @@ import ansible.constants as C
+ from ansible import context
+ from ansible.cli.arguments import option_helpers as opt_help
+ from ansible.errors import AnsibleError, AnsibleOptionsError
++from ansible.config.manager import GALAXY_SERVER_DEF, GALAXY_SERVER_ADDITIONAL
+ from ansible.galaxy import Galaxy, get_collections_galaxy_meta_info
+ from ansible.galaxy.api import GalaxyAPI, GalaxyError
+ from ansible.galaxy.collection import (
+@@ -67,25 +68,12 @@ display = Display()
+ urlparse = six.moves.urllib.parse.urlparse
+ 
+ # config definition by position: name, required, type
+-SERVER_DEF = [
+-    ('url', True, 'str'),
+-    ('username', False, 'str'),
+-    ('password', False, 'str'),
+-    ('token', False, 'str'),
+-    ('auth_url', False, 'str'),
+-    ('api_version', False, 'int'),
+-    ('validate_certs', False, 'bool'),
+-    ('client_id', False, 'str'),
+-    ('timeout', False, 'int'),
+-]
++# Re-exported from config.manager for backward compatibility
++SERVER_DEF = GALAXY_SERVER_DEF
+ 
+ # config definition fields
+-SERVER_ADDITIONAL = {
+-    'api_version': {'default': None, 'choices': [2, 3]},
+-    'validate_certs': {'cli': [{'name': 'validate_certs'}]},
+-    'timeout': {'default': C.GALAXY_SERVER_TIMEOUT, 'cli': [{'name': 'timeout'}]},
+-    'token': {'default': None},
+-}
++# Re-exported from config.manager for backward compatibility
++SERVER_ADDITIONAL = GALAXY_SERVER_ADDITIONAL
+ 
+ 
+ def with_collection_artifacts_manager(wrapped_method):
+@@ -618,26 +606,6 @@ class GalaxyCLI(CLI):
+ 
+         self.galaxy = Galaxy()
+ 
+-        def server_config_def(section, key, required, option_type):
+-            config_def = {
+-                'description': 'The %s of the %s Galaxy server' % (key, section),
+-                'ini': [
+-                    {
+-                        'section': 'galaxy_server.%s' % section,
+-                        'key': key,
+-                    }
+-                ],
+-                'env': [
+-                    {'name': 'ANSIBLE_GALAXY_SERVER_%s_%s' % (section.upper(), key.upper())},
+-                ],
+-                'required': required,
+-                'type': option_type,
+-            }
+-            if key in SERVER_ADDITIONAL:
+-                config_def.update(SERVER_ADDITIONAL[key])
+-
+-            return config_def
+-
+         galaxy_options = {}
+         for optional_key in ['clear_response_cache', 'no_cache']:
+             if optional_key in context.CLIARGS:
+@@ -647,13 +615,13 @@ class GalaxyCLI(CLI):
+ 
+         # Need to filter out empty strings or non truthy values as an empty server list env var is equal to [''].
+         server_list = [s for s in C.GALAXY_SERVER_LIST or [] if s]
++        # Load the config definitions for all servers in the list (empty/falsy entries are skipped in load_galaxy_server_defs)
++        C.config.load_galaxy_server_defs(server_list)
++
+         for server_priority, server_key in enumerate(server_list, start=1):
+             # Abuse the 'plugin config' by making 'galaxy_server' a type of plugin
+-            # Config definitions are looked up dynamically based on the C.GALAXY_SERVER_LIST entry. We look up the
++            # Config definitions are loaded by load_galaxy_server_defs above. We look up the
+             # section [galaxy_server.<server>] for the values url, username, password, and token.
+-            config_dict = dict((k, server_config_def(server_key, k, req, ensure_type)) for k, req, ensure_type in SERVER_DEF)
+-            defs = AnsibleLoader(yaml_dump(config_dict)).get_single_data()
+-            C.config.initialize_plugin_configuration_definitions('galaxy_server', server_key, defs)
+ 
+             # resolve the config created options above with existing config and user options
+             server_options = C.config.get_plugin_options('galaxy_server', server_key)
+diff --git a/lib/ansible/config/manager.py b/lib/ansible/config/manager.py
+index b8dada4ba4..5eeb6a3472 100644
+--- a/lib/ansible/config/manager.py
++++ b/lib/ansible/config/manager.py
+@@ -15,7 +15,7 @@ from collections import namedtuple
+ from collections.abc import Mapping, Sequence
+ from jinja2.nativetypes import NativeEnvironment
+ 
+-from ansible.errors import AnsibleOptionsError, AnsibleError
++from ansible.errors import AnsibleRequiredOptionError, AnsibleOptionsError, AnsibleError
+ from ansible.module_utils.common.text.converters import to_text, to_bytes, to_native
+ from ansible.module_utils.common.yaml import yaml_load
+ from ansible.module_utils.six import string_types
+@@ -29,6 +29,27 @@ Setting = namedtuple('Setting', 'name value origin type')
+ 
+ INTERNAL_DEFS = {'lookup': ('_terms',)}
+ 
++# Galaxy server config definition: list of (name, required, type) tuples
++GALAXY_SERVER_DEF = [
++    ('url', True, 'str'),
++    ('username', False, 'str'),
++    ('password', False, 'str'),
++    ('token', False, 'str'),
++    ('auth_url', False, 'str'),
++    ('api_version', False, 'int'),
++    ('validate_certs', False, 'bool'),
++    ('client_id', False, 'str'),
++    ('timeout', False, 'int'),
++]
++
++# Galaxy server additional config options
++GALAXY_SERVER_ADDITIONAL = {
++    'api_version': {'default': None, 'choices': [2, 3]},
++    'validate_certs': {'cli': [{'name': 'validate_certs'}]},
++    'timeout': {'cli': [{'name': 'timeout'}]},
++    'token': {'default': None},
++}
++
+ 
+ def _get_entry(plugin_type, plugin_name, config):
+     ''' construct entry for requested config '''
+@@ -562,7 +583,7 @@ class ConfigManager(object):
+             if value is None:
+                 if defs[config].get('required', False):
+                     if not plugin_type or config not in INTERNAL_DEFS.get(plugin_type, {}):
+-                        raise AnsibleError("No setting was provided for required configuration %s" %
++                        raise AnsibleRequiredOptionError("No setting was provided for required configuration %s" %
+                                            to_native(_get_entry(plugin_type, plugin_name, config)))
+                 else:
+                     origin = 'default'
+@@ -617,3 +638,47 @@ class ConfigManager(object):
+             self._plugins[plugin_type] = {}
+ 
+         self._plugins[plugin_type][name] = defs
++
++    def load_galaxy_server_defs(self, server_list):
++        """Dynamically registers configuration definitions for each Galaxy server in the server_list."""
++        from ansible.module_utils.common.yaml import yaml_dump
++        from ansible.parsing.yaml.loader import AnsibleLoader
++        from ansible import constants as C
++
++        # Import server definitions and additional options from galaxy module
++        # so that monkeypatched values are respected (e.g., by tests)
++        from ansible.cli import galaxy as galaxy_module
++        server_additional = galaxy_module.SERVER_ADDITIONAL
++
++        for server_key in server_list:
++            # Skip empty or falsy entries
++            if not server_key:
++                continue
++
++            def server_config_def(section, key, required, option_type):
++                config_def = {
++                    'description': 'The %s of the %s Galaxy server' % (key, section),
++                    'ini': [
++                        {
++                            'section': 'galaxy_server.%s' % section,
++                            'key': key,
++                        }
++                    ],
++                    'env': [
++                        {'name': 'ANSIBLE_GALAXY_SERVER_%s_%s' % (section.upper(), key.upper())},
++                    ],
++                    'required': required,
++                    'type': option_type,
++                }
++                if key in server_additional:
++                    config_def.update(server_additional[key])
++                    # For timeout, set default from GALAXY_SERVER_TIMEOUT unless already set
++                    if key == 'timeout' and 'default' not in config_def:
++                        config_def['default'] = C.GALAXY_SERVER_TIMEOUT
++
++                return config_def
++
++            config_dict = dict((k, server_config_def(server_key, k, req, ensure_type))
++                             for k, req, ensure_type in GALAXY_SERVER_DEF)
++            defs = AnsibleLoader(yaml_dump(config_dict)).get_single_data()
++            self.initialize_plugin_configuration_definitions('galaxy_server', server_key, defs)
+diff --git a/lib/ansible/errors/__init__.py b/lib/ansible/errors/__init__.py
+index 8e33bef120..fc4caf798b 100644
+--- a/lib/ansible/errors/__init__.py
++++ b/lib/ansible/errors/__init__.py
+@@ -354,6 +354,11 @@ class AnsiblePluginError(AnsibleError):
+         self.plugin_load_context = plugin_load_context
+ 
+ 
++class AnsibleRequiredOptionError(AnsibleError):
++    '''A required configuration option is missing'''
++    pass
++
++
+ class AnsiblePluginRemovedError(AnsiblePluginError):
+     ''' a requested plugin has been removed '''
+     pass

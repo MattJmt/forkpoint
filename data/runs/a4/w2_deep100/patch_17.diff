@@ -1,0 +1,321 @@
+diff --git a/applications/calendar/src/app/components/eventModal/eventForm/i18n.tsx b/applications/calendar/src/app/components/eventModal/eventForm/i18n.tsx
+index ca3b89ed5..963a49f9d 100644
+--- a/applications/calendar/src/app/components/eventModal/eventForm/i18n.tsx
++++ b/applications/calendar/src/app/components/eventModal/eventForm/i18n.tsx
+@@ -1,7 +1,7 @@
+ import { c } from 'ttag';
+ 
+ import { RECURRING_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getOccurrences } from '@proton/shared/lib/calendar/recurring';
++import { getOccurrences } from '@proton/shared/lib/calendar/recurrence/recurring';
+ 
+ import { EventNewData, EventOldData } from '../../../interfaces/EventData';
+ import { INVITE_ACTION_TYPES, InviteActions } from '../../../interfaces/Invite';
+diff --git a/applications/calendar/src/app/components/eventModal/eventForm/propertiesToFrequencyModel.tsx b/applications/calendar/src/app/components/eventModal/eventForm/propertiesToFrequencyModel.tsx
+index 8f646f263..ee16aa6bf 100644
+--- a/applications/calendar/src/app/components/eventModal/eventForm/propertiesToFrequencyModel.tsx
++++ b/applications/calendar/src/app/components/eventModal/eventForm/propertiesToFrequencyModel.tsx
+@@ -5,7 +5,7 @@ import {
+     getUntilDate,
+     getWeeklyDays,
+ } from '@proton/shared/lib/calendar/integration/rruleProperties';
+-import { getIsRruleCustom, getIsRruleSimple } from '@proton/shared/lib/calendar/rrule';
++import { getIsRruleCustom, getIsRruleSimple } from '@proton/shared/lib/calendar/recurrence/rrule';
+ import { fromUTCDate, toLocalDate } from '@proton/shared/lib/date/timezone';
+ import { DateTimeModel, FrequencyModel } from '@proton/shared/lib/interfaces/calendar';
+ import { VcalRruleFreqValue, VcalRruleProperty } from '@proton/shared/lib/interfaces/calendar/VcalModel';
+diff --git a/applications/calendar/src/app/containers/calendar/InteractiveCalendarView.tsx b/applications/calendar/src/app/containers/calendar/InteractiveCalendarView.tsx
+index f2302af24..4211cf072 100644
+--- a/applications/calendar/src/app/containers/calendar/InteractiveCalendarView.tsx
++++ b/applications/calendar/src/app/containers/calendar/InteractiveCalendarView.tsx
+@@ -56,7 +56,7 @@ import {
+     RECURRING_TYPES,
+     SAVE_CONFIRMATION_TYPES,
+ } from '@proton/shared/lib/calendar/constants';
+-import { getIcsMessageWithPreferences } from '@proton/shared/lib/calendar/integration/invite';
++import { getIcsMessageWithPreferences } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getMemberAndAddress } from '@proton/shared/lib/calendar/members';
+ import { reencryptCalendarSharedEvent } from '@proton/shared/lib/calendar/sync/reencrypt';
+ import { getProdId } from '@proton/shared/lib/calendar/vcalConfig';
+diff --git a/applications/calendar/src/app/containers/calendar/event/getSingleEditRecurringData.ts b/applications/calendar/src/app/containers/calendar/event/getSingleEditRecurringData.ts
+index 1671bcc35..2e8ee2dc6 100644
+--- a/applications/calendar/src/app/containers/calendar/event/getSingleEditRecurringData.ts
++++ b/applications/calendar/src/app/containers/calendar/event/getSingleEditRecurringData.ts
+@@ -1,4 +1,4 @@
+-import { getOccurrences } from '@proton/shared/lib/calendar/recurring';
++import { getOccurrences } from '@proton/shared/lib/calendar/recurrence/recurring';
+ import { getRecurrenceIdDate } from '@proton/shared/lib/calendar/vcalHelper';
+ import { addMilliseconds } from '@proton/shared/lib/date-fns-utc';
+ import { VcalVeventComponent } from '@proton/shared/lib/interfaces/calendar/VcalModel';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/dtstamp.ts b/applications/calendar/src/app/containers/calendar/eventActions/dtstamp.ts
+index 283e5dd7d..038324cbe 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/dtstamp.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/dtstamp.ts
+@@ -1,4 +1,4 @@
+-import { getHasUpdatedInviteData } from '@proton/shared/lib/calendar/integration/invite';
++import { getHasUpdatedInviteData } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { withDtstamp } from '@proton/shared/lib/calendar/veventHelper';
+ import { omit } from '@proton/shared/lib/helpers/object';
+ import { VcalVeventComponent } from '@proton/shared/lib/interfaces/calendar';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getDeleteEventActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/getDeleteEventActions.ts
+index 36d6d9b2a..d6a7e3bd4 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getDeleteEventActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getDeleteEventActions.ts
+@@ -1,6 +1,6 @@
+ import { getIsCalendarDisabled } from '@proton/shared/lib/calendar/calendar';
+ import { DELETE_CONFIRMATION_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getSelfAttendeeToken } from '@proton/shared/lib/calendar/integration/invite';
++import { getSelfAttendeeToken } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getMemberAndAddress } from '@proton/shared/lib/calendar/members';
+ import { getBase64SharedSessionKey } from '@proton/shared/lib/calendar/veventHelper';
+ import { Address, Api } from '@proton/shared/lib/interfaces';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getDeleteRecurringEventActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/getDeleteRecurringEventActions.ts
+index 7818716ef..f2f26f515 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getDeleteRecurringEventActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getDeleteRecurringEventActions.ts
+@@ -1,5 +1,5 @@
+ import { ICAL_ATTENDEE_STATUS, RECURRING_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getResetPartstatActions } from '@proton/shared/lib/calendar/integration/invite';
++import { getResetPartstatActions } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getIsEventCancelled, withDtstamp } from '@proton/shared/lib/calendar/veventHelper';
+ import { omit } from '@proton/shared/lib/helpers/object';
+ import { CalendarEvent, VcalVeventComponent } from '@proton/shared/lib/interfaces/calendar';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getRecurringDeleteType.ts b/applications/calendar/src/app/containers/calendar/eventActions/getRecurringDeleteType.ts
+index 7b8e36c48..3c498d459 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getRecurringDeleteType.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getRecurringDeleteType.ts
+@@ -3,7 +3,7 @@ import {
+     ICAL_ATTENDEE_STATUS,
+     RECURRING_TYPES,
+ } from '@proton/shared/lib/calendar/constants';
+-import { getHasNonCancelledSingleEdits, getMustResetPartstat } from '@proton/shared/lib/calendar/integration/invite';
++import { getHasNonCancelledSingleEdits, getMustResetPartstat } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { CalendarEvent } from '@proton/shared/lib/interfaces/calendar';
+ import { VcalVeventComponent } from '@proton/shared/lib/interfaces/calendar/VcalModel';
+ 
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getRecurringSaveType.ts b/applications/calendar/src/app/containers/calendar/eventActions/getRecurringSaveType.ts
+index 2882f8537..daa3250df 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getRecurringSaveType.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getRecurringSaveType.ts
+@@ -1,5 +1,5 @@
+ import { RECURRING_TYPES, SAVE_CONFIRMATION_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getMustResetPartstat } from '@proton/shared/lib/calendar/integration/invite';
++import { getMustResetPartstat } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { CalendarEvent } from '@proton/shared/lib/interfaces/calendar';
+ 
+ import { CalendarEventRecurring } from '../../../interfaces/CalendarEvents';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getSaveEventActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/getSaveEventActions.ts
+index d29e5c50a..ec6d72554 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getSaveEventActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getSaveEventActions.ts
+@@ -1,6 +1,6 @@
+ import { useGetCalendarKeys } from '@proton/components/hooks/useGetDecryptedPassphraseAndCalendarKeys';
+ import { withPmAttendees } from '@proton/shared/lib/calendar/attendees';
+-import { getSelfAttendeeToken } from '@proton/shared/lib/calendar/integration/invite';
++import { getSelfAttendeeToken } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getMemberAndAddress } from '@proton/shared/lib/calendar/members';
+ import { getIsRruleEqual } from '@proton/shared/lib/calendar/rruleEqual';
+ import withVeventRruleWkst from '@proton/shared/lib/calendar/rruleWkst';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getSaveRecurringEventActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/getSaveRecurringEventActions.ts
+index 1a1668f1a..b6765ddfd 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getSaveRecurringEventActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getSaveRecurringEventActions.ts
+@@ -1,7 +1,7 @@
+ import { PublicKeyReference } from '@proton/crypto';
+ import { getAttendeeEmail } from '@proton/shared/lib/calendar/attendees';
+ import { ICAL_ATTENDEE_STATUS, ICAL_METHOD, RECURRING_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getResetPartstatActions, getUpdatedInviteVevent } from '@proton/shared/lib/calendar/integration/invite';
++import { getResetPartstatActions, getUpdatedInviteVevent } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getHasStartChanged } from '@proton/shared/lib/calendar/vcalConverter';
+ import { withDtstamp } from '@proton/shared/lib/calendar/veventHelper';
+ import { omit } from '@proton/shared/lib/helpers/object';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/getSaveSingleEventActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/getSaveSingleEventActions.ts
+index cb9677643..870efa5b6 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/getSaveSingleEventActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/getSaveSingleEventActions.ts
+@@ -1,7 +1,7 @@
+ import { PublicKeyReference } from '@proton/crypto';
+ import { getAttendeeEmail } from '@proton/shared/lib/calendar/attendees';
+ import { ICAL_METHOD, SAVE_CONFIRMATION_TYPES } from '@proton/shared/lib/calendar/constants';
+-import { getUpdatedInviteVevent } from '@proton/shared/lib/calendar/integration/invite';
++import { getUpdatedInviteVevent } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getHasStartChanged } from '@proton/shared/lib/calendar/vcalConverter';
+ import { getBase64SharedSessionKey } from '@proton/shared/lib/calendar/veventHelper';
+ import { omit } from '@proton/shared/lib/helpers/object';
+diff --git a/applications/calendar/src/app/containers/calendar/eventActions/inviteActions.ts b/applications/calendar/src/app/containers/calendar/eventActions/inviteActions.ts
+index 2db38bb31..6f37e8707 100644
+--- a/applications/calendar/src/app/containers/calendar/eventActions/inviteActions.ts
++++ b/applications/calendar/src/app/containers/calendar/eventActions/inviteActions.ts
+@@ -8,7 +8,7 @@ import {
+     generateEmailSubject,
+     generateVtimezonesComponents,
+     getHasUpdatedInviteData,
+-} from '@proton/shared/lib/calendar/integration/invite';
++} from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { getAttendeePartstat, getHasAttendees } from '@proton/shared/lib/calendar/vcalHelper';
+ import { getIsAddressActive } from '@proton/shared/lib/helpers/address';
+ import { canonicalizeEmailByGuess } from '@proton/shared/lib/helpers/email';
+diff --git a/applications/mail/src/app/components/message/extras/calendar/EmailReminderWidget.tsx b/applications/mail/src/app/components/message/extras/calendar/EmailReminderWidget.tsx
+index 6826e4bd5..bc16c9afb 100644
+--- a/applications/mail/src/app/components/message/extras/calendar/EmailReminderWidget.tsx
++++ b/applications/mail/src/app/components/message/extras/calendar/EmailReminderWidget.tsx
+@@ -34,8 +34,8 @@ import { CALENDAR_APP_NAME } from '@proton/shared/lib/calendar/constants';
+ import { getSelfAddressData } from '@proton/shared/lib/calendar/deserialize';
+ import { getDisplayTitle } from '@proton/shared/lib/calendar/helper';
+ import getPaginatedEventsByUID from '@proton/shared/lib/calendar/integration/getPaginatedEventsByUID';
+-import { getParticipant } from '@proton/shared/lib/calendar/integration/invite';
+-import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurring';
++import { getParticipant } from '@proton/shared/lib/calendar/mailIntegration/invite';
++import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurrence/recurring';
+ import { restrictedCalendarSanitize } from '@proton/shared/lib/calendar/sanitize';
+ import urlify from '@proton/shared/lib/calendar/urlify';
+ import { getIsEventCancelled } from '@proton/shared/lib/calendar/veventHelper';
+diff --git a/applications/mail/src/app/components/message/extras/calendar/ExtraEventImportButton.tsx b/applications/mail/src/app/components/message/extras/calendar/ExtraEventImportButton.tsx
+index bdc78f1d3..d49bbbbdf 100644
+--- a/applications/mail/src/app/components/message/extras/calendar/ExtraEventImportButton.tsx
++++ b/applications/mail/src/app/components/message/extras/calendar/ExtraEventImportButton.tsx
+@@ -6,7 +6,7 @@ import { Button } from '@proton/atoms';
+ import { useLoading, useNotifications, useSideApp } from '@proton/components';
+ import { useAddEvents } from '@proton/components/containers/calendar/hooks';
+ import { CALENDAR_APP_NAME } from '@proton/shared/lib/calendar/constants';
+-import { getEventWithCalendarAlarms } from '@proton/shared/lib/calendar/integration/invite';
++import { getEventWithCalendarAlarms } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { APPS } from '@proton/shared/lib/constants';
+ import { omit } from '@proton/shared/lib/helpers/object';
+ import { RequireSome } from '@proton/shared/lib/interfaces';
+diff --git a/applications/mail/src/app/helpers/calendar/invite.test.ts b/applications/mail/src/app/helpers/calendar/invite.test.ts
+index 84c2ebe71..162aeb031 100644
+--- a/applications/mail/src/app/helpers/calendar/invite.test.ts
++++ b/applications/mail/src/app/helpers/calendar/invite.test.ts
+@@ -4,7 +4,7 @@ import {
+     EVENT_INVITATION_ERROR_TYPE,
+     EventInvitationError,
+ } from '@proton/shared/lib/calendar/icsSurgery/EventInvitationError';
+-import { getIsRruleSupported } from '@proton/shared/lib/calendar/rrule';
++import { getIsRruleSupported } from '@proton/shared/lib/calendar/recurrence/rrule';
+ import { parse } from '@proton/shared/lib/calendar/vcal';
+ import { getIsTimezoneComponent } from '@proton/shared/lib/calendar/vcalHelper';
+ import { VcalVcalendar, VcalVeventComponent } from '@proton/shared/lib/interfaces/calendar/VcalModel';
+diff --git a/applications/mail/src/app/helpers/calendar/invite.ts b/applications/mail/src/app/helpers/calendar/invite.ts
+index dbabb7004..05abae5c0 100644
+--- a/applications/mail/src/app/helpers/calendar/invite.ts
++++ b/applications/mail/src/app/helpers/calendar/invite.ts
+@@ -13,8 +13,8 @@ import {
+ } from '@proton/shared/lib/calendar/icsSurgery/EventInvitationError';
+ import { getSupportedCalscale } from '@proton/shared/lib/calendar/icsSurgery/vcal';
+ import { getSupportedEvent, withSupportedDtstamp } from '@proton/shared/lib/calendar/icsSurgery/vevent';
+-import { findAttendee, getParticipant } from '@proton/shared/lib/calendar/integration/invite';
+-import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurring';
++import { findAttendee, getParticipant } from '@proton/shared/lib/calendar/mailIntegration/invite';
++import { getOccurrencesBetween } from '@proton/shared/lib/calendar/recurrence/recurring';
+ import { parseWithErrors, serialize } from '@proton/shared/lib/calendar/vcal';
+ import {
+     buildVcalOrganizer,
+diff --git a/applications/mail/src/app/helpers/calendar/inviteApi.ts b/applications/mail/src/app/helpers/calendar/inviteApi.ts
+index b45848908..b06bde421 100644
+--- a/applications/mail/src/app/helpers/calendar/inviteApi.ts
++++ b/applications/mail/src/app/helpers/calendar/inviteApi.ts
+@@ -27,7 +27,7 @@ import {
+     findAttendee,
+     getInvitedEventWithAlarms,
+     getResetPartstatActions,
+-} from '@proton/shared/lib/calendar/integration/invite';
++} from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import setupCalendarHelper from '@proton/shared/lib/calendar/keys/setupCalendarHelper';
+ import { getIsRruleEqual } from '@proton/shared/lib/calendar/rruleEqual';
+ import {
+diff --git a/applications/mail/src/app/hooks/useInviteButtons.ts b/applications/mail/src/app/hooks/useInviteButtons.ts
+index d60021218..7edf1f807 100644
+--- a/applications/mail/src/app/hooks/useInviteButtons.ts
++++ b/applications/mail/src/app/hooks/useInviteButtons.ts
+@@ -13,7 +13,7 @@ import {
+     generateEmailBody,
+     generateVtimezonesComponents,
+     getParticipantHasAddressID,
+-} from '@proton/shared/lib/calendar/integration/invite';
++} from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { reencryptCalendarSharedEvent } from '@proton/shared/lib/calendar/sync/reencrypt';
+ import { prodId } from '@proton/shared/lib/calendar/vcalConfig';
+ import { withDtstamp } from '@proton/shared/lib/calendar/veventHelper';
+diff --git a/packages/components/containers/calendar/hooks/useAddAttendees.tsx b/packages/components/containers/calendar/hooks/useAddAttendees.tsx
+index 7d7595955..7872a1cd9 100644
+--- a/packages/components/containers/calendar/hooks/useAddAttendees.tsx
++++ b/packages/components/containers/calendar/hooks/useAddAttendees.tsx
+@@ -13,7 +13,7 @@ import {
+     generateEmailSubject,
+     generateVtimezonesComponents,
+     getIcsMessageWithPreferences,
+-} from '@proton/shared/lib/calendar/integration/invite';
++} from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import { createCalendarEvent, getHasSharedEventContent } from '@proton/shared/lib/calendar/serialize';
+ import { prodId } from '@proton/shared/lib/calendar/vcalConfig';
+ import { getBase64SharedSessionKey, withDtstamp } from '@proton/shared/lib/calendar/veventHelper';
+diff --git a/packages/components/containers/calendar/importModal/ImportingModalContent.tsx b/packages/components/containers/calendar/importModal/ImportingModalContent.tsx
+index 2de984f88..05397d2d9 100644
+--- a/packages/components/containers/calendar/importModal/ImportingModalContent.tsx
++++ b/packages/components/containers/calendar/importModal/ImportingModalContent.tsx
+@@ -13,7 +13,7 @@ import {
+     splitErrors,
+     splitHiddenErrors,
+ } from '@proton/shared/lib/calendar/import/import';
+-import { getEventWithCalendarAlarms } from '@proton/shared/lib/calendar/integration/invite';
++import { getEventWithCalendarAlarms } from '@proton/shared/lib/calendar/mailIntegration/invite';
+ import {
+     EncryptedEvent,
+     IMPORT_STEPS,
+diff --git a/packages/shared/lib/calendar/mailIntegration/invite.ts b/packages/shared/lib/calendar/mailIntegration/invite.ts
+new file mode 100644
+index 000000000..a4e2725ef
+--- /dev/null
++++ b/packages/shared/lib/calendar/mailIntegration/invite.ts
+@@ -0,0 +1,20 @@
++// Mail integration invite helpers
++export {
++    createInviteIcs,
++    createInviteVevent,
++    findAttendee,
++    generateEmailBody,
++    generateEmailSubject,
++    generateVtimezonesComponents,
++    getEventWithCalendarAlarms,
++    getHasNonCancelledSingleEdits,
++    getHasUpdatedInviteData,
++    getIcsMessageWithPreferences,
++    getInvitedEventWithAlarms,
++    getMustResetPartstat,
++    getParticipant,
++    getParticipantHasAddressID,
++    getResetPartstatActions,
++    getSelfAttendeeToken,
++    getUpdatedInviteVevent,
++} from '../integration/invite';
+diff --git a/packages/shared/lib/calendar/recurrence/recurring.ts b/packages/shared/lib/calendar/recurrence/recurring.ts
+new file mode 100644
+index 000000000..ad33e3798
+--- /dev/null
++++ b/packages/shared/lib/calendar/recurrence/recurring.ts
+@@ -0,0 +1,2 @@
++// Recurrence recurring helpers
++export { getOccurrences, getOccurrencesBetween, RecurringResult, OccurrenceIterationCache } from '../recurring';
+diff --git a/packages/shared/lib/calendar/recurrence/rrule.ts b/packages/shared/lib/calendar/recurrence/rrule.ts
+new file mode 100644
+index 000000000..7e518ab2c
+--- /dev/null
++++ b/packages/shared/lib/calendar/recurrence/rrule.ts
+@@ -0,0 +1,16 @@
++// Recurrence rrule helpers
++export {
++    getDayAndSetpos,
++    getHasConsistentRrule,
++    getHasOccurrences,
++    getIsRruleCustom,
++    getIsRruleSimple,
++    getIsRruleSupported,
++    getIsStandardByday,
++    getIsStandardBydayArray,
++    getIsSupportedSetpos,
++    getRruleValue,
++    getSupportedRrule,
++    getSupportedRruleProperties,
++    getSupportedUntil,
++} from '../rrule';

@@ -1,0 +1,187 @@
+diff --git a/scripts/import_open_textbook_library.py b/scripts/import_open_textbook_library.py
+new file mode 100644
+index 000000000..33fd5a49b
+--- /dev/null
++++ b/scripts/import_open_textbook_library.py
+@@ -0,0 +1,181 @@
++"""
++Open Textbook Library metadata to Open Library import record converter.
++
++To run:
++
++PYTHONPATH=. python ./scripts/import_open_textbook_library.py /olsystem/etc/openlibrary.yml ./path/to/open_textbook_library.json
++"""
++
++import json
++import logging
++from typing import Any
++
++from infogami import config
++from openlibrary.config import load_config
++from openlibrary.core.imports import Batch
++from scripts.solr_builder.solr_builder.fn_to_cli import FnToCLI
++
++logger = logging.getLogger("openlibrary.importer.open_textbook_library")
++
++
++def map_data(data: dict[str, Any]) -> dict[str, Any]:
++    """Transform an Open Textbook Library record into an Open Library import record.
++
++    Args:
++        data: A dictionary representing a single Open Textbook Library record.
++
++    Returns:
++        A dictionary representing an Open Library import record.
++    """
++    import_record: dict[str, Any] = {}
++
++    # Always set identifiers and source_records with the id value stringified
++    record_id = str(data.get("id", ""))
++    import_record["identifiers"] = {"open_textbook_library": record_id}
++    import_record["source_records"] = [f"open_textbook_library:{record_id}"]
++
++    # Title: copy directly when present and non-None
++    if data.get("title") is not None:
++        import_record["title"] = data["title"]
++
++    # ISBN-13
++    isbn_13 = data.get("ISBN13")
++    if isbn_13 is not None:
++        import_record["isbn_13"] = isbn_13
++
++    # ISBN-10
++    isbn_10 = data.get("ISBN10")
++    if isbn_10 is not None:
++        import_record["isbn_10"] = isbn_10
++
++    # Description: copy unchanged when present and non-None
++    if data.get("description") is not None:
++        import_record["description"] = data["description"]
++
++    # Language -> languages (one-element list) when present and non-None
++    language = data.get("language")
++    if language is not None:
++        import_record["languages"] = [language]
++
++    # Copyright year -> publish_date (as string) when present and non-None
++    copyright_year = data.get("copyright_year")
++    if copyright_year is not None:
++        import_record["publish_date"] = str(copyright_year)
++
++    # Process contributors: classify as authors or contributions
++    contributors = data.get("contributors")
++    authors: list[dict[str, str]] = []
++    contributions: list[str] = []
++    if contributors:
++        for contributor in contributors:
++            if isinstance(contributor, dict):
++                primary = contributor.get("primary")
++                contribution = contributor.get("contribution")
++                is_author = primary is True or contribution == "Author"
++
++                # Build name by space-joining non-empty values among
++                # first_name, middle_name, and last_name (in that order)
++                name_parts = []
++                for part_key in ("first_name", "middle_name", "last_name"):
++                    part = contributor.get(part_key)
++                    if part is not None and part != "":
++                        name_parts.append(str(part))
++                name = " ".join(name_parts)
++
++                if is_author:
++                    # Primary/Author contributors always get an author entry
++                    # even if name is empty
++                    authors.append({"name": name})
++                else:
++                    # Non-primary, non-Author contributors go into contributions
++                    contributions.append(name)
++
++    # Only include authors key when there are author entries
++    if authors:
++        import_record["authors"] = authors
++
++    # Only include contributions key when there are contribution entries
++    if contributions:
++        import_record["contributions"] = contributions
++
++    # Process subjects: list of name strings and lc_classifications from call_numbers
++    subjects_list: list[str] = []
++    lc_classifications: list[str] = []
++    subjects = data.get("subjects")
++    if subjects:
++        for subject in subjects:
++            if isinstance(subject, dict):
++                subject_name = subject.get("name")
++                if subject_name is not None:
++                    subjects_list.append(subject_name)
++                call_number = subject.get("call_number")
++                if call_number is not None:
++                    lc_classifications.append(call_number)
++
++    if subjects_list:
++        import_record["subjects"] = subjects_list
++
++    if lc_classifications:
++        import_record["lc_classifications"] = lc_classifications
++
++    # Process publishers: list of name strings from publisher objects
++    publishers_list: list[str] = []
++    publishers = data.get("publishers")
++    if publishers:
++        for publisher in publishers:
++            if isinstance(publisher, dict):
++                pub_name = publisher.get("name")
++                if pub_name is not None:
++                    publishers_list.append(pub_name)
++            elif isinstance(publisher, str):
++                publishers_list.append(publisher)
++
++    if publishers_list:
++        import_record["publishers"] = publishers_list
++
++    return import_record
++
++
++def main(ol_config: str, filename: str, batch_size: int = 5000, dry_run: bool = False) -> None:
++    """Import Open Textbook Library records into Open Library.
++
++    Args:
++        ol_config: Path to openlibrary.yml file.
++        filename: Path to JSON file containing Open Textbook Library records.
++        batch_size: Number of records per batch.
++        dry_run: If true, only print out records to import.
++    """
++    if not dry_run:
++        load_config(ol_config)
++        date = __import__("datetime").date.today()
++        batch_name = f"open_textbook_library-{date:%Y%m}"
++        batch = Batch.find(batch_name) or Batch.new(batch_name)
++
++    with open(filename, 'rb') as f:
++        book_items = []
++        books = json.load(f)
++        for line_num, record in enumerate(books):
++            try:
++                import_record = map_data(record)
++                book_items.append({
++                    'ia_id': import_record['source_records'][0],
++                    'data': import_record,
++                })
++            except (KeyError, IndexError) as e:
++                logger.info(f"Error: {e} from {line_num}")
++
++            if dry_run:
++                print(json.dumps(import_record))
++
++            # If we have enough items, submit a batch
++            if not dry_run and not ((line_num + 1) % batch_size):
++                batch.add_items(book_items)
++                book_items = []  # clear added items
++
++        # Add any remaining book_items to batch
++        if not dry_run and book_items:
++            batch.add_items(book_items)
++
++
++if __name__ == '__main__':
++    FnToCLI(main).run()

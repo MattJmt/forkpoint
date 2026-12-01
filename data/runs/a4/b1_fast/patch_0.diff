@@ -1,0 +1,242 @@
+diff --git a/internal/config/authentication.go b/internal/config/authentication.go
+index ece5550c..5330f9ba 100644
+--- a/internal/config/authentication.go
++++ b/internal/config/authentication.go
+@@ -55,24 +55,25 @@ func (c AuthenticationConfig) ShouldRunCleanup() (shouldCleanup bool) {
+ }
+ 
+ func (c *AuthenticationConfig) setDefaults(v *viper.Viper) {
+-	methods := map[string]any{}
++	methods := map[string]map[string]any{
++		"token":     {"enabled": false},
++		"oidc":      {"enabled": false},
++		"kubernetes": {"enabled": false},
++	}
+ 
+-	// set default for each methods
+-	for _, info := range c.Methods.AllMethods() {
+-		method := map[string]any{"enabled": false}
+-		// if the method has been enabled then set the defaults
+-		// for its cleanup strategy
+-		prefix := fmt.Sprintf("authentication.methods.%s", info.Name())
+-		if v.GetBool(prefix + ".enabled") {
+-			method["cleanup"] = map[string]any{
+-				"interval":     time.Hour,
+-				"grace_period": 30 * time.Minute,
+-			}
++	// Apply default cleanup schedules for all methods
++	for key := range methods {
++		methods[key]["cleanup"] = map[string]any{
++			"interval":     time.Hour,
++			"grace_period": 30 * time.Minute,
+ 		}
+-
+-		methods[info.Name()] = method
+ 	}
+ 
++	// Call setDefaults on each method's config type
++	c.Methods.Token.Method.setDefaults(methods["token"])
++	c.Methods.OIDC.Method.setDefaults(methods["oidc"])
++	c.Methods.Kubernetes.Method.setDefaults(methods["kubernetes"])
++
+ 	v.SetDefault("authentication", map[string]any{
+ 		"required": false,
+ 		"session": map[string]any{
+@@ -160,8 +161,9 @@ type AuthenticationSessionCSRF struct {
+ // AuthenticationMethods is a set of configuration for each authentication
+ // method available for use within Flipt.
+ type AuthenticationMethods struct {
+-	Token AuthenticationMethod[AuthenticationMethodTokenConfig] `json:"token,omitempty" mapstructure:"token"`
+-	OIDC  AuthenticationMethod[AuthenticationMethodOIDCConfig]  `json:"oidc,omitempty" mapstructure:"oidc"`
++	Token      AuthenticationMethod[AuthenticationMethodTokenConfig]      `json:"token,omitempty" mapstructure:"token"`
++	OIDC       AuthenticationMethod[AuthenticationMethodOIDCConfig]       `json:"oidc,omitempty" mapstructure:"oidc"`
++	Kubernetes AuthenticationMethod[AuthenticationMethodKubernetesConfig] `json:"kubernetes,omitempty" mapstructure:"kubernetes"`
+ }
+ 
+ // AllMethods returns all the AuthenticationMethod instances available.
+@@ -169,6 +171,7 @@ func (a *AuthenticationMethods) AllMethods() []StaticAuthenticationMethodInfo {
+ 	return []StaticAuthenticationMethodInfo{
+ 		a.Token.Info(),
+ 		a.OIDC.Info(),
++		a.Kubernetes.Info(),
+ 	}
+ }
+ 
+@@ -211,11 +214,12 @@ func (a AuthenticationMethodInfo) Name() string {
+ 	return methodName(a.Method)
+ }
+ 
+-// AuthenticationMethodInfoProvider is a type with a single method Info
++// AuthenticationMethodInfoProvider is a type with a single method info
+ // which returns an AuthenticationMethodInfo describing the underlying
+ // methods properties.
+ type AuthenticationMethodInfoProvider interface {
+-	Info() AuthenticationMethodInfo
++	info() AuthenticationMethodInfo
++	setDefaults(map[string]any)
+ }
+ 
+ // AuthenticationMethod is a container for authentication methods.
+@@ -231,7 +235,7 @@ type AuthenticationMethod[C AuthenticationMethodInfoProvider] struct {
+ 
+ func (a *AuthenticationMethod[C]) Info() StaticAuthenticationMethodInfo {
+ 	return StaticAuthenticationMethodInfo{
+-		AuthenticationMethodInfo: a.Method.Info(),
++		AuthenticationMethodInfo: a.Method.info(),
+ 		Enabled:                  a.Enabled,
+ 		Cleanup:                  a.Cleanup,
+ 
+@@ -250,22 +254,24 @@ func (a *AuthenticationMethod[C]) Info() StaticAuthenticationMethodInfo {
+ // /auth/v1/method/token prefix of endpoints.
+ type AuthenticationMethodTokenConfig struct{}
+ 
+-// Info describes properties of the authentication method "token".
+-func (a AuthenticationMethodTokenConfig) Info() AuthenticationMethodInfo {
++// info describes properties of the authentication method "token".
++func (a AuthenticationMethodTokenConfig) info() AuthenticationMethodInfo {
+ 	return AuthenticationMethodInfo{
+ 		Method:            auth.Method_METHOD_TOKEN,
+ 		SessionCompatible: false,
+ 	}
+ }
+ 
++func (a AuthenticationMethodTokenConfig) setDefaults(_ map[string]any) {}
++
+ // AuthenticationMethodOIDCConfig configures the OIDC authentication method.
+ // This method can be used to establish browser based sessions.
+ type AuthenticationMethodOIDCConfig struct {
+ 	Providers map[string]AuthenticationMethodOIDCProvider `json:"providers,omitempty" mapstructure:"providers"`
+ }
+ 
+-// Info describes properties of the authentication method "oidc".
+-func (a AuthenticationMethodOIDCConfig) Info() AuthenticationMethodInfo {
++// info describes properties of the authentication method "oidc".
++func (a AuthenticationMethodOIDCConfig) info() AuthenticationMethodInfo {
+ 	info := AuthenticationMethodInfo{
+ 		Method:            auth.Method_METHOD_OIDC,
+ 		SessionCompatible: true,
+@@ -290,6 +296,29 @@ func (a AuthenticationMethodOIDCConfig) Info() AuthenticationMethodInfo {
+ 	return info
+ }
+ 
++func (a AuthenticationMethodOIDCConfig) setDefaults(_ map[string]any) {}
++
++// AuthenticationMethodKubernetesConfig configures the Kubernetes authentication method.
++type AuthenticationMethodKubernetesConfig struct {
++	IssuerURL              string `json:"issuerURL,omitempty" mapstructure:"issuer_url"`
++	CAPath                 string `json:"caPath,omitempty" mapstructure:"ca_path"`
++	ServiceAccountTokenPath string `json:"serviceAccountTokenPath,omitempty" mapstructure:"service_account_token_path"`
++}
++
++// info describes properties of the authentication method "kubernetes".
++func (a AuthenticationMethodKubernetesConfig) info() AuthenticationMethodInfo {
++	return AuthenticationMethodInfo{
++		Method:            auth.Method_METHOD_KUBERNETES,
++		SessionCompatible: false,
++	}
++}
++
++func (a AuthenticationMethodKubernetesConfig) setDefaults(m map[string]any) {
++	m["issuer_url"] = "https://kubernetes.default.svc"
++	m["ca_path"] = "/var/run/secrets/kubernetes.io/serviceaccount/ca.cert"
++	m["service_account_token_path"] = "/var/run/secrets/kubernetes.io/serviceaccount/token"
++}
++
+ // AuthenticationOIDCProvider configures provider credentials
+ type AuthenticationMethodOIDCProvider struct {
+ 	IssuerURL       string   `json:"issuerURL,omitempty" mapstructure:"issuer_url"`
+diff --git a/internal/config/config_test.go b/internal/config/config_test.go
+index 11d197a9..2e041953 100644
+--- a/internal/config/config_test.go
++++ b/internal/config/config_test.go
+@@ -484,6 +484,10 @@ func TestLoad(t *testing.T) {
+ 							GracePeriod: 30 * time.Minute,
+ 						},
+ 					},
++					Kubernetes: AuthenticationMethod[AuthenticationMethodKubernetesConfig]{
++						Enabled: false,
++						Cleanup: nil,
++					},
+ 				}
+ 				return cfg
+ 			},
+@@ -583,6 +587,18 @@ func TestLoad(t *testing.T) {
+ 								GracePeriod: 48 * time.Hour,
+ 							},
+ 						},
++					Kubernetes: AuthenticationMethod[AuthenticationMethodKubernetesConfig]{
++						Method: AuthenticationMethodKubernetesConfig{
++							IssuerURL:               "https://some-other-k8s.namespace.svc",
++							CAPath:                    "/path/to/ca/certificate/ca.pem",
++							ServiceAccountTokenPath: "/path/to/sa/token",
++						},
++						Enabled: true,
++						Cleanup: &AuthenticationCleanupSchedule{
++							Interval:    2 * time.Hour,
++							GracePeriod: 48 * time.Hour,
++						},
++					},
+ 					},
+ 				}
+ 				return cfg
+diff --git a/internal/config/testdata/advanced.yml b/internal/config/testdata/advanced.yml
+index c130baef..37b1d052 100644
+--- a/internal/config/testdata/advanced.yml
++++ b/internal/config/testdata/advanced.yml
+@@ -65,3 +65,11 @@ authentication:
+       cleanup:
+         interval: 2h
+         grace_period: 48h
++    kubernetes:
++      enabled: true
++      issuer_url: "https://some-other-k8s.namespace.svc"
++      ca_path: "/path/to/ca/certificate/ca.pem"
++      service_account_token_path: "/path/to/sa/token"
++      cleanup:
++        interval: 2h
++        grace_period: 48h
+diff --git a/internal/config/testdata/authentication/kubernetes.yml b/internal/config/testdata/authentication/kubernetes.yml
+new file mode 100644
+index 00000000..6c5e8266
+--- /dev/null
++++ b/internal/config/testdata/authentication/kubernetes.yml
+@@ -0,0 +1,4 @@
++authentication:
++  methods:
++    kubernetes:
++      enabled: true
+diff --git a/rpc/flipt/auth/auth.pb.go b/rpc/flipt/auth/auth.pb.go
+index f8f57355..1e0fbcd6 100644
+--- a/rpc/flipt/auth/auth.pb.go
++++ b/rpc/flipt/auth/auth.pb.go
+@@ -27,9 +27,10 @@ const (
+ type Method int32
+ 
+ const (
+-	Method_METHOD_NONE  Method = 0
+-	Method_METHOD_TOKEN Method = 1
+-	Method_METHOD_OIDC  Method = 2
++	Method_METHOD_NONE      Method = 0
++	Method_METHOD_TOKEN     Method = 1
++	Method_METHOD_OIDC      Method = 2
++	Method_METHOD_KUBERNETES Method = 3
+ )
+ 
+ // Enum value maps for Method.
+@@ -38,11 +39,13 @@ var (
+ 		0: "METHOD_NONE",
+ 		1: "METHOD_TOKEN",
+ 		2: "METHOD_OIDC",
++		3: "METHOD_KUBERNETES",
+ 	}
+ 	Method_value = map[string]int32{
+-		"METHOD_NONE":  0,
+-		"METHOD_TOKEN": 1,
+-		"METHOD_OIDC":  2,
++		"METHOD_NONE":      0,
++		"METHOD_TOKEN":     1,
++		"METHOD_OIDC":      2,
++		"METHOD_KUBERNETES": 3,
+ 	}
+ )
+ 

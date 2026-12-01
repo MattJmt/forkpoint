@@ -1,0 +1,222 @@
+diff --git a/models/packages.go b/models/packages.go
+index 343d711..ad05a03 100644
+--- a/models/packages.go
++++ b/models/packages.go
+@@ -102,6 +102,19 @@ func (p Package) FQPN() string {
+ 	return fqpn
+ }
+ 
++// HasPortScanSuccessOn returns true if any ListenPort in the package's AffectedProcs
++// has a non-empty PortScanSuccessOn slice.
++func (p Package) HasPortScanSuccessOn() bool {
++	for _, proc := range p.AffectedProcs {
++		for _, lp := range proc.ListenPorts {
++			if len(lp.PortScanSuccessOn) > 0 {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ // FormatVer returns package version-release
+ func (p Package) FormatVer() string {
+ 	ver := p.Version
+@@ -172,11 +185,18 @@ type Changelog struct {
+ 	Method   DetectionMethod `json:"method"`
+ }
+ 
++// ListenPort represents a structured endpoint with address, port, and successful port scan results.
++type ListenPort struct {
++	Address           string   `json:"address"`
++	Port              string   `json:"port"`
++	PortScanSuccessOn []string `json:"portScanSuccessOn,omitempty"`
++}
++
+ // AffectedProcess keep a processes information affected by software update
+ type AffectedProcess struct {
+-	PID         string   `json:"pid,omitempty"`
+-	Name        string   `json:"name,omitempty"`
+-	ListenPorts []string `json:"listenPorts,omitempty"`
++	PID         string       `json:"pid,omitempty"`
++	Name        string       `json:"name,omitempty"`
++	ListenPorts []ListenPort `json:"listenPorts,omitempty"`
+ }
+ 
+ // NeedRestartProcess keep a processes information affected by software update
+diff --git a/models/scanresults.go b/models/scanresults.go
+index 59517f2..443c0f1 100644
+--- a/models/scanresults.go
++++ b/models/scanresults.go
+@@ -503,3 +503,125 @@ func (r ScanResult) RemoveRaspbianPackFromResult() ScanResult {
+ 
+ 	return result
+ }
++
++// parseListenPorts turns an address:port text into a ListenPort where
++// Port is the part after the final colon and Address the rest,
++// preserving IPv6 brackets such as [::1], keeping "*" as the Address,
++// leaving PortScanSuccessOn unset, and yielding an empty Address and Port for empty input.
++func (r ScanResult) parseListenPorts(s string) ListenPort {
++	if s == "" {
++		return ListenPort{Address: "", Port: ""}
++	}
++	// Find the last colon to split address and port
++	lastColon := strings.LastIndex(s, ":")
++	if lastColon == -1 {
++		return ListenPort{Address: s, Port: ""}
++	}
++	address := s[:lastColon]
++	port := s[lastColon+1:]
++	return ListenPort{
++		Address: address,
++		Port:    port,
++	}
++}
++
++// detectScanDest gathers the listening destinations across all packages
++// and returns them as a list of plain "address:port" texts, with an
++// Address of "*" expanded into the server's IPv4 addresses, duplicates
++// removed, and an empty (non-nil) list returned when there are no
++// listening endpoints.
++func (r ScanResult) detectScanDest() []string {
++	type seen struct {
++		addr string
++		port string
++	}
++	seenMap := map[seen]struct{}{}
++	var result []string
++
++	for _, pack := range r.Packages {
++		for _, proc := range pack.AffectedProcs {
++			for _, lp := range proc.ListenPorts {
++				if lp.Address == "*" {
++					// Expand "*" into all IPv4 addresses
++					if len(r.IPv4Addrs) == 0 {
++						// No IPv4 addresses available, skip expansion
++						continue
++					}
++					for _, ip := range r.IPv4Addrs {
++						key := seen{addr: ip, port: lp.Port}
++						if _, ok := seenMap[key]; !ok {
++							seenMap[key] = struct{}{}
++							result = append(result, ip+":"+lp.Port)
++						}
++					}
++				} else {
++					// Specific address or IPv6
++					key := seen{addr: lp.Address, port: lp.Port}
++					if _, ok := seenMap[key]; !ok {
++						seenMap[key] = struct{}{}
++						result = append(result, lp.Address+":"+lp.Port)
++					}
++				}
++			}
++		}
++	}
++
++	if result == nil {
++		result = []string{}
++	}
++	return result
++}
++
++// updatePortStatus records on each ListenPort the addresses on which that
++// port was confirmed reachable, matching by plain text comparison with no
++// network access:
++// - A ListenPort whose Address is "*" takes every reachable IP whose Port matches.
++// - A ListenPort with a specific address takes only the exact Address and Port match.
++// - A port that matches nothing gets an empty (non-nil) list.
++// - Any package or process without listening endpoints is left untouched.
++func (r ScanResult) updatePortStatus(reachablePorts []string) {
++	for _, pack := range r.Packages {
++		for _, proc := range pack.AffectedProcs {
++			for i := range proc.ListenPorts {
++				lp := &proc.ListenPorts[i]
++				if lp.Address == "*" {
++					// Wildcard: take every reachable IP whose Port matches
++					found := false
++					for _, rp := range reachablePorts {
++						idx := strings.LastIndex(rp, ":")
++						if idx == -1 {
++							continue
++						}
++						addr := rp[:idx]
++						port := rp[idx+1:]
++						if port == lp.Port {
++							found = true
++							lp.PortScanSuccessOn = append(lp.PortScanSuccessOn, addr)
++						}
++					}
++					if !found {
++						lp.PortScanSuccessOn = []string{}
++					}
++				} else {
++					// Specific address: exact Address and Port match
++					found := false
++					for _, rp := range reachablePorts {
++						idx := strings.LastIndex(rp, ":")
++						if idx == -1 {
++							continue
++						}
++						addr := rp[:idx]
++						port := rp[idx+1:]
++						if addr == lp.Address && port == lp.Port {
++							found = true
++							lp.PortScanSuccessOn = append(lp.PortScanSuccessOn, addr)
++						}
++					}
++					if !found {
++						lp.PortScanSuccessOn = []string{}
++					}
++				}
++			}
++		}
++	}
++}
+diff --git a/scan/debian.go b/scan/debian.go
+index 92e7db0..f004af3 100644
+--- a/scan/debian.go
++++ b/scan/debian.go
+@@ -1316,10 +1316,17 @@ func (o *debian) dpkgPs() error {
+ 		if _, ok := pidNames[pid]; ok {
+ 			procName = pidNames[pid]
+ 		}
++		var listenPorts []models.ListenPort
++		for _, port := range pidListenPorts[pid] {
++			listenPorts = append(listenPorts, models.ListenPort{
++				Address: "0.0.0.0",
++				Port:    port,
++			})
++		}
+ 		proc := models.AffectedProcess{
+ 			PID:         pid,
+ 			Name:        procName,
+-			ListenPorts: pidListenPorts[pid],
++			ListenPorts: listenPorts,
+ 		}
+ 
+ 		for _, n := range pkgNames {
+diff --git a/scan/redhatbase.go b/scan/redhatbase.go
+index 2cc270f..ce99aab 100644
+--- a/scan/redhatbase.go
++++ b/scan/redhatbase.go
+@@ -518,10 +518,17 @@ func (o *redhatBase) yumPs() error {
+ 		if _, ok := pidNames[pid]; ok {
+ 			procName = pidNames[pid]
+ 		}
++		var listenPorts []models.ListenPort
++		for _, port := range pidListenPorts[pid] {
++			listenPorts = append(listenPorts, models.ListenPort{
++				Address: "0.0.0.0",
++				Port:    port,
++			})
++		}
+ 		proc := models.AffectedProcess{
+ 			PID:         pid,
+ 			Name:        procName,
+-			ListenPorts: pidListenPorts[pid],
++			ListenPorts: listenPorts,
+ 		}
+ 
+ 		for fqpn := range uniq {

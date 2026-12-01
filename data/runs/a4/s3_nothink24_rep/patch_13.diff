@@ -1,0 +1,134 @@
+diff --git a/scripts/import_open_textbook_library.py b/scripts/import_open_textbook_library.py
+new file mode 100644
+index 000000000..31a755605
+--- /dev/null
++++ b/scripts/import_open_textbook_library.py
+@@ -0,0 +1,128 @@
++"""
++Import script for Open Textbook Library records.
++
++To run:
++
++PYTHONPATH=. python ./scripts/import_open_textbook_library.py /olsystem/etc/openlibrary.yml ./path/to/textbooks.json
++"""
++
++from typing import Any
++
++
++def map_data(data: dict[str, Any]) -> dict[str, Any]:
++    """Transform a single Open Textbook Library record into an Open Library import record.
++
++    Parameters
++    ----------
++    data : dict
++        A dictionary representing a single Open Textbook Library record.
++
++    Returns
++    -------
++    dict[str, Any]
++        An Open Library import record dictionary.
++    """
++    import_record: dict[str, Any] = {}
++
++    record_id = data.get("id")
++    if record_id is not None:
++        import_record["identifiers"] = {"open_textbook_library": str(record_id)}
++        import_record["source_records"] = [f"open_textbook_library:{record_id}"]
++
++    title = data.get("title")
++    if title is not None:
++        import_record["title"] = title
++
++    isbn_13 = data.get("ISBN13")
++    if isbn_13 is not None:
++        import_record["isbn_13"] = isbn_13
++
++    isbn_10 = data.get("ISBN10")
++    if isbn_10 is not None:
++        import_record["isbn_10"] = isbn_10
++
++    description = data.get("description")
++    if description is not None:
++        import_record["description"] = description
++
++    language = data.get("language")
++    if language is not None:
++        import_record["languages"] = [language]
++
++    copyright_year = data.get("copyright_year")
++    if copyright_year is not None:
++        import_record["publish_date"] = str(copyright_year)
++
++    contributors = data.get("contributors")
++    if contributors:
++        authors: list[dict[str, str]] = []
++        contributions: list[str] = []
++        for contributor in contributors:
++            if contributor is None:
++                continue
++            first_name = contributor.get("first_name")
++            middle_name = contributor.get("middle_name")
++            last_name = contributor.get("last_name")
++            contribution = contributor.get("contribution")
++            primary = contributor.get("primary")
++
++            # Build display name from non-empty name parts
++            name_parts = []
++            if first_name:
++                name_parts.append(first_name)
++            if middle_name:
++                name_parts.append(middle_name)
++            if last_name:
++                name_parts.append(last_name)
++            name = " ".join(name_parts) if name_parts else ""
++
++            is_author = primary is True or (contribution == "Author")
++
++            if is_author:
++                authors.append({"name": name})
++            else:
++                contributions.append(name)
++
++        if authors:
++            import_record["authors"] = authors
++        if contributions:
++            import_record["contributions"] = contributions
++
++    subjects_data = data.get("subjects")
++    if subjects_data:
++        subject_names: list[str] = []
++        lc_classifications: list[str] = []
++        for subject in subjects_data:
++            if subject is None:
++                continue
++            name = subject.get("name")
++            if name is not None:
++                subject_names.append(name)
++            call_number = subject.get("call_number")
++            if call_number is not None:
++                lc_classifications.append(call_number)
++        if subject_names:
++            import_record["subjects"] = subject_names
++        if lc_classifications:
++            import_record["lc_classifications"] = lc_classifications
++
++    publishers_data = data.get("publishers")
++    if publishers_data:
++        publisher_names: list[str] = []
++        for publisher in publishers_data:
++            if publisher is None:
++                continue
++            # Handle both dict publishers and string publishers
++            if isinstance(publisher, dict):
++                name = publisher.get("name")
++                if name is not None:
++                    publisher_names.append(name)
++            else:
++                # It's a string or some other type
++                pub_str = str(publisher)
++                if pub_str:
++                    publisher_names.append(pub_str)
++        if publisher_names:
++            import_record["publishers"] = publisher_names
++
++    return import_record

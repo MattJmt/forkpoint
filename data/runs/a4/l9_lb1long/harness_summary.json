@@ -1,0 +1,125 @@
+{
+ "model": "qwen3.6-35b-a3b-fp4",
+ "deadline_s": 7200.0,
+ "elapsed_s": 7220,
+ "tokens": {
+  "requests": 1788,
+  "prompt": 64886660,
+  "cached": 54680858,
+  "completion": 1099648
+ },
+ "tasks": {
+  "0": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 48,
+   "seconds": 1574,
+   "finished_at": 1577
+  },
+  "5": {
+   "outcome": "no_patch",
+   "evaluations": 0,
+   "iterations": 23,
+   "seconds": 1631,
+   "finished_at": 1650
+  },
+  "7": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 37,
+   "seconds": 1445,
+   "finished_at": 1469
+  },
+  "8": {
+   "outcome": "no_patch",
+   "evaluations": 0,
+   "iterations": 26,
+   "seconds": 1543,
+   "finished_at": 1570
+  },
+  "10": {
+   "outcome": "passed",
+   "evaluations": 2,
+   "iterations": 17,
+   "seconds": 3074,
+   "finished_at": 3107
+  },
+  "11": {
+   "outcome": "no_patch",
+   "evaluations": 1,
+   "iterations": 93,
+   "seconds": 2738,
+   "finished_at": 2774
+  },
+  "12": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 26,
+   "seconds": 1521,
+   "finished_at": 1560
+  },
+  "13": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 31,
+   "seconds": 407,
+   "finished_at": 449
+  },
+  "14": {
+   "outcome": "no_patch",
+   "evaluations": 1,
+   "iterations": 40,
+   "seconds": 2298,
+   "finished_at": 2343
+  },
+  "15": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 30,
+   "seconds": 1544,
+   "finished_at": 1592
+  },
+  "16": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 66,
+   "seconds": 2245,
+   "finished_at": 2296
+  },
+  "17": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 80,
+   "seconds": 2520,
+   "finished_at": 2574
+  },
+  "19": {
+   "outcome": "passed",
+   "evaluations": 2,
+   "iterations": 52,
+   "seconds": 3712,
+   "finished_at": 3772
+  },
+  "20": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 41,
+   "seconds": 3048,
+   "finished_at": 3111
+  },
+  "22": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 67,
+   "seconds": 2542,
+   "finished_at": 2611
+  },
+  "24": {
+   "outcome": "passed",
+   "evaluations": 1,
+   "iterations": 21,
+   "seconds": 1863,
+   "finished_at": 1938
+  }
+ }
+}

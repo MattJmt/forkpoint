@@ -1,0 +1,367 @@
+diff --git a/src/components/views/rooms/MessageComposer.tsx b/src/components/views/rooms/MessageComposer.tsx
+index 152c592a02..697ea12314 100644
+--- a/src/components/views/rooms/MessageComposer.tsx
++++ b/src/components/views/rooms/MessageComposer.tsx
+@@ -54,7 +54,7 @@ import { ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
+ import { isLocalRoom } from '../../../utils/localRoom/isLocalRoom';
+ import { Features } from '../../../settings/Settings';
+ import { VoiceMessageRecording } from '../../../audio/VoiceMessageRecording';
+-import { VoiceBroadcastRecordingsStore } from '../../../voice-broadcast';
++import { VoiceBroadcastRecordingsStore, VoiceBroadcastPlaybacksStore } from '../../../voice-broadcast';
+ import { SendWysiwygComposer, sendMessage } from './wysiwyg_composer/';
+ import { MatrixClientProps, withMatrixClientHOC } from '../../../contexts/MatrixClientContext';
+ import { htmlToPlainText } from '../../../utils/room/htmlToPlaintext';
+@@ -584,6 +584,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
+                                     setUpVoiceBroadcastPreRecording(
+                                         this.props.room,
+                                         MatrixClientPeg.get(),
++                                        VoiceBroadcastPlaybacksStore.instance(),
+                                         VoiceBroadcastRecordingsStore.instance(),
+                                         SdkContextClass.instance.voiceBroadcastPreRecordingStore,
+                                     );
+diff --git a/src/components/views/voip/PipView.tsx b/src/components/views/voip/PipView.tsx
+index 27f7798f11..40a59710d4 100644
+--- a/src/components/views/voip/PipView.tsx
++++ b/src/components/views/voip/PipView.tsx
+@@ -367,14 +367,14 @@ class PipView extends React.Component<IProps, IState> {
+         const pipMode = true;
+         let pipContent: CreatePipChildren | null = null;
+ 
+-        if (this.props.voiceBroadcastPreRecording) {
+-            pipContent = this.createVoiceBroadcastPreRecordingPipContent(this.props.voiceBroadcastPreRecording);
+-        }
+-
+         if (this.props.voiceBroadcastPlayback) {
+             pipContent = this.createVoiceBroadcastPlaybackPipContent(this.props.voiceBroadcastPlayback);
+         }
+ 
++        if (this.props.voiceBroadcastPreRecording) {
++            pipContent = this.createVoiceBroadcastPreRecordingPipContent(this.props.voiceBroadcastPreRecording);
++        }
++
+         if (this.props.voiceBroadcastRecording) {
+             pipContent = this.createVoiceBroadcastRecordingPipContent(this.props.voiceBroadcastRecording);
+         }
+diff --git a/src/voice-broadcast/models/VoiceBroadcastPreRecording.ts b/src/voice-broadcast/models/VoiceBroadcastPreRecording.ts
+index f1e956c600..7082ecbbfe 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastPreRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastPreRecording.ts
+@@ -19,6 +19,7 @@ import { TypedEventEmitter } from "matrix-js-sdk/src/models/typed-event-emitter"
+ 
+ import { IDestroyable } from "../../utils/IDestroyable";
+ import { VoiceBroadcastRecordingsStore } from "../stores/VoiceBroadcastRecordingsStore";
++import { VoiceBroadcastPlaybacksStore } from "../stores/VoiceBroadcastPlaybacksStore";
+ import { startNewVoiceBroadcastRecording } from "../utils/startNewVoiceBroadcastRecording";
+ 
+ type VoiceBroadcastPreRecordingEvent = "dismiss";
+@@ -34,6 +35,7 @@ export class VoiceBroadcastPreRecording
+         public room: Room,
+         public sender: RoomMember,
+         private client: MatrixClient,
++        private playbacksStore: VoiceBroadcastPlaybacksStore,
+         private recordingsStore: VoiceBroadcastRecordingsStore,
+     ) {
+         super();
+@@ -43,6 +45,7 @@ export class VoiceBroadcastPreRecording
+         await startNewVoiceBroadcastRecording(
+             this.room,
+             this.client,
++            this.playbacksStore,
+             this.recordingsStore,
+         );
+         this.emit("dismiss", this);
+diff --git a/src/voice-broadcast/utils/setUpVoiceBroadcastPreRecording.ts b/src/voice-broadcast/utils/setUpVoiceBroadcastPreRecording.ts
+index 8bd211f612..826e6b96ce 100644
+--- a/src/voice-broadcast/utils/setUpVoiceBroadcastPreRecording.ts
++++ b/src/voice-broadcast/utils/setUpVoiceBroadcastPreRecording.ts
+@@ -21,11 +21,13 @@ import {
+     VoiceBroadcastPreRecording,
+     VoiceBroadcastPreRecordingStore,
+     VoiceBroadcastRecordingsStore,
++    VoiceBroadcastPlaybacksStore,
+ } from "..";
+ 
+ export const setUpVoiceBroadcastPreRecording = (
+     room: Room,
+     client: MatrixClient,
++    playbacksStore: VoiceBroadcastPlaybacksStore,
+     recordingsStore: VoiceBroadcastRecordingsStore,
+     preRecordingStore: VoiceBroadcastPreRecordingStore,
+ ): VoiceBroadcastPreRecording | null => {
+@@ -33,13 +35,20 @@ export const setUpVoiceBroadcastPreRecording = (
+         return null;
+     }
+ 
++    // Stop any active playback before starting pre-recording
++    const currentPlayback = playbacksStore.getCurrent();
++    if (currentPlayback) {
++        currentPlayback.pause();
++        playbacksStore.clearCurrent();
++    }
++
+     const userId = client.getUserId();
+     if (!userId) return null;
+ 
+     const sender = room.getMember(userId);
+     if (!sender) return null;
+ 
+-    const preRecording = new VoiceBroadcastPreRecording(room, sender, client, recordingsStore);
++    const preRecording = new VoiceBroadcastPreRecording(room, sender, client, playbacksStore, recordingsStore);
+     preRecordingStore.setCurrent(preRecording);
+     return preRecording;
+ };
+diff --git a/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts b/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts
+index ae4e40c4a3..b36bcbee8d 100644
+--- a/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts
+@@ -23,6 +23,7 @@ import {
+     VoiceBroadcastInfoState,
+     VoiceBroadcastRecordingsStore,
+     VoiceBroadcastRecording,
++    VoiceBroadcastPlaybacksStore,
+     getChunkLength,
+ } from "..";
+ import { checkVoiceBroadcastPreConditions } from "./checkVoiceBroadcastPreConditions";
+@@ -86,8 +87,16 @@ const startBroadcast = async (
+ export const startNewVoiceBroadcastRecording = async (
+     room: Room,
+     client: MatrixClient,
++    playbacksStore: VoiceBroadcastPlaybacksStore,
+     recordingsStore: VoiceBroadcastRecordingsStore,
+ ): Promise<VoiceBroadcastRecording | null> => {
++    // Stop any active playback before starting broadcast
++    const currentPlayback = playbacksStore.getCurrent();
++    if (currentPlayback) {
++        currentPlayback.pause();
++        playbacksStore.clearCurrent();
++    }
++
+     if (!checkVoiceBroadcastPreConditions(room, client, recordingsStore)) {
+         return null;
+     }
+diff --git a/test/voice-broadcast/models/VoiceBroadcastPreRecording-test.ts b/test/voice-broadcast/models/VoiceBroadcastPreRecording-test.ts
+index 3a9fc11065..5093d17940 100644
+--- a/test/voice-broadcast/models/VoiceBroadcastPreRecording-test.ts
++++ b/test/voice-broadcast/models/VoiceBroadcastPreRecording-test.ts
+@@ -20,6 +20,7 @@ import {
+     startNewVoiceBroadcastRecording,
+     VoiceBroadcastPreRecording,
+     VoiceBroadcastRecordingsStore,
++    VoiceBroadcastPlaybacksStore,
+ } from "../../../src/voice-broadcast";
+ import { stubClient } from "../../test-utils";
+ 
+@@ -31,6 +32,7 @@ describe("VoiceBroadcastPreRecording", () => {
+     let room: Room;
+     let sender: RoomMember;
+     let recordingsStore: VoiceBroadcastRecordingsStore;
++    let playbacksStore: VoiceBroadcastPlaybacksStore;
+     let preRecording: VoiceBroadcastPreRecording;
+     let onDismiss: (voiceBroadcastPreRecording: VoiceBroadcastPreRecording) => void;
+ 
+@@ -39,11 +41,12 @@ describe("VoiceBroadcastPreRecording", () => {
+         room = new Room(roomId, client, client.getUserId() || "");
+         sender = new RoomMember(roomId, client.getUserId() || "");
+         recordingsStore = new VoiceBroadcastRecordingsStore();
++        playbacksStore = new VoiceBroadcastPlaybacksStore();
+     });
+ 
+     beforeEach(() => {
+         onDismiss = jest.fn();
+-        preRecording = new VoiceBroadcastPreRecording(room, sender, client, recordingsStore);
++        preRecording = new VoiceBroadcastPreRecording(room, sender, client, playbacksStore, recordingsStore);
+         preRecording.on("dismiss", onDismiss);
+     });
+ 
+@@ -56,6 +59,7 @@ describe("VoiceBroadcastPreRecording", () => {
+             expect(startNewVoiceBroadcastRecording).toHaveBeenCalledWith(
+                 room,
+                 client,
++                playbacksStore,
+                 recordingsStore,
+             );
+         });
+diff --git a/test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts b/test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts
+index 0b05d26912..4430c98c51 100644
+--- a/test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts
++++ b/test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts
+@@ -22,6 +22,7 @@ import {
+     VoiceBroadcastPreRecording,
+     VoiceBroadcastPreRecordingStore,
+     VoiceBroadcastRecordingsStore,
++    VoiceBroadcastPlaybacksStore,
+ } from "../../../src/voice-broadcast";
+ import { setUpVoiceBroadcastPreRecording } from "../../../src/voice-broadcast/utils/setUpVoiceBroadcastPreRecording";
+ import { mkRoomMemberJoinEvent, stubClient } from "../../test-utils";
+@@ -35,10 +36,11 @@ describe("setUpVoiceBroadcastPreRecording", () => {
+     let room: Room;
+     let preRecordingStore: VoiceBroadcastPreRecordingStore;
+     let recordingsStore: VoiceBroadcastRecordingsStore;
++    let playbacksStore: VoiceBroadcastPlaybacksStore;
+ 
+     const itShouldReturnNull = () => {
+         it("should return null", () => {
+-            expect(setUpVoiceBroadcastPreRecording(room, client, recordingsStore, preRecordingStore)).toBeNull();
++            expect(setUpVoiceBroadcastPreRecording(room, client, playbacksStore, recordingsStore, preRecordingStore)).toBeNull();
+             expect(checkVoiceBroadcastPreConditions).toHaveBeenCalledWith(room, client, recordingsStore);
+         });
+     };
+@@ -53,6 +55,7 @@ describe("setUpVoiceBroadcastPreRecording", () => {
+         room = new Room(roomId, client, userId);
+         preRecordingStore = new VoiceBroadcastPreRecordingStore();
+         recordingsStore = new VoiceBroadcastRecordingsStore();
++        playbacksStore = new VoiceBroadcastPlaybacksStore();
+     });
+ 
+     describe("when the preconditions fail", () => {
+@@ -93,10 +96,29 @@ describe("setUpVoiceBroadcastPreRecording", () => {
+             });
+ 
+             it("should create a voice broadcast pre-recording", () => {
+-                const result = setUpVoiceBroadcastPreRecording(room, client, recordingsStore, preRecordingStore);
++                const result = setUpVoiceBroadcastPreRecording(room, client, playbacksStore, recordingsStore, preRecordingStore);
+                 expect(checkVoiceBroadcastPreConditions).toHaveBeenCalledWith(room, client, recordingsStore);
+                 expect(result).toBeInstanceOf(VoiceBroadcastPreRecording);
+             });
++
++            describe("when there is an active playback", () => {
++                let mockPlayback: { pause: jest.Mock; stop: jest.Mock };
++
++                beforeEach(() => {
++                    mockPlayback = { pause: jest.fn(), stop: jest.fn() };
++                    mocked(playbacksStore.getCurrent).mockReturnValue(mockPlayback as any);
++                });
++
++                it("should pause the current playback", () => {
++                    setUpVoiceBroadcastPreRecording(room, client, playbacksStore, recordingsStore, preRecordingStore);
++                    expect(mockPlayback.pause).toHaveBeenCalled();
++                });
++
++                it("should clear the current playback", () => {
++                    setUpVoiceBroadcastPreRecording(room, client, playbacksStore, recordingsStore, preRecordingStore);
++                    expect(playbacksStore.clearCurrent).toHaveBeenCalled();
++                });
++            });
+         });
+     });
+ });
+diff --git a/test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts b/test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts
+index 1873a4b513..cc93a6fe66 100644
+--- a/test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts
++++ b/test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts
+@@ -24,6 +24,7 @@ import {
+     VoiceBroadcastInfoState,
+     VoiceBroadcastRecordingsStore,
+     VoiceBroadcastRecording,
++    VoiceBroadcastPlaybacksStore,
+ } from "../../../src/voice-broadcast";
+ import { mkEvent, stubClient } from "../../test-utils";
+ import { mkVoiceBroadcastInfoStateEvent } from "./test-utils";
+@@ -39,6 +40,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+     const otherUserId = "@other:example.com";
+     let client: MatrixClient;
+     let recordingsStore: VoiceBroadcastRecordingsStore;
++    let playbacksStore: VoiceBroadcastPlaybacksStore;
+     let room: Room;
+     let infoEvent: MatrixEvent;
+     let otherEvent: MatrixEvent;
+@@ -70,6 +72,11 @@ describe("startNewVoiceBroadcastRecording", () => {
+             getCurrent: jest.fn(),
+         } as unknown as VoiceBroadcastRecordingsStore;
+ 
++        playbacksStore = {
++            getCurrent: jest.fn(),
++            clearCurrent: jest.fn(),
++        } as unknown as VoiceBroadcastPlaybacksStore;
++
+         infoEvent = mkVoiceBroadcastInfoStateEvent(
+             roomId,
+             VoiceBroadcastInfoState.Started,
+@@ -121,7 +128,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+                     }, 0);
+                     return { event_id: infoEvent.getId() };
+                 });
+-                const recording = await startNewVoiceBroadcastRecording(room, client, recordingsStore);
++                const recording = await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
+ 
+                 expect(client.sendStateEvent).toHaveBeenCalledWith(
+                     roomId,
+@@ -144,7 +151,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+                     new VoiceBroadcastRecording(infoEvent, client),
+                 );
+ 
+-                result = await startNewVoiceBroadcastRecording(room, client, recordingsStore);
++                result = await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
+             });
+ 
+             it("should not start a voice broadcast", () => {
+@@ -167,7 +174,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+                     ),
+                 ]);
+ 
+-                result = await startNewVoiceBroadcastRecording(room, client, recordingsStore);
++                result = await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
+             });
+ 
+             it("should not start a voice broadcast", () => {
+@@ -190,7 +197,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+                     ),
+                 ]);
+ 
+-                result = await startNewVoiceBroadcastRecording(room, client, recordingsStore);
++                result = await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
+             });
+ 
+             it("should not start a voice broadcast", () => {
+@@ -206,7 +213,7 @@ describe("startNewVoiceBroadcastRecording", () => {
+     describe("when the current user is not allowed to send voice broadcast info state events", () => {
+         beforeEach(async () => {
+             mocked(room.currentState.maySendStateEvent).mockReturnValue(false);
+-            result = await startNewVoiceBroadcastRecording(room, client, recordingsStore);
++            result = await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
+         });
+ 
+         it("should not start a voice broadcast", () => {
+@@ -217,4 +224,42 @@ describe("startNewVoiceBroadcastRecording", () => {
+             expect(Modal.createDialog).toMatchSnapshot();
+         });
+     });
++
++    describe("when there is an active playback", () => {
++        let mockPlayback: { pause: jest.Mock };
++
++        beforeEach(() => {
++            mocked(room.currentState.maySendStateEvent).mockReturnValue(true);
++            mockPlayback = { pause: jest.fn() };
++            mocked(playbacksStore.getCurrent).mockReturnValue(mockPlayback as any);
++        });
++
++        it("should pause the current playback", async () => {
++            mocked(client.sendStateEvent).mockImplementation(async (
++                _roomId: string,
++                _eventType: string,
++                _content: any,
++                _stateKey = "",
++            ) => {
++                room.currentState.setStateEvents([infoEvent]);
++                return { event_id: infoEvent.getId() };
++            });
++            await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
++            expect(mockPlayback.pause).toHaveBeenCalled();
++        });
++
++        it("should clear the current playback", async () => {
++            mocked(client.sendStateEvent).mockImplementation(async (
++                _roomId: string,
++                _eventType: string,
++                _content: any,
++                _stateKey = "",
++            ) => {
++                room.currentState.setStateEvents([infoEvent]);
++                return { event_id: infoEvent.getId() };
++            });
++            await startNewVoiceBroadcastRecording(room, client, playbacksStore, recordingsStore);
++            expect(playbacksStore.clearCurrent).toHaveBeenCalled();
++        });
++    });
+ });

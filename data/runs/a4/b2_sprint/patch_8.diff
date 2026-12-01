@@ -1,0 +1,190 @@
+diff --git a/oval/util.go b/oval/util.go
+index b289c98..f5ea236 100644
+--- a/oval/util.go
++++ b/oval/util.go
+@@ -380,6 +380,12 @@ func getDefsByPackNameFromOvalDB(r *models.ScanResult, driver ovaldb.DB) (relate
+ var modularVersionPattern = regexp.MustCompile(`.+\.module(?:\+el|_f)\d{1,2}.*`)
+ 
+ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release string, running models.Kernel, enabledMods []string) (affected, notFixedYet bool, fixState, fixedIn string, err error) {
++	// Alpine: if the request is for a binary package (isSrcPack==false), it is never affected
++	// regardless of the contents of def.AffectedPacks.
++	if family == constant.Alpine && !req.isSrcPack {
++		return false, false, "", "", nil
++	}
++
+ 	if family == constant.Amazon && release == "2" {
+ 		if def.Advisory.AffectedRepository == "" {
+ 			def.Advisory.AffectedRepository = "amzn2-core"
+@@ -394,6 +400,11 @@ func isOvalDefAffected(def ovalmodels.Definition, req request, family, release s
+ 			continue
+ 		}
+ 
++		// Alpine source package: match by name, return affected with the version as fixedIn
++		if family == constant.Alpine && req.isSrcPack {
++			return true, false, "", ovalPack.Version, nil
++		}
++
+ 		switch family {
+ 		case constant.Oracle, constant.Amazon, constant.Fedora:
+ 			if ovalPack.Arch == "" {
+diff --git a/scanner/alpine.go b/scanner/alpine.go
+index 9c8a030..262f07f 100644
+--- a/scanner/alpine.go
++++ b/scanner/alpine.go
+@@ -2,6 +2,7 @@ package scanner
+ 
+ import (
+ 	"bufio"
++	"regexp"
+ 	"strings"
+ 
+ 	"github.com/future-architect/vuls/config"
+@@ -135,8 +136,7 @@ func (o *alpine) scanInstalledPackages() (models.Packages, error) {
+ }
+ 
+ func (o *alpine) parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error) {
+-	installedPackages, err := o.parseApkInfo(stdout)
+-	return installedPackages, nil, err
++	return parseApkInstalledList(stdout)
+ }
+ 
+ func (o *alpine) parseApkInfo(stdout string) (models.Packages, error) {
+@@ -188,3 +188,138 @@ func (o *alpine) parseApkVersion(stdout string) (models.Packages, error) {
+ 	}
+ 	return packs, nil
+ }
++
++// parseApkInstalledList parses `apk list --installed` output.
++// Each line has the shape: <name>-<version> <arch> {<origin>} (<license>) [installed]
++func parseApkInstalledList(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPkgs := models.SrcPackages{}
++	originSeen := map[string]bool{}
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	// Pattern: name-version arch {origin} (license) [installed]
++	re := regexp.MustCompile(`^([^\s-]+(?:-[^\s-]+)*)-([^\s]+)\s+(\S+)\s+\{([^}]+)\}\s+\([^)]+\)\s+\[installed\]$`)
++	for scanner.Scan() {
++		line := scanner.Text()
++		m := re.FindStringSubmatch(line)
++		if m == nil {
++			// Skip lines that don't match (e.g. WARNING: lines)
++			continue
++		}
++		name := m[1]
++		version := m[2]
++		arch := m[3]
++		origin := m[4]
++
++		packs[name] = models.Package{
++			Name:    name,
++			Version: version,
++			Arch:    arch,
++		}
++
++		if !originSeen[origin] {
++			originSeen[origin] = true
++			srcPkgs[origin] = models.SrcPackage{
++				Name:        origin,
++				Version:     version,
++				BinaryNames: []string{},
++			}
++		} else {
++			src := srcPkgs[origin]
++			src.Version = version
++			srcPkgs[origin] = src
++		}
++		src := srcPkgs[origin]
++		src.BinaryNames = append(src.BinaryNames, name)
++		srcPkgs[origin] = src
++	}
++	return packs, srcPkgs, scanner.Err()
++}
++
++// parseApkIndex parses APKINDEX output.
++// Records are separated by blank lines, with P: name, V: version, A: arch, o: origin.
++func parseApkIndex(stdout string) (models.Packages, models.SrcPackages, error) {
++	packs := models.Packages{}
++	srcPkgs := models.SrcPackages{}
++	type record struct {
++		packName string
++		version  string
++		arch     string
++		origin   string
++	}
++	var records []record
++
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	var cur record
++	for scanner.Scan() {
++		line := strings.TrimSpace(scanner.Text())
++		if line == "" {
++			if cur.packName != "" {
++				records = append(records, cur)
++			}
++			cur = record{}
++			continue
++		}
++		if strings.HasPrefix(line, "P:") {
++			cur.packName = strings.TrimSpace(strings.TrimPrefix(line, "P:"))
++		} else if strings.HasPrefix(line, "V:") {
++			cur.version = strings.TrimSpace(strings.TrimPrefix(line, "V:"))
++		} else if strings.HasPrefix(line, "A:") {
++			cur.arch = strings.TrimSpace(strings.TrimPrefix(line, "A:"))
++		} else if strings.HasPrefix(line, "o:") {
++			cur.origin = strings.TrimSpace(strings.TrimPrefix(line, "o:"))
++		}
++	}
++	if cur.packName != "" {
++		records = append(records, cur)
++	}
++
++	originSeen := map[string]bool{}
++	for _, r := range records {
++		packs[r.packName] = models.Package{
++			Name:    r.packName,
++			Version: r.version,
++			Arch:    r.arch,
++		}
++		if r.origin != "" {
++			if !originSeen[r.origin] {
++				originSeen[r.origin] = true
++				srcPkgs[r.origin] = models.SrcPackage{
++					Name:        r.origin,
++					Version:     r.version,
++					BinaryNames: []string{},
++				}
++			} else {
++				src := srcPkgs[r.origin]
++				src.Version = r.version
++				srcPkgs[r.origin] = src
++			}
++			src := srcPkgs[r.origin]
++			src.BinaryNames = append(src.BinaryNames, r.packName)
++			srcPkgs[r.origin] = src
++		}
++	}
++	return packs, srcPkgs, nil
++}
++
++// parseApkUpgradableList parses `apk list --upgradable` output.
++// Each line has the shape: <name>-<newversion> <arch> {<origin>} (<license>) [upgradable from: <name>-<oldversion>]
++func parseApkUpgradableList(stdout string) (models.Packages, error) {
++	packs := models.Packages{}
++	scanner := bufio.NewScanner(strings.NewReader(stdout))
++	re := regexp.MustCompile(`^([^\s-]+(?:-[^\s-]+)*)-([^\s]+)\s+(\S+)\s+\{[^}]*\}\s+\([^)]*\)\s+\[upgradable from: [^\]]*\]$`)
++	for scanner.Scan() {
++		line := scanner.Text()
++		m := re.FindStringSubmatch(line)
++		if m == nil {
++			// Skip non-matching lines (e.g. WARNING: lines)
++			continue
++		}
++		name := m[1]
++		newVersion := m[2]
++		packs[name] = models.Package{
++			Name:       name,
++			NewVersion: newVersion,
++		}
++	}
++	return packs, scanner.Err()
++}

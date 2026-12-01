@@ -1,0 +1,538 @@
+diff --git a/src/voice-broadcast/components/VoiceBroadcastBody.tsx b/src/voice-broadcast/components/VoiceBroadcastBody.tsx
+index 40bbbd1768..95859e9e67 100644
+--- a/src/voice-broadcast/components/VoiceBroadcastBody.tsx
++++ b/src/voice-broadcast/components/VoiceBroadcastBody.tsx
+@@ -14,10 +14,17 @@ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+ 
+-import React from "react";
++import React, { useCallback, useEffect, useState } from "react";
+ import { MatrixEvent, RelationType } from "matrix-js-sdk/src/matrix";
+ 
+-import { VoiceBroadcastInfoEventType, VoiceBroadcastInfoState, VoiceBroadcastRecordingBody } from "..";
++import {
++    VoiceBroadcastInfoEventContent,
++    VoiceBroadcastInfoEventType,
++    VoiceBroadcastInfoState,
++    VoiceBroadcastRecordingBody,
++    VoiceBroadcastRecordingEvent,
++    VoiceBroadcastRecordingsStore,
++} from "..";
+ import { IBodyProps } from "../../components/views/messages/IBodyProps";
+ import { MatrixClientPeg } from "../../MatrixClientPeg";
+ 
+@@ -30,41 +37,78 @@ export const VoiceBroadcastBody: React.FC<IBodyProps> = ({
+     mxEvent,
+ }) => {
+     const client = MatrixClientPeg.get();
+-    const relations = getRelationsForEvent?.(
+-        mxEvent.getId(),
+-        RelationType.Reference,
+-        VoiceBroadcastInfoEventType,
+-    );
+-    const relatedEvents = relations?.getRelations();
+-    const live = !relatedEvents?.find((event: MatrixEvent) => {
+-        return event.getContent()?.state === VoiceBroadcastInfoState.Stopped;
+-    });
++    const store = VoiceBroadcastRecordingsStore.instance();
+ 
+-    const stopVoiceBroadcast = () => {
+-        if (!live) return;
++    const roomId = mxEvent.getRoomId();
++    const senderId = mxEvent.getSender();
++    const room = client?.getRoom(roomId);
++    const sender = mxEvent.sender;
+ 
+-        client.sendStateEvent(
+-            mxEvent.getRoomId(),
++    // Resolve the recording from the store using the info event
++    const infoEvent = client
++        ?.getRoom(roomId)
++        ?.currentState
++        .getStateEvents(VoiceBroadcastInfoEventType, senderId) as MatrixEvent | null;
++
++    const recording = infoEvent ? store.getByInfoEvent(infoEvent, client) : null;
++
++    // Determine live state: prefer store-based, fall back to relations-based lookup
++    const [live, setLive] = useState(() => {
++        if (recording) {
++            return recording.state === VoiceBroadcastInfoState.Started;
++        }
++        // Fall back to the old relations-based approach for backward compatibility
++        const relations = getRelationsForEvent?.(
++            mxEvent.getId(),
++            RelationType.Reference,
+             VoiceBroadcastInfoEventType,
+-            {
+-                state: VoiceBroadcastInfoState.Stopped,
+-                ["m.relates_to"]: {
+-                    rel_type: RelationType.Reference,
+-                    event_id: mxEvent.getId(),
+-                },
+-            },
+-            client.getUserId(),
+         );
+-    };
++        const relatedEvents = relations?.getRelations();
++        if (!relatedEvents) return true;
++        return !relatedEvents.find((event: MatrixEvent) => {
++            return event.getContent<VoiceBroadcastInfoEventContent>()?.state === VoiceBroadcastInfoState.Stopped;
++        });
++    });
+ 
+-    const room = client.getRoom(mxEvent.getRoomId());
+-    const senderId = mxEvent.getSender();
+-    const sender = mxEvent.sender;
+-    return <VoiceBroadcastRecordingBody
+-        onClick={stopVoiceBroadcast}
+-        live={live}
+-        member={sender}
+-        userId={senderId}
+-        title={`${sender?.name ?? senderId} • ${room.name}`}
+-    />;
++    useEffect(() => {
++        if (recording) {
++            recording.on(VoiceBroadcastRecordingEvent.StateChanged, (newState: VoiceBroadcastInfoState) => {
++                setLive(newState === VoiceBroadcastInfoState.Started);
++            });
++        }
++    }, [recording]);
++
++    const stopVoiceBroadcast = useCallback(() => {
++        if (live) {
++            if (recording) {
++                recording.stop();
++            } else {
++                // Fallback for backward compatibility
++                client?.sendStateEvent(
++                    roomId,
++                    VoiceBroadcastInfoEventType,
++                    {
++                        state: VoiceBroadcastInfoState.Stopped,
++                        ["m.relates_to"]: {
++                            rel_type: RelationType.Reference,
++                            event_id: mxEvent.getId(),
++                        },
++                    },
++                    client.getUserId(),
++                );
++            }
++        }
++    }, [recording, live, client, roomId, mxEvent]);
++
++    const title = `${sender?.name ?? senderId} • ${room?.name ?? ""}`;
++
++    return (
++        <VoiceBroadcastRecordingBody
++            onClick={stopVoiceBroadcast}
++            live={live}
++            member={sender}
++            userId={senderId}
++            title={title}
++        />
++    );
+ };
+diff --git a/src/voice-broadcast/index.ts b/src/voice-broadcast/index.ts
+index 8f6312a775..13ec56cf81 100644
+--- a/src/voice-broadcast/index.ts
++++ b/src/voice-broadcast/index.ts
+@@ -22,6 +22,8 @@ limitations under the License.
+ import { RelationType } from "matrix-js-sdk/src/matrix";
+ 
+ export * from "./components";
++export * from "./models";
++export * from "./stores";
+ export * from "./utils";
+ 
+ export const VoiceBroadcastInfoEventType = "io.element.voice_broadcast_info";
+@@ -35,7 +37,7 @@ export enum VoiceBroadcastInfoState {
+ 
+ export interface VoiceBroadcastInfoEventContent {
+     state: VoiceBroadcastInfoState;
+-    chunk_length: number;
++    chunk_length?: number;
+     ["m.relates_to"]?: {
+         rel_type: RelationType;
+         event_id: string;
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+new file mode 100644
+index 0000000000..dbdd4e91e0
+--- /dev/null
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -0,0 +1,124 @@
++/*
++Copyright 2022 The Matrix.org Foundation C.I.C.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++import { MatrixClient, MatrixEvent, RelationType } from "matrix-js-sdk/src/matrix";
++import { TypedEventEmitter } from "matrix-js-sdk/src/models/typed-event-emitter";
++
++import { VoiceBroadcastInfoEventContent, VoiceBroadcastInfoEventType, VoiceBroadcastInfoState } from "..";
++
++export enum VoiceBroadcastRecordingEvent {
++    StateChanged = "StateChanged",
++}
++
++export type VoiceBroadcastRecordingEventHandlerMap = {
++    [VoiceBroadcastRecordingEvent.StateChanged]: (state: VoiceBroadcastInfoState) => void;
++};
++
++/**
++ * Represents a single voice broadcast recording, manages its state,
++ * sends stop events, and emits state change notifications.
++ */
++export class VoiceBroadcastRecording extends TypedEventEmitter<
++    VoiceBroadcastRecordingEvent,
++    VoiceBroadcastRecordingEventHandlerMap
++> {
++    private _state: VoiceBroadcastInfoState;
++    private readonly _infoEvent: MatrixEvent;
++    private readonly _client: MatrixClient;
++
++    /**
++     * @param infoEvent The MatrixEvent representing the broadcast info event.
++     * @param client The MatrixClient used for sending events.
++     */
++    constructor(infoEvent: MatrixEvent, client: MatrixClient) {
++        super();
++        this._infoEvent = infoEvent;
++        this._client = client;
++        this._state = this.determineInitialState();
++    }
++
++    /**
++     * Returns the current state of the broadcast recording.
++     */
++    public get state(): VoiceBroadcastInfoState {
++        return this._state;
++    }
++
++    /**
++     * Returns the source info event.
++     */
++    public get infoEvent(): MatrixEvent {
++        return this._infoEvent;
++    }
++
++    /**
++     * Determine the initial state by checking related stopped events.
++     */
++    private determineInitialState(): VoiceBroadcastInfoState {
++        try {
++            const room = this._client.getRoom(this._infoEvent.getRoomId());
++            if (!room) return VoiceBroadcastInfoState.Started;
++
++            const timelineSet = room.getUnfilteredTimelineSet();
++            if (!timelineSet) return VoiceBroadcastInfoState.Started;
++
++            const relations = timelineSet.relations;
++            if (!relations) return VoiceBroadcastInfoState.Started;
++
++            const childEvents = relations.getChildEventsForEvent(
++                this._infoEvent.getId(),
++                RelationType.Reference,
++                VoiceBroadcastInfoEventType,
++            );
++            if (!childEvents) return VoiceBroadcastInfoState.Started;
++
++            const relatedEvents = childEvents.getRelations();
++            const stoppedEvent = relatedEvents.find((event: MatrixEvent) => {
++                const content = event.getContent<VoiceBroadcastInfoEventContent>();
++                return content?.state === VoiceBroadcastInfoState.Stopped;
++            });
++
++            return stoppedEvent ? VoiceBroadcastInfoState.Stopped : VoiceBroadcastInfoState.Started;
++        } catch {
++            return VoiceBroadcastInfoState.Started;
++        }
++    }
++
++    /**
++     * Sends a stop state event to the room referencing the original info event,
++     * and updates the internal state to stopped.
++     */
++    public async stop(): Promise<void> {
++        this._state = VoiceBroadcastInfoState.Stopped;
++        this.emit(VoiceBroadcastRecordingEvent.StateChanged, this._state);
++
++        const room = this._client.getRoom(this._infoEvent.getRoomId());
++        if (!room) return;
++
++        await this._client.sendStateEvent(
++            room.roomId,
++            VoiceBroadcastInfoEventType,
++            {
++                state: VoiceBroadcastInfoState.Stopped,
++                ["m.relates_to"]: {
++                    rel_type: RelationType.Reference,
++                    event_id: this._infoEvent.getId(),
++                },
++            },
++            this._client.getUserId(),
++        );
++    }
++}
+diff --git a/src/voice-broadcast/models/index.ts b/src/voice-broadcast/models/index.ts
+new file mode 100644
+index 0000000000..053c032156
+--- /dev/null
++++ b/src/voice-broadcast/models/index.ts
+@@ -0,0 +1,17 @@
++/*
++Copyright 2022 The Matrix.org Foundation C.I.C.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++export * from "./VoiceBroadcastRecording";
+diff --git a/src/voice-broadcast/stores/VoiceBroadcastRecordingsStore.ts b/src/voice-broadcast/stores/VoiceBroadcastRecordingsStore.ts
+new file mode 100644
+index 0000000000..a8bc51510d
+--- /dev/null
++++ b/src/voice-broadcast/stores/VoiceBroadcastRecordingsStore.ts
+@@ -0,0 +1,89 @@
++/*
++Copyright 2022 The Matrix.org Foundation C.I.C.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++import { MatrixClient, MatrixEvent } from "matrix-js-sdk/src/matrix";
++import { TypedEventEmitter } from "matrix-js-sdk/src/models/typed-event-emitter";
++
++import { VoiceBroadcastRecording } from "../models/VoiceBroadcastRecording";
++
++export enum VoiceBroadcastRecordingsStoreEvent {
++    CurrentChanged = "CurrentChanged",
++}
++
++export type VoiceBroadcastRecordingsStoreEventHandlerMap = {
++    [VoiceBroadcastRecordingsStoreEvent.CurrentChanged]: (current: VoiceBroadcastRecording) => void;
++};
++
++/**
++ * Singleton store for caching and tracking voice broadcast recordings by info event ID.
++ * Exposes the current recording and emits events on change.
++ */
++export class VoiceBroadcastRecordingsStore extends TypedEventEmitter<
++    VoiceBroadcastRecordingsStoreEvent,
++    VoiceBroadcastRecordingsStoreEventHandlerMap
++> {
++    private static _instance: VoiceBroadcastRecordingsStore;
++
++    private recordings = new Map<string, VoiceBroadcastRecording>();
++    private _current: VoiceBroadcastRecording | null = null;
++
++    /**
++     * Public constructor - new VoiceBroadcastRecordingsStore() is valid.
++     */
++    constructor() {
++        super();
++    }
++
++    /**
++     * Static method that returns the singleton instance of the store.
++     */
++    public static instance(): VoiceBroadcastRecordingsStore {
++        if (!VoiceBroadcastRecordingsStore._instance) {
++            VoiceBroadcastRecordingsStore._instance = new VoiceBroadcastRecordingsStore();
++        }
++        return VoiceBroadcastRecordingsStore._instance;
++    }
++
++    /**
++     * Returns the current recording being tracked by the store.
++     */
++    public get current(): VoiceBroadcastRecording | null {
++        return this._current;
++    }
++
++    /**
++     * Sets the current recording in the store and emits a CurrentChanged event.
++     */
++    public setCurrent(current: VoiceBroadcastRecording): void {
++        if (this._current === current) return;
++
++        this._current = current;
++        this.emit(VoiceBroadcastRecordingsStoreEvent.CurrentChanged, current);
++    }
++
++    /**
++     * Returns the cached recording for the given info event, or creates and caches a new one if not present.
++     */
++    public getByInfoEvent(infoEvent: MatrixEvent, client: MatrixClient): VoiceBroadcastRecording {
++        const eventId = infoEvent.getId();
++        if (this.recordings.has(eventId)) {
++            return this.recordings.get(eventId)!;
++        }
++        const recording = new VoiceBroadcastRecording(infoEvent, client);
++        this.recordings.set(eventId, recording);
++        return recording;
++    }
++}
+diff --git a/src/voice-broadcast/stores/index.ts b/src/voice-broadcast/stores/index.ts
+new file mode 100644
+index 0000000000..db63f1311e
+--- /dev/null
++++ b/src/voice-broadcast/stores/index.ts
+@@ -0,0 +1,17 @@
++/*
++Copyright 2022 The Matrix.org Foundation C.I.C.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++export * from "./VoiceBroadcastRecordingsStore";
+diff --git a/src/voice-broadcast/utils/index.ts b/src/voice-broadcast/utils/index.ts
+index 9fb93c73b1..8d93b5f425 100644
+--- a/src/voice-broadcast/utils/index.ts
++++ b/src/voice-broadcast/utils/index.ts
+@@ -15,3 +15,4 @@ limitations under the License.
+ */
+ 
+ export * from "./shouldDisplayAsVoiceBroadcastTile";
++export * from "./startNewVoiceBroadcastRecording";
+diff --git a/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts b/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts
+new file mode 100644
+index 0000000000..8745c3d8f4
+--- /dev/null
++++ b/src/voice-broadcast/utils/startNewVoiceBroadcastRecording.ts
+@@ -0,0 +1,95 @@
++/*
++Copyright 2022 The Matrix.org Foundation C.I.C.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++import { MatrixClient, MatrixEvent, RelationType } from "matrix-js-sdk/src/matrix";
++import { RoomStateEvent } from "matrix-js-sdk/src/models/room-state";
++
++import { VoiceBroadcastInfoEventContent, VoiceBroadcastInfoEventType } from "..";
++import { VoiceBroadcastRecording } from "../models/VoiceBroadcastRecording";
++import { VoiceBroadcastRecordingsStore, VoiceBroadcastRecordingsStoreEvent } from "../stores/VoiceBroadcastRecordingsStore";
++
++/**
++ * Starts a new voice broadcast by sending an initial state event,
++ * waits for the event to appear in room state, creates a VoiceBroadcastRecording,
++ * sets it as current in the store, and returns the recording.
++ *
++ * @param roomId The room ID to start the broadcast in.
++ * @param client The MatrixClient.
++ * @param recordingsStore The VoiceBroadcastRecordingsStore.
++ * @returns Promise resolving to the VoiceBroadcastRecording.
++ */
++export async function startNewVoiceBroadcastRecording(
++    roomId: string,
++    client: MatrixClient,
++    recordingsStore: VoiceBroadcastRecordingsStore,
++): Promise<VoiceBroadcastRecording> {
++    // Publish initial VoiceBroadcastInfoEventType state event
++    const sendPromise = client.sendStateEvent(
++        roomId,
++        VoiceBroadcastInfoEventType,
++        {
++            state: "running",
++        },
++        client.getUserId(),
++    );
++
++    // Wait for the info event to appear in the room's current state
++    const infoEvent = await new Promise<MatrixEvent>((resolve, reject) => {
++        const room = client.getRoom(roomId);
++        if (!room) {
++            reject(new Error("Room not found"));
++            return;
++        }
++
++        const checkState = () => {
++            const event = room.currentState.getStateEvents(
++                VoiceBroadcastInfoEventType,
++                client.getUserId(),
++            );
++            if (event) {
++                resolve(event);
++            }
++        };
++
++        // Check immediately
++        checkState();
++
++        // Subscribe to room state events
++        const handler = (_event: MatrixEvent): void => {
++            checkState();
++        };
++
++        room.on(RoomStateEvent.Events, handler);
++
++        // Also handle the send promise completing
++        sendPromise
++            .then(() => {
++                // Give a brief delay for the state update to be processed
++                setTimeout(() => {
++                    checkState();
++                }, 0);
++            })
++            .catch(reject);
++    });
++
++    // Create the recording
++    const recording = recordingsStore.getByInfoEvent(infoEvent, client);
++
++    // Set as current
++    recordingsStore.setCurrent(recording);
++
++    return recording;
++}

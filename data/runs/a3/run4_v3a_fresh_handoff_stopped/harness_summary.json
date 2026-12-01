@@ -1,0 +1,22 @@
+{
+ "model": "standard",
+ "retry_model": "expert",
+ "spend_usd": {
+  "standard": 0.1846,
+  "expert": 0.8081
+ },
+ "tasks": {
+  "3": {
+   "passed": false,
+   "evaluations": 2,
+   "iterations": 87,
+   "seconds": 820
+  },
+  "4": {
+   "passed": false,
+   "evaluations": 2,
+   "iterations": 115,
+   "seconds": 792
+  }
+ }
+}

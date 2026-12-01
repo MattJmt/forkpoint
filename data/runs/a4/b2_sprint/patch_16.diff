@@ -1,0 +1,151 @@
+diff --git a/qutebrowser/config/configdata.yml b/qutebrowser/config/configdata.yml
+index 34d8bec96..bb9d4d71a 100644
+--- a/qutebrowser/config/configdata.yml
++++ b/qutebrowser/config/configdata.yml
+@@ -311,6 +311,17 @@ qt.workarounds.remove_service_workers:
+     Note however that enabling this option *can lead to data loss* on some pages (as
+     Service Worker data isn't persisted) and will negatively impact start-up time.
+ 
++qt.workarounds.locale:
++  type: Bool
++  default: false
++  backend: QtWebEngine
++  desc: >-
++    Workaround for QtWebEngine 5.15.3 failing to start with region-specific locales.
++
++    When enabled, the locale is normalized to a known QtWebEngine locale that has a
++    matching `.pak` file, preventing Chromium's network service from crashing due to
++    a missing locale file.
++
+ ## auto_save
+ 
+ auto_save.interval:
+diff --git a/qutebrowser/config/qtargs.py b/qutebrowser/config/qtargs.py
+index b7b339f8d..5436a15c0 100644
+--- a/qutebrowser/config/qtargs.py
++++ b/qutebrowser/config/qtargs.py
+@@ -20,6 +20,7 @@
+ """Get arguments to pass to Qt."""
+ 
+ import os
++import pathlib
+ import sys
+ import argparse
+ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+@@ -27,6 +28,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+ from qutebrowser.config import config
+ from qutebrowser.misc import objects
+ from qutebrowser.utils import usertypes, qtutils, utils, log, version
++from PyQt5.QtCore import QLibraryInfo
+ 
+ 
+ _ENABLE_FEATURES = '--enable-features='
+@@ -325,3 +327,108 @@ def init_envvars() -> None:
+             del os.environ[var]
+         elif val is not None:
+             os.environ[var] = val
++
++
++def _get_locale_pak_path(locales_path: pathlib.Path, locale_name: str) -> pathlib.Path:
++    """Get the path to a locale .pak file in the given directory.
++
++    Args:
++        locales_path: Path to the qtwebengine_locales directory.
++        locale_name: The locale name (e.g. 'en-US').
++
++    Returns:
++        The pathlib.Path to the .pak file.
++    """
++    return locales_path / f'{locale_name}.pak'
++
++
++def _get_lang_override(
++        webengine_version: utils.VersionNumber,
++        locale_name: str,
++) -> Optional[str]:
++    """Get a lang override for QtWebEngine based on the locale.
++
++    This is a workaround for QtWebEngine 5.15.3 which crashes with certain
++    region-specific locales that don't have a matching .pak file.
++
++    Args:
++        webengine_version: The QtWebEngine version number.
++        locale_name: The BCP47 locale name (e.g. 'en-PH').
++
++    Returns:
++        The override locale name (e.g. 'en-US'), or None if no override is
++        needed.
++    """
++    # Only apply the workaround when explicitly enabled
++    if not config.val.qt.workarounds.locale:
++        return None
++
++    # Only applies to QtWebEngine 5.15.3 on Linux
++    if webengine_version != utils.VersionNumber(5, 15, 3):
++        return None
++
++    if not utils.is_linux:
++        return None
++
++    # Get the qtwebengine_locales directory
++    translations_path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
++    locales_path = pathlib.Path(translations_path) / 'qtwebengine_locales'
++
++    if not locales_path.is_dir():
++        log.init.debug(
++            f"QtWebEngine locales directory not found: {locales_path}")
++        return None
++
++    # Check if a .pak file already exists for the locale
++    pak_path = _get_locale_pak_path(locales_path, locale_name)
++    if pak_path.exists():
++        log.init.debug(
++            f".pak file already exists for {locale_name}: {pak_path}")
++        return None
++
++    # Compute the candidate override based on locale mappings
++    candidate = _compute_locale_candidate(locale_name)
++    log.init.debug(
++        f"Computed locale candidate {candidate} for {locale_name}")
++
++    # Check if the candidate has a .pak file
++    candidate_path = _get_locale_pak_path(locales_path, candidate)
++    if candidate_path.exists():
++        log.init.debug(
++            f"Using locale override {candidate} (pak file exists)")
++        return candidate
++
++    # Fallback to en-US
++    log.init.debug(
++        f"No pak file for candidate {candidate}, falling back to en-US")
++    return 'en-US'
++
++
++def _compute_locale_candidate(locale_name: str) -> str:
++    """Compute a locale candidate from a BCP47 locale name.
++
++    Args:
++        locale_name: The BCP47 locale name.
++
++    Returns:
++        The candidate locale name.
++    """
++    if locale_name in ('en', 'en-PH', 'en-LR'):
++        return 'en-US'
++    if locale_name.startswith('en-'):
++        return 'en-GB'
++    if locale_name.startswith('es-'):
++        return 'es-419'
++    if locale_name == 'pt':
++        return 'pt-BR'
++    if locale_name.startswith('pt-'):
++        return 'pt-PT'
++    if locale_name in ('zh-HK', 'zh-MO'):
++        return 'zh-TW'
++    if locale_name == 'zh' or locale_name.startswith('zh-'):
++        return 'zh-CN'
++
++    # For any other locale, use the language-only part
++    if '-' in locale_name:
++        return locale_name.split('-')[0]
++    return locale_name

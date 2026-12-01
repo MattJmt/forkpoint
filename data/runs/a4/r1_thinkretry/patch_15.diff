@@ -1,0 +1,389 @@
+diff --git a/qutebrowser/misc/elf.py b/qutebrowser/misc/elf.py
+new file mode 100644
+index 000000000..bb56b03b5
+--- /dev/null
++++ b/qutebrowser/misc/elf.py
+@@ -0,0 +1,301 @@
++# vim: ft=python fileencoding=utf-8 sts=4 sw=4 et:
++
++# Copyright 2014-2021 Florian Bruhin (The Compiler) <mail@qutebrowser.org>
++#
++# This file is part of qutebrowser.
++#
++# qutebrowser is free software: you can redistribute it and/or modify
++# it under the terms of the GNU General Public License as published by
++# the Free Software Foundation, either version 3 of the License, or
++# (at your option) any later version.
++#
++# qutebrowser is distributed in the hope that it will be useful,
++# but WITHOUT ANY WARRANTY; without even the implied warranty of
++# MERCHANTABILITY or FITNESS FOR THE PARTICULAR PURPOSE.  See the
++# GNU General Public License for more details.
++#
++# You should have received a copy of the GNU General Public License
++# along with qutebrowser.  If not, see <https://www.gnu.org/licenses/>.
++
++"""Simplistic ELF parser for reading version information from QtWebEngine library files."""
++
++import enum
++import dataclasses
++import struct
++from typing import IO
++
++
++class ParseError(Exception):
++    """Raised when an ELF file cannot be parsed."""
++
++
++class Bitness(enum.Enum):
++    """ELF file class: 32-bit or 64-bit."""
++
++    x32 = 1
++    x64 = 2
++
++
++class Endianness(enum.Enum):
++    """ELF file byte order.
++
++    Values match the ELF specification: 1=LSB, 2=MSB.
++    """
++
++    little = 1  # ELFDATA2LSB
++    big = 2  # ELFDATA2MSB
++
++
++# Magic bytes for ELF files
++_MAGIC = b'\x7fELF'
++
++
++@dataclasses.dataclass
++class Ident:
++    """ELF file identification header (first 16 bytes)."""
++
++    # e_ident members
++    magic: bytes  # EI_MAG: 4-byte magic
++    class_: Bitness  # EI_CLASS: file class (32/64 bit)
++    data: Endianness  # EI_DATA: data encoding (little/big endian)
++    version: int  # EI_VERSION: file version
++    osabi: int  # EI_OSABI: OS/ABI identification
++    abiversion: int  # EI_ABIVERSION: ABI version
++
++    _FORMAT = '<4sBBBBB7x'
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes]) -> 'Ident':
++        """Parse an ELF ident header from a file object.
++
++        Args:
++            fobj: Binary file object positioned at the start of an ELF file.
++
++        Returns:
++            An Ident instance.
++
++        Raises:
++            ParseError: If the file is not a valid ELF file or is truncated.
++        """
++        try:
++            raw = fobj.read(struct.calcsize(cls._FORMAT))
++            if len(raw) < struct.calcsize(cls._FORMAT):
++                raise ParseError("ELF Ident: file is truncated")
++
++            magic, class_byte, data_byte, version, osabi, abiversion = struct.unpack(
++                cls._FORMAT, raw)
++
++            if magic != _MAGIC:
++                raise ParseError(f"Invalid ELF magic: {magic!r}")
++
++            try:
++                elf_class = Bitness(class_byte)
++            except ValueError:
++                raise ParseError(f"Unknown ELF class: {class_byte}")
++
++            try:
++                elf_data = Endianness(data_byte)
++            except ValueError:
++                raise ParseError(f"Unknown ELF encoding: {data_byte}")
++
++            return cls(
++                magic=magic,
++                class_=elf_class,
++                data=elf_data,
++                version=version,
++                osabi=osabi,
++                abiversion=abiversion,
++            )
++        except ParseError:
++            raise
++        except Exception as e:
++            raise ParseError(f"Failed to parse ELF Ident: {e}")
++
++
++@dataclasses.dataclass
++class Header:
++    """ELF header (excluding file identification)."""
++
++    # e_type
++    elf_type: int
++    # e_machine
++    machine: int
++    # e_version
++    version: int
++    # e_entry
++    entry: int
++    # e_phoff
++    program_header_offset: int
++    # e_shoff
++    section_header_offset: int
++    # e_flags
++    flags: int
++    # e_ehsize
++    header_size: int
++    # e_phentsize
++    program_header_entry_size: int
++    # e_phnum
++    program_header_count: int
++    # e_shentsize
++    section_header_entry_size: int
++    # e_shnum
++    section_header_count: int
++    # e_shstrndx
++    section_header_string_index: int
++
++    _FORMATS = {
++        Bitness.x64: '<HHIQQQIHHHHHH',  # 48 bytes
++        Bitness.x32: '<HHIIIIIHHHHHH',  # 36 bytes
++    }
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes], bitness: Bitness) -> 'Header':
++        """Parse an ELF header from a file object.
++
++        Args:
++            fobj: Binary file object, positioned right after the Ident.
++            bitness: Whether the ELF file is 32-bit or 64-bit.
++
++        Returns:
++            A Header instance.
++
++        Raises:
++            ParseError: If the header cannot be parsed.
++        """
++        try:
++            fmt = cls._FORMATS[bitness]
++            size = struct.calcsize(fmt)
++            raw = fobj.read(size)
++            if len(raw) < size:
++                raise ParseError("ELF Header: file is truncated")
++
++            values = struct.unpack(fmt, raw)
++
++            return cls(
++                elf_type=values[0],
++                machine=values[1],
++                version=values[2],
++                entry=values[3],
++                program_header_offset=values[4],
++                section_header_offset=values[5],
++                flags=values[6],
++                header_size=values[7],
++                program_header_entry_size=values[8],
++                program_header_count=values[9],
++                section_header_entry_size=values[10],
++                section_header_count=values[11],
++                section_header_string_index=values[12],
++            )
++        except ParseError:
++            raise
++        except Exception as e:
++            raise ParseError(f"Failed to parse ELF Header: {e}")
++
++
++@dataclasses.dataclass
++class SectionHeader:
++    """ELF section header."""
++
++    # sh_name
++    name_offset: int
++    # sh_type
++    section_type: int
++    # sh_flags
++    flags: int
++    # sh_addr
++    address: int
++    # sh_offset
++    offset: int
++    # sh_size
++    size: int
++    # sh_link
++    link: int
++    # sh_info
++    info: int
++    # sh_addralign
++    addralign: int
++    # sh_entsize
++    entry_size: int
++
++    _FORMATS = {
++        Bitness.x64: '<IIQQQQIIQQ',  # 64 bytes
++        Bitness.x32: '<IIIIIIIIII',  # 40 bytes
++    }
++
++    @classmethod
++    def parse(cls, fobj: IO[bytes], bitness: Bitness) -> 'SectionHeader':
++        """Parse an ELF section header from a file object.
++
++        Args:
++            fobj: Binary file object, positioned at the section header offset.
++            bitness: Whether the ELF file is 32-bit or 64-bit.
++
++        Returns:
++            A SectionHeader instance.
++
++        Raises:
++            ParseError: If the section header cannot be parsed.
++        """
++        try:
++            fmt = cls._FORMATS[bitness]
++            size = struct.calcsize(fmt)
++            raw = fobj.read(size)
++            if len(raw) < size:
++                raise ParseError("ELF SectionHeader: file is truncated")
++
++            values = struct.unpack(fmt, raw)
++
++            return cls(
++                name_offset=values[0],
++                section_type=values[1],
++                flags=values[2],
++                address=values[3],
++                offset=values[4],
++                size=values[5],
++                link=values[6],
++                info=values[7],
++                addralign=values[8],
++                entry_size=values[9],
++            )
++        except ParseError:
++            raise
++        except Exception as e:
++            raise ParseError(f"Failed to parse ELF SectionHeader: {e}")
++
++
++def _parse_from_file(fobj: IO[bytes]) -> None:
++    """Parse ELF structures from a binary file object.
++
++    This is the main entry point for ELF parsing. It reads through all
++    ELF structures (Ident, Header, SectionHeaders) and ensures every
++    failure mode is converted to a ParseError.
++
++    Args:
++        fobj: A binary file-like object containing ELF data.
++
++    Returns:
++        None (the function validates the ELF file structure).
++
++    Raises:
++        ParseError: If the file is malformed, truncated, not an ELF file,
++            or any other parsing error occurs.
++    """
++    try:
++        # Parse Ident (first 16 bytes)
++        ident = Ident.parse(fobj)
++
++        # Get bitness from ident
++        bitness = ident.class_
++
++        # Read header (16 bytes into the file, after ident)
++        header = Header.parse(fobj, bitness)
++
++        # Read section headers
++        if header.section_header_count > 0 and header.section_header_offset > 0:
++            fobj.seek(header.section_header_offset)
++            for _ in range(header.section_header_count):
++                SectionHeader.parse(fobj, bitness)
++    except ParseError:
++        raise
++    except Exception as e:
++        raise ParseError(f"ELF parse error: {e}")
+diff --git a/qutebrowser/utils/version.py b/qutebrowser/utils/version.py
+index 5be088b15..b14c250c9 100644
+--- a/qutebrowser/utils/version.py
++++ b/qutebrowser/utils/version.py
+@@ -57,6 +57,68 @@ except ImportError:  # pragma: no cover
+     webenginesettings = None  # type: ignore[assignment]
+ 
+ 
++@dataclasses.dataclass
++class WebEngineVersions:
++    """Holds QtWebEngine and Chromium version information with source."""
++
++    qtwebengine_version: Optional[str] = None
++    chromium_version: Optional[str] = None
++    source: str = ''
++
++    @classmethod
++    def unknown(cls, reason: str) -> 'WebEngineVersions':
++        """Build a WebEngineVersions instance with no versions.
++
++        Args:
++            reason: Description of why the version is unknown.
++
++        Returns:
++            A WebEngineVersions instance with no QtWebEngine or Chromium
++            version, and source set to reason.
++        """
++        return cls(qtwebengine_version=None, chromium_version=None, source=reason)
++
++    def __str__(self) -> str:
++        if self.qtwebengine_version is None:
++            return f'QtWebEngine unknown ({self.source})'
++        return f'QtWebEngine {self.qtwebengine_version}'
++
++
++def qtwebengine_versions(avoid_init: bool = False) -> WebEngineVersions:
++    """Return WebEngineVersions describing the QtWebEngine/Chromium versions.
++
++    Args:
++        avoid_init: If True, avoid initializing Chromium.
++
++    Returns:
++        A WebEngineVersions instance.
++    """
++    if webenginesettings is None:
++        return WebEngineVersions.unknown('not installed')
++
++    if avoid_init:
++        if webenginesettings.parsed_user_agent is None:
++            return WebEngineVersions.unknown('not initialized')
++
++        chromium_ver = webenginesettings.parsed_user_agent.upstream_browser_version
++        return WebEngineVersions(
++            qtwebengine_version=None,
++            chromium_version=chromium_ver,
++            source='initialized',
++        )
++
++    if webenginesettings.parsed_user_agent is None:
++        webenginesettings.init_user_agent()
++        assert webenginesettings.parsed_user_agent is not None
++
++    chromium_ver = webenginesettings.parsed_user_agent.upstream_browser_version
++    return WebEngineVersions(
++        qtwebengine_version=None,
++        chromium_version=chromium_ver,
++        source='initialized',
++    )
++
++
+ _LOGO = r'''
+          ______     ,,
+     ,.-"`      | ,-` |
+@@ -521,7 +583,7 @@ def _backend() -> str:
+     elif objects.backend == usertypes.Backend.QtWebEngine:
+         webengine = usertypes.Backend.QtWebEngine
+         assert objects.backend == webengine, objects.backend
+-        return 'QtWebEngine (Chromium {})'.format(_chromium_version())
++        return str(qtwebengine_versions(avoid_init='avoid-chromium-init' in objects.debug_flags))
+     raise utils.Unreachable(objects.backend)
+ 
+ 

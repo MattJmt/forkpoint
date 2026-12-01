@@ -1,0 +1,218 @@
+diff --git a/lib/asciitable/table.go b/lib/asciitable/table.go
+index 94b5e9ced..9da34b9b6 100644
+--- a/lib/asciitable/table.go
++++ b/lib/asciitable/table.go
+@@ -25,45 +25,64 @@ import (
+ 	"text/tabwriter"
+ )
+ 
+-// column represents a column in the table. Contains the maximum width of the
+-// column as well as the title.
+-type column struct {
+-	width int
+-	title string
++// Column is a public column descriptor exposing Title, MaxCellLength, and
++// FootnoteLabel. A MaxCellLength value of 0 disables truncation for that column.
++type Column struct {
++	Title         string
++	MaxCellLength int
++	FootnoteLabel string
+ }
+ 
+ // Table holds tabular values in a rows and columns format.
+ type Table struct {
+-	columns []column
+-	rows    [][]string
++	columns      []Column
++	rows         [][]string
++	footnotes    map[string]string // label -> note text
++	usedFootnote map[string]bool   // labels used by truncated cells
+ }
+ 
+ // MakeTable creates a new instance of the table with given column names.
+ func MakeTable(headers []string) Table {
+-	t := MakeHeadlessTable(len(headers))
+-	for i := range t.columns {
+-		t.columns[i].title = headers[i]
+-		t.columns[i].width = len(headers[i])
++	t := Table{
++		columns:      make([]Column, len(headers)),
++		rows:         make([][]string, 0),
++		footnotes:    make(map[string]string),
++		usedFootnote: make(map[string]bool),
++	}
++	for i, h := range headers {
++		t.columns[i].Title = h
+ 	}
+ 	return t
+ }
+ 
+-// MakeTable creates a new instance of the table without any column names.
++// MakeHeadlessTable creates a new instance of the table without any column names.
+ // The number of columns is required.
+ func MakeHeadlessTable(columnCount int) Table {
+ 	return Table{
+-		columns: make([]column, columnCount),
+-		rows:    make([][]string, 0),
++		columns:      make([]Column, columnCount),
++		rows:         make([][]string, 0),
++		footnotes:    make(map[string]string),
++		usedFootnote: make(map[string]bool),
++	}
++}
++
++// AddColumn appends a configured column to the table.
++func (t *Table) AddColumn(c Column) {
++	t.columns = append(t.columns, c)
++	if c.FootnoteLabel != "" {
++		t.footnotes[c.FootnoteLabel] = ""
+ 	}
+ }
+ 
++// AddFootnote associates explanatory text with a footnote label that is
++// displayed when truncated cells reference that label.
++func (t *Table) AddFootnote(label string, note string) {
++	t.footnotes[label] = note
++}
++
+ // AddRow adds a row of cells to the table.
+ func (t *Table) AddRow(row []string) {
+ 	limit := min(len(row), len(t.columns))
+-	for i := 0; i < limit; i++ {
+-		cellWidth := len(row[i])
+-		t.columns[i].width = max(cellWidth, t.columns[i].width)
+-	}
+ 	t.rows = append(t.rows, row[:limit])
+ }
+ 
+@@ -71,40 +90,116 @@ func (t *Table) AddRow(row []string) {
+ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	var buffer bytes.Buffer
+ 
++	// Compute rendered cell values and column widths.
++	rendered := make([][]string, len(t.rows))
++	for ri, row := range t.rows {
++		rendered[ri] = make([]string, len(t.columns))
++		for ci := range t.columns {
++			if ci < len(row) {
++				rendered[ri][ci] = renderCell(row[ci], &t.columns[ci])
++			}
++		}
++	}
++
++	// Compute column widths from rendered values.
++	colWidths := make([]int, len(t.columns))
++	for ci := range t.columns {
++		w := 0
++		for _, row := range rendered {
++			w = max(w, len(row[ci]))
++		}
++		// For header row, include title width
++		if !t.IsHeadless() {
++			w = max(w, len(t.columns[ci].Title))
++		}
++		colWidths[ci] = w
++	}
++
+ 	writer := tabwriter.NewWriter(&buffer, 5, 0, 1, ' ', 0)
+-	template := strings.Repeat("%v\t", len(t.columns))
++	template := strings.Repeat("%-*s\t", len(t.columns))
+ 
+ 	// Header and separator.
+ 	if !t.IsHeadless() {
+-		var colh []interface{}
+-		var cols []interface{}
++		var vals []interface{}
++		for ci := range t.columns {
++			vals = append(vals, colWidths[ci])
++			vals = append(vals, t.columns[ci].Title)
++		}
++		fmt.Fprintf(writer, template+"\n", vals...)
+ 
+-		for _, col := range t.columns {
+-			colh = append(colh, col.title)
+-			cols = append(cols, strings.Repeat("-", col.width))
++		var sepVals []interface{}
++		for ci := range t.columns {
++			sepVals = append(sepVals, colWidths[ci])
++			sepVals = append(sepVals, strings.Repeat("-", colWidths[ci]))
+ 		}
+-		fmt.Fprintf(writer, template+"\n", colh...)
+-		fmt.Fprintf(writer, template+"\n", cols...)
++		fmt.Fprintf(writer, template+"\n", sepVals...)
+ 	}
+ 
+ 	// Body.
+-	for _, row := range t.rows {
+-		var rowi []interface{}
+-		for _, cell := range row {
+-			rowi = append(rowi, cell)
++	for _, row := range rendered {
++		var vals []interface{}
++		for ci := range t.columns {
++			vals = append(vals, colWidths[ci])
++			vals = append(vals, row[ci])
+ 		}
+-		fmt.Fprintf(writer, template+"\n", rowi...)
++		fmt.Fprintf(writer, template+"\n", vals...)
+ 	}
+ 
+ 	writer.Flush()
++
++	// Collect used footnotes (preserve order of first appearance).
++	// Only include footnotes whose label was used by a truncated cell.
++	seenLabels := make(map[string]bool)
++	var orderedLabels []string
++	// Iterate original rows to find truncated ones.
++	for _, row := range t.rows {
++		for ci := range t.columns {
++			if ci >= len(row) {
++				continue
++			}
++			col := &t.columns[ci]
++			if col.MaxCellLength > 0 && len(row[ci]) > col.MaxCellLength {
++				if col.FootnoteLabel != "" {
++					if !t.usedFootnote[col.FootnoteLabel] {
++						t.usedFootnote[col.FootnoteLabel] = true
++						if !seenLabels[col.FootnoteLabel] {
++							seenLabels[col.FootnoteLabel] = true
++							orderedLabels = append(orderedLabels, col.FootnoteLabel)
++						}
++					}
++				}
++			}
++		}
++	}
++
++	// Footnote section.
++	if len(orderedLabels) > 0 {
++		fmt.Fprintln(&buffer)
++		for _, label := range orderedLabels {
++			fmt.Fprintf(&buffer, "%s %s\n", label, t.footnotes[label])
++		}
++	}
++
+ 	return &buffer
+ }
+ 
++// renderCell renders a cell value, applying truncation if MaxCellLength is positive.
++func renderCell(value string, col *Column) string {
++	if col.MaxCellLength > 0 && len(value) > col.MaxCellLength {
++		result := value[:col.MaxCellLength] + "..."
++		if col.FootnoteLabel != "" {
++			result += " " + col.FootnoteLabel
++		}
++		return result
++	}
++	return value
++}
++
+ // IsHeadless returns true if none of the table title cells contains any text.
+ func (t *Table) IsHeadless() bool {
+ 	total := 0
+ 	for i := range t.columns {
+-		total += len(t.columns[i].title)
++		total += len(t.columns[i].Title)
+ 	}
+ 	return total == 0
+ }
