@@ -91,3 +91,16 @@ def run(args) -> None:
         also = f"  (also: {', '.join(r.kinds[1:])})" if len(r.kinds) > 1 else ""
         print(f"{i:2d}. step {r.step:<4d} score {r.score:<5.2f} {r.kind}{' +patch' if r.bonus else ''}{also}")
         print(f"    {r.reason}")
+    if getattr(args, "html", None):
+        print(f"\nHTML view: {write_pair_html(pair, d, args.html)}")
+
+
+def write_pair_html(pair: Pair, d, out: str):
+    """Write the self-contained HTML view of a diagnosed pair. The blind guard must have run already."""
+    from .html import write_html
+    from .signature import load_trace
+
+    def patch(tr) -> str:
+        return tr.patch_path.read_text(errors="replace") if tr.patch_path else ""
+    return write_html(pair, d, load_trace(pair.passing.trace_path), load_trace(pair.failing.trace_path),
+                      patch(pair.passing), patch(pair.failing), out)

@@ -1,0 +1,237 @@
+diff --git a/scanner/redhatbase.go b/scanner/redhatbase.go
+index 578ca2f..a302d96 100644
+--- a/scanner/redhatbase.go
++++ b/scanner/redhatbase.go
+@@ -543,7 +543,7 @@ func (o *redhatBase) parseInstalledPackages(stdout string) (models.Packages, mod
+ 		// `Kernel` and `kernel-devel` package may be installed multiple versions.
+ 		// From the viewpoint of vulnerability detection,
+ 		// pay attention only to the running kernel
+-		isKernel, running := isRunningKernel(*pack, o.Distro.Family, o.Kernel)
++		isKernel, running := isRunningKernel(*pack, o.Distro.Family, o.Distro.Release, o.Kernel)
+ 		if isKernel {
+ 			if o.Kernel.Release == "" {
+ 				// When the running kernel release is unknown,
+diff --git a/scanner/utils.go b/scanner/utils.go
+index 4332828..f11b096 100644
+--- a/scanner/utils.go
++++ b/scanner/utils.go
+@@ -4,6 +4,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -14,7 +15,84 @@ import (
+ 	"golang.org/x/xerrors"
+ )
+ 
+-func isRunningKernel(pack models.Package, family string, kernel models.Kernel) (isKernel, running bool) {
++// isKernelPackage returns true if the package is a kernel-related package
++// that should be filtered when matching the running kernel.
++func isKernelPackage(packName string) bool {
++	switch {
++	case packName == "kernel", packName == "kernel-core", packName == "kernel-devel":
++		return true
++	case strings.HasPrefix(packName, "kernel-modules"):
++		return true
++	case strings.HasPrefix(packName, "kernel-debug"):
++		return true
++	case strings.HasPrefix(packName, "kernel-rt"):
++		return true
++	case strings.HasPrefix(packName, "kernel-uek"):
++		return true
++	default:
++		return false
++	}
++}
++
++// isDebugKernelPackage returns true if the package is a debug variant.
++func isDebugKernelPackage(packName string) bool {
++	return strings.HasPrefix(packName, "kernel-debug")
++}
++
++// isModernReleaseFamily determines whether the given OS family and release
++// string represents a modern Red Hat-family release (RHEL 6+, Alma, Rocky,
++// Amazon, Fedora 9+) where kernel package matching uses the architecture-
++// suffixed format, versus legacy releases. When the release string is
++// empty, it falls back to inspecting the kernel release format.
++func isModernReleaseFamily(family string, release string) bool {
++	switch family {
++	case constant.RedHat, constant.Oracle, constant.CentOS, constant.Alma, constant.Rocky:
++		// Parse major version from the first field of the release string
++		if release == "" {
++			return true // default to modern (RHEL 6+ is standard)
++		}
++		// Handle "stream" releases (e.g. "stream8")
++		releaseStr := strings.TrimPrefix(release, "stream")
++		majorStr := strings.Split(releaseStr, ".")[0]
++		if major, err := strconv.Atoi(majorStr); err == nil {
++			return major >= 6
++		}
++		return true // default to modern when version can't be parsed
++	case constant.Fedora:
++		if release == "" {
++			return true // default to modern
++		}
++		majorStr := strings.Split(release, ".")[0]
++		if major, err := strconv.Atoi(majorStr); err == nil {
++			return major >= 9
++		}
++		return true
++	case constant.Amazon:
++		// Amazon Linux always uses the modern format
++		return true
++	default:
++		return false
++	}
++}
++
++// modernKernelReleaseFormat reports whether the given kernel release string
++// ends with an architecture suffix (e.g. ".x86_64"), which is characteristic
++// of the modern Red Hat-family kernel release format.
++func modernKernelReleaseFormat(kernelRelease string) bool {
++	withoutDebug := strings.TrimSuffix(kernelRelease, "+debug")
++	for _, arch := range []string{
++		"x86_64", "aarch64", "i686", "i386", "i586", "i486",
++		"armv7l", "armv6l", "ppc64", "ppc64le", "s390x", "s390",
++		"riscv64", "noarch",
++	} {
++		if strings.HasSuffix(withoutDebug, "."+arch) {
++			return true
++		}
++	}
++	return false
++}
++
++func isRunningKernel(pack models.Package, family string, release string, kernel models.Kernel) (isKernel, running bool) {
+ 	switch family {
+ 	case constant.OpenSUSE, constant.OpenSUSELeap, constant.SUSEEnterpriseServer, constant.SUSEEnterpriseDesktop:
+ 		if pack.Name == "kernel-default" {
+@@ -27,12 +105,52 @@ func isRunningKernel(pack models.Package, family string, kernel models.Kernel) (
+ 		return false, false
+ 
+ 	case constant.RedHat, constant.Oracle, constant.CentOS, constant.Alma, constant.Rocky, constant.Amazon, constant.Fedora:
+-		switch pack.Name {
+-		case "kernel", "kernel-devel", "kernel-core", "kernel-modules", "kernel-uek":
+-			ver := fmt.Sprintf("%s-%s.%s", pack.Version, pack.Release, pack.Arch)
+-			return true, kernel.Release == ver
++		// Check if this is a kernel-related package
++		if !isKernelPackage(pack.Name) {
++			return false, false
++		}
++
++		// Determine the kernel release format based on family+release string,
++		// falling back to inspecting the running kernel release for the
++		// architecture suffix when the distro release is unavailable.
++		modern := isModernReleaseFamily(family, release)
++		if release == "" && kernel.Release != "" {
++			modern = modernKernelReleaseFormat(kernel.Release)
++		}
++		isDebugPkg := isDebugKernelPackage(pack.Name)
++		isDebugKernel := strings.HasSuffix(kernel.Release, "+debug")
++		if !modern && !isDebugKernel {
++			// Legacy debug kernels end with "debug" (no "+" prefix).
++			isDebugKernel = strings.HasSuffix(kernel.Release, "debug")
++		}
++
++		if modern {
++			// Modern format: <Version>-<Release>.<Arch>
++			// Debug format: <Version>-<Release>.<Arch>+debug
++			expected := fmt.Sprintf("%s-%s.%s", pack.Version, pack.Release, pack.Arch)
++			if isDebugPkg && isDebugKernel {
++				expected += "+debug"
++			} else if !isDebugPkg && !isDebugKernel {
++				// non-debug matches non-debug
++			} else {
++				// debug/non-debug mismatch
++				return true, false
++			}
++			return true, kernel.Release == expected
++		} else {
++			// Legacy format: <Version>-<Release>
++			// Debug format: <Version>-<Release>debug
++			expected := fmt.Sprintf("%s-%s", pack.Version, pack.Release)
++			if isDebugPkg && isDebugKernel {
++				expected += "debug"
++			} else if !isDebugPkg && !isDebugKernel {
++				// non-debug matches non-debug
++			} else {
++				// debug/non-debug mismatch
++				return true, false
++			}
++			return true, kernel.Release == expected
+ 		}
+-		return false, false
+ 
+ 	default:
+ 		logging.Log.Warnf("Reboot required is not implemented yet: %s, %v", family, kernel)
+diff --git a/scanner/utils_test.go b/scanner/utils_test.go
+index 454106f..0214a73 100644
+--- a/scanner/utils_test.go
++++ b/scanner/utils_test.go
+@@ -20,6 +20,7 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 	var tests = []struct {
+ 		pack     models.Package
+ 		family   string
++		release  string
+ 		kernel   models.Kernel
+ 		expected bool
+ 	}{
+@@ -31,6 +32,7 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.SUSEEnterpriseServer,
++			release:  "12",
+ 			kernel:   kernel,
+ 			expected: true,
+ 		},
+@@ -42,13 +44,14 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.SUSEEnterpriseServer,
++			release:  "12",
+ 			kernel:   kernel,
+ 			expected: false,
+ 		},
+ 	}
+ 
+ 	for i, tt := range tests {
+-		_, actual := isRunningKernel(tt.pack, tt.family, tt.kernel)
++		_, actual := isRunningKernel(tt.pack, tt.family, tt.release, tt.kernel)
+ 		if tt.expected != actual {
+ 			t.Errorf("[%d] expected %t, actual %t", i, tt.expected, actual)
+ 		}
+@@ -67,6 +70,7 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 	var tests = []struct {
+ 		pack     models.Package
+ 		family   string
++		release  string
+ 		kernel   models.Kernel
+ 		expected bool
+ 	}{
+@@ -78,6 +82,7 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.Amazon,
++			release:  "2",
+ 			kernel:   kernel,
+ 			expected: true,
+ 		},
+@@ -89,13 +94,14 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.Amazon,
++			release:  "2",
+ 			kernel:   kernel,
+ 			expected: false,
+ 		},
+ 	}
+ 
+ 	for i, tt := range tests {
+-		_, actual := isRunningKernel(tt.pack, tt.family, tt.kernel)
++		_, actual := isRunningKernel(tt.pack, tt.family, tt.release, tt.kernel)
+ 		if tt.expected != actual {
+ 			t.Errorf("[%d] expected %t, actual %t", i, tt.expected, actual)
+ 		}

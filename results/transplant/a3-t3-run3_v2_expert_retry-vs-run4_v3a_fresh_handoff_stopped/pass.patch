@@ -1,0 +1,349 @@
+diff --git a/lib/events/dynamoevents/dynamoevents.go b/lib/events/dynamoevents/dynamoevents.go
+index 4e777e563..b7e981d3e 100644
+--- a/lib/events/dynamoevents/dynamoevents.go
++++ b/lib/events/dynamoevents/dynamoevents.go
+@@ -20,8 +20,10 @@ package dynamoevents
+ import (
+ 	"context"
+ 	"encoding/json"
++	"fmt"
+ 	"net/url"
+ 	"sort"
++	"strconv"
+ 	"time"
+ 
+ 	"github.com/gravitational/teleport"
+@@ -135,6 +137,7 @@ type event struct {
+ 	EventIndex     int64
+ 	EventType      string
+ 	CreatedAt      int64
++	CreatedAtDate  string `json:"CreatedAtDate,omitempty"`
+ 	Expires        *int64 `json:"Expires,omitempty"`
+ 	Fields         string
+ 	EventNamespace string
+@@ -156,10 +159,20 @@ const (
+ 	// keyCreatedAt identifies created at key
+ 	keyCreatedAt = "CreatedAt"
+ 
++	// keyDate is the date attribute key for ISO 8601 formatted dates
++	keyDate = "CreatedAtDate"
++
++	// iso8601DateFormat is the date format used for CreatedAtDate
++	iso8601DateFormat = "2006-01-02"
++
+ 	// indexTimeSearch is a secondary global index that allows searching
+ 	// of the events by time
+ 	indexTimeSearch = "timesearch"
+ 
++	// indexTimeSearchV2 is a new time-based global secondary index
++	// keyed on the normalized CreatedAtDate attribute
++	indexTimeSearchV2 = "timesearchv2"
++
+ 	// DefaultReadCapacityUnits specifies default value for read capacity units
+ 	DefaultReadCapacityUnits = 10
+ 
+@@ -298,6 +311,7 @@ func (l *Log) EmitAuditEvent(ctx context.Context, in events.AuditEvent) error {
+ 		EventType:      in.GetType(),
+ 		EventNamespace: defaults.Namespace,
+ 		CreatedAt:      in.GetTime().Unix(),
++		CreatedAtDate:  in.GetTime().UTC().Format(iso8601DateFormat),
+ 		Fields:         string(data),
+ 	}
+ 	l.setExpiry(&e)
+@@ -344,6 +358,7 @@ func (l *Log) EmitAuditEventLegacy(ev events.Event, fields events.EventFields) e
+ 		EventType:      fields.GetString(events.EventType),
+ 		EventNamespace: defaults.Namespace,
+ 		CreatedAt:      created.Unix(),
++		CreatedAtDate:  created.UTC().Format(iso8601DateFormat),
+ 		Fields:         string(data),
+ 	}
+ 	l.setExpiry(&e)
+@@ -392,6 +407,7 @@ func (l *Log) PostSessionSlice(slice events.SessionSlice) error {
+ 			EventType:      chunk.EventType,
+ 			EventIndex:     chunk.EventIndex,
+ 			CreatedAt:      time.Unix(0, chunk.Time).In(time.UTC).Unix(),
++			CreatedAtDate:  time.Unix(0, chunk.Time).In(time.UTC).Format(iso8601DateFormat),
+ 			Fields:         string(data),
+ 		}
+ 		l.setExpiry(&event)
+@@ -499,76 +515,82 @@ func (l *Log) SearchEvents(fromUTC, toUTC time.Time, filter string, limit int) (
+ 	}
+ 	doFilter := len(eventFilter) > 0
+ 
+-	var values []events.EventFields
+-	query := "EventNamespace = :eventNamespace AND CreatedAt BETWEEN :start and :end"
+-	attributes := map[string]interface{}{
+-		":eventNamespace": defaults.Namespace,
+-		":start":          fromUTC.Unix(),
+-		":end":            toUTC.Unix(),
+-	}
+-	attributeValues, err := dynamodbattribute.MarshalMap(attributes)
+-	if err != nil {
+-		return nil, trace.Wrap(err)
+-	}
+-
+-	var lastEvaluatedKey map[string]*dynamodb.AttributeValue
++	dates := daysBetween(fromUTC, toUTC)
++	var allValues []events.EventFields
+ 	var total int
+ 
+-	// Because the maximum size of the dynamo db response size is 900K according to documentation,
+-	// we arbitrary limit the total size to 100MB to prevent runaway loops.
+-	for pageCount := 0; pageCount < 100; pageCount++ {
+-		input := dynamodb.QueryInput{
+-			KeyConditionExpression:    aws.String(query),
+-			TableName:                 aws.String(l.Tablename),
+-			ExpressionAttributeValues: attributeValues,
+-			IndexName:                 aws.String(indexTimeSearch),
+-			ExclusiveStartKey:         lastEvaluatedKey,
+-		}
+-		start := time.Now()
+-		out, err := l.svc.Query(&input)
+-		if err != nil {
+-			return nil, trace.Wrap(err)
+-		}
+-		g.WithFields(log.Fields{"duration": time.Since(start), "items": len(out.Items)}).Debugf("Query completed.")
+-
+-		for _, item := range out.Items {
+-			var e event
+-			if err := dynamodbattribute.UnmarshalMap(item, &e); err != nil {
+-				return nil, trace.BadParameter("failed to unmarshal event for %v", err)
++	// Query each day using indexTimeSearchV2, which is keyed on CreatedAtDate
++	for _, dateStr := range dates {
++		startOfDay := dateStr + "T00:00:00Z"
++		endOfDay := dateStr + "T23:59:59Z"
++		startUnix, _ := time.Parse(time.RFC3339, startOfDay)
++		endUnix, _ := time.Parse(time.RFC3339, endOfDay)
++
++		var lastEvaluatedKey map[string]*dynamodb.AttributeValue
++		for {
++			input := dynamodb.QueryInput{
++				TableName:              aws.String(l.Tablename),
++				IndexName:              aws.String(indexTimeSearchV2),
++				KeyConditionExpression: aws.String("#d = :dateval AND #t BETWEEN :start AND :end"),
++				ExpressionAttributeNames: map[string]*string{
++					"#d": aws.String(keyDate),
++					"#t": aws.String(keyCreatedAt),
++				},
++				ExpressionAttributeValues: map[string]*dynamodb.AttributeValue{
++					":dateval": {S: aws.String(dateStr)},
++					":start":   {N: aws.String(fmt.Sprintf("%d", startUnix.Unix()))},
++					":end":     {N: aws.String(fmt.Sprintf("%d", endUnix.Unix()))},
++				},
++				ExclusiveStartKey: lastEvaluatedKey,
+ 			}
+-			var fields events.EventFields
+-			data := []byte(e.Fields)
+-			if err := json.Unmarshal(data, &fields); err != nil {
+-				return nil, trace.BadParameter("failed to unmarshal event %v", err)
++			start := time.Now()
++			out, err := l.svc.Query(&input)
++			if err != nil {
++				return nil, trace.Wrap(convertError(err))
+ 			}
+-			var accepted bool
+-			for i := range eventFilter {
+-				if fields.GetString(events.EventType) == eventFilter[i] {
+-					accepted = true
+-					break
++			g.WithFields(log.Fields{"duration": time.Since(start), "items": len(out.Items), "date": dateStr}).Debugf("Query completed.")
++
++			for _, item := range out.Items {
++				var e event
++				if err := dynamodbattribute.UnmarshalMap(item, &e); err != nil {
++					return nil, trace.BadParameter("failed to unmarshal event for %v", err)
+ 				}
+-			}
+-			if accepted || !doFilter {
+-				values = append(values, fields)
+-				total++
+-				if limit > 0 && total >= limit {
+-					break
++				var fields events.EventFields
++				data := []byte(e.Fields)
++				if err := json.Unmarshal(data, &fields); err != nil {
++					return nil, trace.BadParameter("failed to unmarshal event %v", err)
++				}
++				var accepted bool
++				for i := range eventFilter {
++					if fields.GetString(events.EventType) == eventFilter[i] {
++						accepted = true
++						break
++					}
++				}
++				if accepted || !doFilter {
++					allValues = append(allValues, fields)
++					total++
++					if limit > 0 && total >= limit {
++						break
++					}
+ 				}
+ 			}
+-		}
+ 
+-		// AWS returns a `lastEvaluatedKey` in case the response is truncated, i.e. needs to be fetched with
+-		// multiple requests. According to their documentation, the final response is signaled by not setting
+-		// this value - therefore we use it as our break condition.
+-		lastEvaluatedKey = out.LastEvaluatedKey
+-		if len(lastEvaluatedKey) == 0 {
+-			sort.Sort(events.ByTimeAndIndex(values))
+-			return values, nil
++			lastEvaluatedKey = out.LastEvaluatedKey
++			if len(lastEvaluatedKey) == 0 {
++				break
++			}
++			if limit > 0 && total >= limit {
++				break
++			}
++		}
++		if limit > 0 && total >= limit {
++			break
+ 		}
+ 	}
+ 
+-	g.Error("DynamoDB response size exceeded limit.")
+-	return values, nil
++	sort.Sort(events.ByTimeAndIndex(allValues))
++	return allValues, nil
+ }
+ 
+ // SearchSessionEvents returns session related events only. This is used to
+@@ -653,6 +675,10 @@ func (l *Log) createTable(tableName string) error {
+ 			AttributeName: aws.String(keyCreatedAt),
+ 			AttributeType: aws.String("N"),
+ 		},
++		{
++			AttributeName: aws.String(keyDate),
++			AttributeType: aws.String("S"),
++		},
+ 	}
+ 	elems := []*dynamodb.KeySchemaElement{
+ 		{
+@@ -687,6 +713,23 @@ func (l *Log) createTable(tableName string) error {
+ 				},
+ 				ProvisionedThroughput: &provisionedThroughput,
+ 			},
++			{
++				IndexName: aws.String(indexTimeSearchV2),
++				KeySchema: []*dynamodb.KeySchemaElement{
++					{
++						AttributeName: aws.String(keyDate),
++						KeyType:       aws.String("HASH"),
++					},
++					{
++						AttributeName: aws.String(keyCreatedAt),
++						KeyType:       aws.String("RANGE"),
++					},
++				},
++				Projection: &dynamodb.Projection{
++					ProjectionType: aws.String("ALL"),
++				},
++				ProvisionedThroughput: &provisionedThroughput,
++			},
+ 		},
+ 	}
+ 	_, err := l.svc.CreateTable(&c)
+@@ -755,6 +798,103 @@ func (l *Log) deleteTable(tableName string, wait bool) error {
+ 	return nil
+ }
+ 
++// daysBetween generates an inclusive list of ISO 8601 date strings between two timestamps.
++// It covers every day from the start day through the end day, including month boundaries.
++func daysBetween(from, to time.Time) []string {
++	var dates []string
++	from = from.UTC()
++	to = to.UTC()
++	cur := time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, time.UTC)
++	end := time.Date(to.Year(), to.Month(), to.Day(), 0, 0, 0, 0, time.UTC)
++	for !cur.After(end) {
++		dates = append(dates, cur.Format(iso8601DateFormat))
++		cur = cur.AddDate(0, 0, 1)
++	}
++	return dates
++}
++
++// migrateDateAttribute walks existing events and adds the CreatedAtDate attribute
++// so that previously stored events become queryable by date.
++func (l *Log) migrateDateAttribute(ctx context.Context) error {
++	var lastEvaluatedKey map[string]*dynamodb.AttributeValue
++	for {
++		select {
++		case <-ctx.Done():
++			return trace.Wrap(ctx.Err())
++		default:
++		}
++		input := &dynamodb.ScanInput{
++			TableName:            aws.String(l.Tablename),
++			ExclusiveStartKey:    lastEvaluatedKey,
++			ProjectionExpression: aws.String(keySessionID + "," + keyEventIndex + "," + keyCreatedAt),
++		}
++		out, err := l.svc.Scan(input)
++		if err != nil {
++			return trace.Wrap(convertError(err))
++		}
++		for _, item := range out.Items {
++			// Skip items that are missing required keys
++			if _, ok := item[keySessionID]; !ok {
++				continue
++			}
++			if _, ok := item[keyEventIndex]; !ok {
++				continue
++			}
++			if _, ok := item[keyCreatedAt]; !ok {
++				continue
++			}
++			sessID := aws.StringValue(item[keySessionID].S)
++			n, _ := strconv.ParseInt(aws.StringValue(item[keyEventIndex].N), 10, 64)
++			eventIndex := n
++			createdAt, _ := strconv.ParseInt(aws.StringValue(item[keyCreatedAt].N), 10, 64)
++			if sessID == "" {
++				continue
++			}
++			createdAtDate := time.Unix(createdAt, 0).UTC().Format(iso8601DateFormat)
++			updateInput := &dynamodb.UpdateItemInput{
++				TableName: aws.String(l.Tablename),
++				Key: map[string]*dynamodb.AttributeValue{
++					keySessionID:  {S: aws.String(sessID)},
++					keyEventIndex: {N: aws.String(fmt.Sprintf("%d", eventIndex))},
++				},
++				UpdateExpression: aws.String("SET #d = :dateval"),
++				ExpressionAttributeNames: map[string]*string{
++					"#d": aws.String(keyDate),
++				},
++				ExpressionAttributeValues: map[string]*dynamodb.AttributeValue{
++					":dateval": {S: aws.String(createdAtDate)},
++				},
++				ReturnValues: aws.String("NONE"),
++			}
++			_, err = l.svc.UpdateItem(updateInput)
++			if err != nil {
++				return trace.Wrap(convertError(err))
++			}
++		}
++		if len(out.LastEvaluatedKey) == 0 {
++			break
++		}
++		lastEvaluatedKey = out.LastEvaluatedKey
++	}
++	return nil
++}
++
++// indexExists checks if a named global secondary index exists on a table.
++func (l *Log) indexExists(tableName, indexName string) (bool, error) {
++	out, err := l.svc.DescribeTable(&dynamodb.DescribeTableInput{
++		TableName: aws.String(tableName),
++	})
++	if err != nil {
++		return false, trace.Wrap(convertError(err))
++	}
++	for _, gsi := range out.Table.GlobalSecondaryIndexes {
++		if aws.StringValue(gsi.IndexName) == indexName {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
+ func convertError(err error) error {
+ 	if err == nil {
+ 		return nil

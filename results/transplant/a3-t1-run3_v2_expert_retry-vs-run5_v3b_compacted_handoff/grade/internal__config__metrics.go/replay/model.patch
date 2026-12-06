@@ -1,0 +1,419 @@
+diff --git a/go.mod b/go.mod
+index 6e62ee78..ba6790c1 100644
+--- a/go.mod
++++ b/go.mod
+@@ -72,7 +72,7 @@ require (
+ 	go.opentelemetry.io/otel/exporters/zipkin v1.24.0
+ 	go.opentelemetry.io/otel/metric v1.25.0
+ 	go.opentelemetry.io/otel/sdk v1.25.0
+-	go.opentelemetry.io/otel/sdk/metric v1.24.0
++	go.opentelemetry.io/otel/sdk/metric v1.25.0
+ 	go.opentelemetry.io/otel/trace v1.25.0
+ 	go.uber.org/zap v1.27.0
+ 	gocloud.dev v0.37.0
+@@ -245,6 +245,8 @@ require (
+ 	go.opentelemetry.io/contrib/propagators/b3 v1.25.0 // indirect
+ 	go.opentelemetry.io/contrib/propagators/jaeger v1.25.0 // indirect
+ 	go.opentelemetry.io/contrib/propagators/ot v1.25.0 // indirect
++	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.25.0 // indirect
++	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.25.0 // indirect
+ 	go.opentelemetry.io/proto/otlp v1.1.0 // indirect
+ 	go.uber.org/atomic v1.11.0 // indirect
+ 	go.uber.org/multierr v1.11.0 // indirect
+diff --git a/go.sum b/go.sum
+index 6ffcfb08..cab81066 100644
+--- a/go.sum
++++ b/go.sum
+@@ -746,6 +746,10 @@ go.opentelemetry.io/otel v1.25.0 h1:gldB5FfhRl7OJQbUHt/8s0a7cE8fbsPAtdpRaApKy4k=
+ go.opentelemetry.io/otel v1.25.0/go.mod h1:Wa2ds5NOXEMkCmUou1WA7ZBfLTHWIsp034OVD7AO+Vg=
+ go.opentelemetry.io/otel/exporters/jaeger v1.17.0 h1:D7UpUy2Xc2wsi1Ras6V40q806WM07rqoCWzXu7Sqy+4=
+ go.opentelemetry.io/otel/exporters/jaeger v1.17.0/go.mod h1:nPCqOnEH9rNLKqH/+rrUjiMzHJdV1BlpKcTwRTyKkKI=
++go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.25.0 h1:hDKnobznDpcdTlNzO0S/owRB8tyVr1OoeZZhDoqY+Cs=
++go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.25.0/go.mod h1:kUDQaUs1h8iTIHbQTk+iJRiUvSfJYMMKTtMCaiVu7B0=
++go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.25.0 h1:Wc4hZuYXhVqq+TfRXLXlmNIL/awOanGx8ssq3ciDQxc=
++go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.25.0/go.mod h1:BydOvapRqVEc0DVz27qWBX2jq45Ca5TI9mhZBDIdweY=
+ go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.25.0 h1:dT33yIHtmsqpixFsSQPwNeY5drM9wTcoL8h0FWF4oGM=
+ go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.25.0/go.mod h1:h95q0LBGh7hlAC08X2DhSeyIG02YQ0UyioTCVAqRPmc=
+ go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.25.0 h1:vOL89uRfOCCNIjkisd0r7SEdJF3ZJFyCNY34fdZs8eU=
+@@ -762,6 +766,8 @@ go.opentelemetry.io/otel/sdk v1.25.0 h1:PDryEJPC8YJZQSyLY5eqLeafHtG+X7FWnf3aXMtx
+ go.opentelemetry.io/otel/sdk v1.25.0/go.mod h1:oFgzCM2zdsxKzz6zwpTZYLLQsFwc+K0daArPdIhuxkw=
+ go.opentelemetry.io/otel/sdk/metric v1.24.0 h1:yyMQrPzF+k88/DbH7o4FMAs80puqd+9osbiBrJrz/w8=
+ go.opentelemetry.io/otel/sdk/metric v1.24.0/go.mod h1:I6Y5FjH6rvEnTTAYQz3Mmv2kl6Ek5IIrmwTLqMrrOE0=
++go.opentelemetry.io/otel/sdk/metric v1.25.0 h1:7CiHOy08LbrxMAp4vWpbiPcklunUshVpAvGBrdDRlGw=
++go.opentelemetry.io/otel/sdk/metric v1.25.0/go.mod h1:LzwoKptdbBBdYfvtGCzGwk6GWMA3aUzBOwtQpR6Nz7o=
+ go.opentelemetry.io/otel/trace v1.25.0 h1:tqukZGLwQYRIFtSQM2u2+yfMVTgGVeqRLPUYx1Dq6RM=
+ go.opentelemetry.io/otel/trace v1.25.0/go.mod h1:hCCs70XM/ljO+BeQkyFnbK28SBIJ/Emuha+ccrCRT7I=
+ go.opentelemetry.io/proto/otlp v1.1.0 h1:2Di21piLrCqJ3U3eXGCTPHE9R8Nh+0uglSnOyxikMeI=
+diff --git a/internal/config/config.go b/internal/config/config.go
+index c613400e..e8d48346 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -59,6 +59,7 @@ type Config struct {
+ 	Log            LogConfig            `json:"log,omitempty" mapstructure:"log" yaml:"log,omitempty"`
+ 	Meta           MetaConfig           `json:"meta,omitempty" mapstructure:"meta" yaml:"meta,omitempty"`
+ 	Analytics      AnalyticsConfig      `json:"analytics,omitempty" mapstructure:"analytics" yaml:"analytics,omitempty"`
++	Metrics        MetricsConfig        `json:"metrics,omitempty" mapstructure:"metrics" yaml:"metrics,omitempty"`
+ 	Server         ServerConfig         `json:"server,omitempty" mapstructure:"server" yaml:"server,omitempty"`
+ 	Storage        StorageConfig        `json:"storage,omitempty" mapstructure:"storage" yaml:"storage,omitempty"`
+ 	Tracing        TracingConfig        `json:"tracing,omitempty" mapstructure:"tracing" yaml:"tracing,omitempty"`
+@@ -617,5 +618,14 @@ func Default() *Config {
+ 				FlushPeriod: 10 * time.Second,
+ 			},
+ 		},
++
++		Metrics: MetricsConfig{
++			Enabled:  true,
++			Exporter: MetricsPrometheus,
++			OTLP: OTLPMetricsConfig{
++				Endpoint: "localhost:4317",
++				Headers:  map[string]string{},
++			},
++		},
+ 	}
+ }
+diff --git a/internal/config/metrics.go b/internal/config/metrics.go
+new file mode 100644
+index 00000000..52f6d200
+--- /dev/null
++++ b/internal/config/metrics.go
+@@ -0,0 +1,75 @@
++package config
++
++import (
++	"encoding/json"
++	"fmt"
++
++	"github.com/spf13/viper"
++)
++
++// cheers up the unparam linter
++var _ defaulter = (*MetricsConfig)(nil)
++
++// MetricsConfig contains fields for configuring metrics export.
++type MetricsConfig struct {
++	Enabled  bool              `json:"enabled,omitempty" mapstructure:"enabled" yaml:"enabled,omitempty"`
++	Exporter MetricsExporter   `json:"exporter,omitempty" mapstructure:"exporter" yaml:"exporter,omitempty"`
++	OTLP     OTLPMetricsConfig `json:"otlp,omitempty" mapstructure:"otlp" yaml:"otlp,omitempty"`
++}
++
++// OTLPMetricsConfig contains fields for configuring OTLP metrics export.
++type OTLPMetricsConfig struct {
++	Endpoint string            `json:"endpoint,omitempty" mapstructure:"endpoint" yaml:"endpoint,omitempty"`
++	Headers  map[string]string `json:"headers,omitempty" mapstructure:"headers" yaml:"headers,omitempty"`
++}
++
++// MetricsExporter represents the supported metrics exporters.
++type MetricsExporter string
++
++func (e MetricsExporter) String() string {
++	return string(e)
++}
++
++func (e MetricsExporter) MarshalJSON() ([]byte, error) {
++	return json.Marshal(e.String())
++}
++
++func (e MetricsExporter) MarshalYAML() (interface{}, error) {
++	return e.String(), nil
++}
++
++const (
++	// MetricsPrometheus is the Prometheus metrics exporter.
++	MetricsPrometheus MetricsExporter = "prometheus"
++	// MetricsOTLP is the OTLP metrics exporter.
++	MetricsOTLP MetricsExporter = "otlp"
++)
++
++func (c *MetricsConfig) setDefaults(v *viper.Viper) error {
++	v.SetDefault("metrics", map[string]any{
++		"enabled":  true,
++		"exporter": MetricsPrometheus,
++		"otlp": map[string]any{
++			"endpoint": "localhost:4317",
++		},
++	})
++
++	return nil
++}
++
++// Validate the metrics configuration.
++func (c *MetricsConfig) validate() error {
++	switch c.Exporter {
++	case MetricsPrometheus, MetricsOTLP, "":
++		// valid or default
++		return nil
++	default:
++		return fmt.Errorf("unsupported metrics exporter: %s", c.Exporter)
++	}
++}
++
++// IsZero returns true if the metrics config is disabled.
++// This is used for marshalling to YAML for `config init`.
++func (c MetricsConfig) IsZero() bool {
++	return !c.Enabled
++}
+diff --git a/internal/metrics/metrics.go b/internal/metrics/metrics.go
+index c70ad192..7ef29c98 100644
+--- a/internal/metrics/metrics.go
++++ b/internal/metrics/metrics.go
+@@ -1,28 +1,185 @@
+ package metrics
+ 
+ import (
+-	"log"
++	"context"
++	"fmt"
++	"net/url"
++	"strings"
++	"sync"
+ 
++	"go.flipt.io/flipt/internal/config"
+ 	"go.opentelemetry.io/otel"
++	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
++	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+ 	"go.opentelemetry.io/otel/exporters/prometheus"
+ 	"go.opentelemetry.io/otel/metric"
++	"go.opentelemetry.io/otel/metric/noop"
+ 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+ )
+ 
+ // Meter is the default Flipt-wide otel metric Meter.
+ var Meter metric.Meter
+ 
++var metricExpOnce sync.Once
++
+ func init() {
+-	// exporter registers itself on the prom client DefaultRegistrar
++	// Use a no-op meter provider at package load time to avoid
++	// registering Prometheus collectors during init(), which would
++	// cause duplicate-registration errors when GetExporter is called.
++	provider := noop.NewMeterProvider()
++	otel.SetMeterProvider(provider)
++
++	Meter = provider.Meter("github.com/flipt-io/flipt")
++}
++
++// GetExporter builds the metrics exporter once (guarded by the package-level
++// metricExpOnce sync.Once) from the given metrics configuration, returning the
++// reader and shutdown function for prometheus or otlp, or the error
++// "unsupported metrics exporter: <value>" for any other exporter value
++// including empty.
++//
++// Assigning a fresh sync.Once{} to metricExpOnce allows a subsequent call to
++// perform a new initialization with a different configuration.
++func GetExporter(ctx context.Context, cfg *config.MetricsConfig) (sdkmetric.Reader, func(context.Context) error, error) {
++	var (
++		reader   sdkmetric.Reader
++		shutdown func(context.Context) error
++		err      error
++	)
++
++	metricExpOnce.Do(func() {
++		switch cfg.Exporter {
++		case config.MetricsPrometheus:
++			reader, shutdown, err = buildPrometheusExporter()
++		case config.MetricsOTLP:
++			reader, shutdown, err = buildOTLPExporter(ctx, cfg)
++		default:
++			err = fmt.Errorf("unsupported metrics exporter: %s", cfg.Exporter)
++		}
++	})
++
++	return reader, shutdown, err
++}
++
++func buildPrometheusExporter() (sdkmetric.Reader, func(context.Context) error, error) {
+ 	exporter, err := prometheus.New()
+ 	if err != nil {
+-		log.Fatal(err)
++		return nil, nil, fmt.Errorf("creating prometheus exporter: %w", err)
+ 	}
+ 
+ 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(exporter))
+ 	otel.SetMeterProvider(provider)
+ 
+ 	Meter = provider.Meter("github.com/flipt-io/flipt")
++
++	return exporter, provider.Shutdown, nil
++}
++
++func buildOTLPExporter(ctx context.Context, cfg *config.MetricsConfig) (sdkmetric.Reader, func(context.Context) error, error) {
++	endpoint := cfg.OTLP.Endpoint
++	if endpoint == "" {
++		endpoint = "localhost:4317"
++	}
++
++	headers := cfg.OTLP.Headers
++
++	reader, shutdown, err := buildOTLPMetricReader(ctx, endpoint, headers)
++	if err != nil {
++		return nil, nil, fmt.Errorf("creating OTLP exporter: %w", err)
++	}
++
++	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
++	otel.SetMeterProvider(provider)
++
++	Meter = provider.Meter("github.com/flipt-io/flipt")
++
++	return reader, shutdown, nil
++}
++
++func buildOTLPMetricReader(ctx context.Context, endpoint string, headers map[string]string) (sdkmetric.Reader, func(context.Context) error, error) {
++	parsedURL, scheme, err := parseEndpoint(endpoint)
++	if err != nil {
++		return nil, nil, err
++	}
++
++	switch scheme {
++	case "http", "https":
++		return buildHTTPMetricReader(ctx, parsedURL, headers)
++	case "grpc", "":
++		// grpc:// or no scheme (plain host:port) defaults to gRPC
++		return buildGRPCMetricReader(ctx, endpoint, headers)
++	default:
++		return nil, nil, fmt.Errorf("unsupported endpoint scheme: %s", scheme)
++	}
++}
++
++// parseEndpoint parses the endpoint string and returns the base URL,
++// the scheme, and any error. It handles:
++//
++//	http://... -> scheme "http"
++//	https://... -> scheme "https"
++//	grpc://... -> scheme "grpc"
++//	plain host:port (no scheme) -> scheme ""
++func parseEndpoint(endpoint string) (string, string, error) {
++	if strings.HasPrefix(endpoint, "http://") {
++		if _, err := url.Parse(endpoint); err != nil {
++			return "", "", fmt.Errorf("invalid http endpoint: %w", err)
++		}
++		return endpoint, "http", nil
++	}
++	if strings.HasPrefix(endpoint, "https://") {
++		if _, err := url.Parse(endpoint); err != nil {
++			return "", "", fmt.Errorf("invalid https endpoint: %w", err)
++		}
++		return endpoint, "https", nil
++	}
++	if strings.HasPrefix(endpoint, "grpc://") {
++		grpcHost := strings.TrimPrefix(endpoint, "grpc://")
++		return grpcHost, "grpc", nil
++	}
++
++	// Plain host:port (no scheme) - treat as gRPC
++	if _, err := url.Parse(endpoint); err != nil {
++		// Not a valid URL, assume it's a plain host:port
++		return endpoint, "", nil
++	}
++	return endpoint, "", nil
++}
++
++func buildHTTPMetricReader(ctx context.Context, endpoint string, headers map[string]string) (sdkmetric.Reader, func(context.Context) error, error) {
++	var opts []otlpmetrichttp.Option
++
++	opts = append(opts, otlpmetrichttp.WithEndpointURL(endpoint))
++	if len(headers) > 0 {
++		opts = append(opts, otlpmetrichttp.WithHeaders(headers))
++	}
++
++	exporter, err := otlpmetrichttp.New(ctx, opts...)
++	if err != nil {
++		return nil, nil, fmt.Errorf("creating OTLP HTTP exporter: %w", err)
++	}
++
++	reader := sdkmetric.NewPeriodicReader(exporter)
++
++	return reader, reader.Shutdown, nil
++}
++
++func buildGRPCMetricReader(ctx context.Context, endpoint string, headers map[string]string) (sdkmetric.Reader, func(context.Context) error, error) {
++	var opts []otlpmetricgrpc.Option
++
++	opts = append(opts, otlpmetricgrpc.WithEndpoint(endpoint))
++	if len(headers) > 0 {
++		opts = append(opts, otlpmetricgrpc.WithHeaders(headers))
++	}
++
++	exporter, err := otlpmetricgrpc.New(ctx, opts...)
++	if err != nil {
++		return nil, nil, fmt.Errorf("creating OTLP gRPC exporter: %w", err)
++	}
++
++	reader := sdkmetric.NewPeriodicReader(exporter)
++
++	return reader, reader.Shutdown, nil
+ }
+ 
+ // MustInt64 returns an instrument provider based on the global Meter.
+diff --git a/internal/metrics/verify_tmp_test.go b/internal/metrics/verify_tmp_test.go
+new file mode 100644
+index 00000000..712bb6c1
+--- /dev/null
++++ b/internal/metrics/verify_tmp_test.go
+@@ -0,0 +1,65 @@
++package metrics
++
++import (
++	"context"
++	"sync"
++	"testing"
++
++	"go.flipt.io/flipt/internal/config"
++)
++
++func TestGetExporterPrometheus(t *testing.T) {
++	metricExpOnce = sync.Once{}
++	cfg := &config.MetricsConfig{Exporter: config.MetricsPrometheus}
++	reader, shutdown, err := GetExporter(context.Background(), cfg)
++	if err != nil {
++		t.Fatalf("unexpected error: %v", err)
++	}
++	if reader == nil || shutdown == nil {
++		t.Fatal("expected non-nil reader and shutdown")
++	}
++}
++
++func TestGetExporterEmpty(t *testing.T) {
++	metricExpOnce = sync.Once{}
++	cfg := &config.MetricsConfig{}
++	_, _, err := GetExporter(context.Background(), cfg)
++	want := "unsupported metrics exporter: "
++	if err == nil || err.Error() != want {
++		t.Fatalf("expected %q, got %v", want, err)
++	}
++}
++
++func TestGetExporterFoo(t *testing.T) {
++	metricExpOnce = sync.Once{}
++	cfg := &config.MetricsConfig{Exporter: "foo"}
++	_, _, err := GetExporter(context.Background(), cfg)
++	want := "unsupported metrics exporter: foo"
++	if err == nil || err.Error() != want {
++		t.Fatalf("expected %q, got %v", want, err)
++	}
++}
++
++func TestGetExporterOTLPHTTP(t *testing.T) {
++	metricExpOnce = sync.Once{}
++	cfg := &config.MetricsConfig{Exporter: config.MetricsOTLP, OTLP: config.OTLPMetricsConfig{Endpoint: "http://localhost:4318"}}
++	reader, shutdown, err := GetExporter(context.Background(), cfg)
++	if err != nil {
++		t.Fatalf("unexpected error: %v", err)
++	}
++	if reader == nil || shutdown == nil {
++		t.Fatal("expected non-nil reader and shutdown")
++	}
++}
++
++func TestGetExporterOTLPPlain(t *testing.T) {
++	metricExpOnce = sync.Once{}
++	cfg := &config.MetricsConfig{Exporter: config.MetricsOTLP, OTLP: config.OTLPMetricsConfig{Endpoint: "localhost:4317"}}
++	reader, shutdown, err := GetExporter(context.Background(), cfg)
++	if err != nil {
++		t.Fatalf("unexpected error: %v", err)
++	}
++	if reader == nil || shutdown == nil {
++		t.Fatal("expected non-nil reader and shutdown")
++	}
++}
+\ No newline at end of file

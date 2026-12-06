@@ -1,0 +1,93 @@
+diff --git a/src/utils/device/clientInformation.ts b/src/utils/device/clientInformation.ts
+index e97135ab1f..2c244ed4de 100644
+--- a/src/utils/device/clientInformation.ts
++++ b/src/utils/device/clientInformation.ts
+@@ -99,3 +99,31 @@ export const getDeviceClientInformation = (matrixClient: MatrixClient, deviceId:
+         url: sanitizeContentString(url),
+     };
+ };
++
++/**
++ * Removes client information events for devices that no longer exist.
++ * When validDeviceIds is empty, no entries are deleted.
++ * When validDeviceIds contains at least one device ID, entries whose
++ * device ID is not in the list are removed while entries for valid
++ * devices are kept.
++ */
++export const pruneClientInformation = (validDeviceIds: string[], matrixClient: MatrixClient): void => {
++    // While the list of the user's own devices has not been loaded yet and is empty,
++    // no client information account data entry must be deleted.
++    if (validDeviceIds.length === 0) {
++        return;
++    }
++
++    const validIdSet = new Set(validDeviceIds);
++    const accountData = matrixClient.store.accountData;
++
++    for (const [eventType, event] of Object.entries(accountData)) {
++        // Check if this is a client information event for any device
++        if (eventType.startsWith("io.element.matrix_client_information.")) {
++            const deviceId = eventType.slice("io.element.matrix_client_information.".length);
++            if (!validIdSet.has(deviceId)) {
++                matrixClient.deleteAccountData(eventType);
++            }
++        }
++    }
++};
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+index e0627731eb..f4ca16e26e 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -282,7 +282,7 @@ export class VoiceBroadcastRecording
+             {
+                 device_id: this.client.getDeviceId(),
+                 state,
+-                last_chunk_sequence: this.sequence,
++                last_chunk_sequence: this.sequence - 1,
+                 ["m.relates_to"]: {
+                     rel_type: RelationType.Reference,
+                     event_id: this.infoEvent.getId(),
+diff --git a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+index ffc525006d..e159c3f7cc 100644
+--- a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
++++ b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+@@ -15,13 +15,26 @@ limitations under the License.
+ */
+ 
+ import React from "react";
+-import { MatrixClient, Room } from "matrix-js-sdk/src/matrix";
++import { MatrixClient, Room, SyncState } from "matrix-js-sdk/src/matrix";
+ 
+ import { hasRoomLiveVoiceBroadcast, VoiceBroadcastInfoEventType, VoiceBroadcastRecordingsStore } from "..";
+ import InfoDialog from "../../components/views/dialogs/InfoDialog";
+ import { _t } from "../../languageHandler";
+ import Modal from "../../Modal";
+ 
++const showConnectionErrorDialog = (): void => {
++    Modal.createDialog(InfoDialog, {
++        title: _t("Connection error"),
++        description: <p>{_t("Unfortunately we're unable to start a recording right now. Please try again later.")}</p>,
++        hasCloseButton: true,
++    });
++};
++
++const isConnectionError = (client: MatrixClient): boolean => {
++    const syncState = client.getSyncState();
++    return syncState === SyncState.Error || syncState === SyncState.Reconnecting;
++};
++
+ const showAlreadyRecordingDialog = () => {
+     Modal.createDialog(InfoDialog, {
+         title: _t("Can't start a new voice broadcast"),
+@@ -72,6 +85,11 @@ export const checkVoiceBroadcastPreConditions = async (
+     client: MatrixClient,
+     recordingsStore: VoiceBroadcastRecordingsStore,
+ ): Promise<boolean> => {
++    if (isConnectionError(client)) {
++        showConnectionErrorDialog();
++        return false;
++    }
++
+     if (recordingsStore.getCurrent()) {
+         showAlreadyRecordingDialog();
+         return false;

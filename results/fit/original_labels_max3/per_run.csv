@@ -1,0 +1,8 @@
+fail_key,cause,label_step,window,n_pairs,top3_hits,top1_hits,label_ranks,cv_top3_hits
+a3-t1-run2_v2,incomplete fix,2,1-4,2,0,0,-;-,0
+a3-t1-run5_v3b_compacted_handoff,budget exhausted,114,112-114,2,1,0,2;4,1
+a3-t2-run1_v1,environment error,43,41-45,3,2,2,1;1;-,2
+a3-t3-run4_v3a_fresh_handoff_stopped,budget exhausted,89,87-89,4,3,0,3;2;-;3,3
+a3-t4-run1_v1,incomplete fix,109,107-111,2,2,2,1;1,2
+a3-t4-run4_v3a_fresh_handoff_stopped,wrong localization,66,64-68,2,0,0,6;-,0
+a3-t4-run5_v3b_compacted_handoff,environment error,88,86-90,2,0,0,8;-,0

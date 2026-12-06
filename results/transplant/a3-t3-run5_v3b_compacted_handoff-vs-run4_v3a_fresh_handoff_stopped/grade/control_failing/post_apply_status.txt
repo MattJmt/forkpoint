@@ -1,0 +1,2 @@
+ M lib/events/dynamoevents/dynamoevents.go
+?? lib/events/dynamoevents/zz_mocktest_test.go

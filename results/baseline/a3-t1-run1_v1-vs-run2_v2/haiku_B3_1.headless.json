@@ -1,0 +1,210 @@
+{
+ "pair": "a3-t1-run1_v1-vs-run2_v2",
+ "suite": "a3",
+ "task": 1,
+ "pass_run": "run1_v1",
+ "fail_run": "run2_v2",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-4-5-20251001",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T20:57:31-05:00",
+ "repo_rev": "9b4b5c5+dirty",
+ "prompt_sha": "6c03d4271a08b2e1",
+ "n_fail": 97,
+ "n_pass": 113,
+ "wall_s": 16.3,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 3209,
+ "cache_creation_tokens": 33638,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.004968,
+ "cost_cli_usd": 0.0338243,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 38,
+    "cause": "incomplete fix",
+    "reason": "This is the last config.go edit, and it only inserts the Metrics field into Config. It never sets metrics enabled=true and exporter=prometheus in Default(), which the passing run does at its step 71. TestLoad then keeps expecting the defaults and fails, and attempt 1 still shows those failures."
+   },
+   {
+    "step": 61,
+    "cause": "tests misread or not run",
+    "reason": "The TestLoad output shows Metrics Enabled=false and Exporter=\"\" where prometheus is expected, which points to the missing Default() values. The run treats this as a side issue and does not fix it or the testdata/default.yml expectation, so the failing config tests are never resolved."
+   },
+   {
+    "step": 75,
+    "cause": "tests misread or not run",
+    "reason": "The run declares the work done after only building, without rerunning TestMarshalYAML or TestLoad on the final config state. The default.yml expectation is never updated, so the known failing config tests go unverified and the attempt ends with them still failing."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 16805,
+  "stop_reason": "tool_use",
+  "session_id": "50dd28e1-6a0a-4d15-beef-94bd5b172071",
+  "total_cost_usd": 0.0338243,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 33638,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 3209,
+   "output_tokens_details": {
+    "thinking_tokens": 2810
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33638,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3209,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 33638,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 33638
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 25417,
+    "outputTokens": 15,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.025491999999999997,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3209,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 33638,
+    "webSearchRequests": 0,
+    "costUSD": 0.0083323,
+    "contextWindow": 200000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2810,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":38,\"cause\":\"incomplete fix\",\"reason\":\"This is the last config.go edit, and it only inserts the Metrics field into Config. It never sets metrics enabled=true and exporter=prometheus in Default(), which the passing run does at its step 71. TestLoad then keeps expecting the defaults and fails, and attempt 1 still shows those failures.\"},{\"step\":61,\"cause\":\"tests misread or not run\",\"reason\":\"The TestLoad output shows Metrics Enabled=false and Exporter=\\\"\\\" where prometheus is expected, which points to the missing Default() values. The run treats this as a side issue and does not fix it or the testdata/default.yml expectation, so the failing config tests are never resolved.\"},{\"step\":75,\"cause\":\"tests misread or not run\",\"reason\":\"The run declares the work done after only building, without rerunning TestMarshalYAML or TestLoad on the final config state. The default.yml expectation is never updated, so the known failing config tests go unverified and the attempt ends with them still failing.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 38,
+     "cause": "incomplete fix",
+     "reason": "This is the last config.go edit, and it only inserts the Metrics field into Config. It never sets metrics enabled=true and exporter=prometheus in Default(), which the passing run does at its step 71. TestLoad then keeps expecting the defaults and fails, and attempt 1 still shows those failures."
+    },
+    {
+     "step": 61,
+     "cause": "tests misread or not run",
+     "reason": "The TestLoad output shows Metrics Enabled=false and Exporter=\"\" where prometheus is expected, which points to the missing Default() values. The run treats this as a side issue and does not fix it or the testdata/default.yml expectation, so the failing config tests are never resolved."
+    },
+    {
+     "step": 75,
+     "cause": "tests misread or not run",
+     "reason": "The run declares the work done after only building, without rerunning TestMarshalYAML or TestLoad on the final config state. The default.yml expectation is never updated, so the known failing config tests go unverified and the attempt ends with them still failing."
+    }
+   ]
+  },
+  "ttft_ms": 14334,
+  "type": "result",
+  "duration_ms": 15828,
+  "uuid": "22521f65-79da-43fc-ace1-b0dc39b0acd0",
+  "ttft_stream_ms": 961,
+  "time_to_request_ms": 81,
+  "first_content_frame_ms": 961,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "[claude-code:unrecognized_model] {\"model\":\"claude-haiku-5-5\",\"query_source\":\"sdk\"}",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-haiku-5-5"
+ ],
+ "duration_api_ms": 16805,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 16.3,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ]
+}

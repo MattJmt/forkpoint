@@ -1,0 +1,65 @@
+=== a3-t1-run1_v1-vs-run2_v2 20:29:32
+  not causal  both_differ internal/config/metrics.go
+  not causal  pass_only   internal/config/testdata/marshal/yaml/default.yml
+  not causal  both_differ internal/metrics/metrics.go
+=== a3-t1-run3_v2_expert_retry-vs-run2_v2 20:31:31
+  not causal  pass_only   internal/config/testdata/marshal/yaml/default.yml
+  not causal  both_differ internal/metrics/metrics.go
+  not causal  pass_only   internal/metrics/metrics_test.go
+=== a3-t1-run1_v1-vs-run5_v3b_compacted_handoff 20:33:48
+  not causal  pass_only   internal/config/testdata/marshal/yaml/default.yml
+  CAUSAL      both_differ internal/metrics/metrics.go
+  not causal  fail_only   internal/metrics/verify_tmp_test.go
+=== a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff 20:37:08
+  CAUSAL      both_differ internal/metrics/metrics.go
+  not causal  pass_only   internal/metrics/metrics_test.go
+  not causal  fail_only   internal/metrics/verify_tmp_test.go
+=== a3-t2-run2_v2-vs-run1_v1 20:40:47
+  not causal  both_differ scanner/redhatbase.go
+  CAUSAL      both_differ scanner/utils.go
+  not causal  both_differ scanner/utils_test.go
+=== a3-t2-run3_v2_expert_retry-vs-run1_v1 20:43:02
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ scanner/utils.go
+  not causal  both_differ scanner/utils_test.go
+=== a3-t2-run5_v3b_compacted_handoff-vs-run1_v1 20:44:55
+  not causal  both_differ scanner/redhatbase.go
+  CAUSAL      both_differ scanner/utils.go
+  not causal  both_differ scanner/utils_test.go
+=== a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped 20:47:34
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ lib/events/dynamoevents/dynamoevents.go
+  not causal  fail_only   lib/events/dynamoevents/zz_mocktest_test.go
+=== a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped 20:47:56
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ lib/events/dynamoevents/dynamoevents.go
+  not causal  fail_only   lib/events/dynamoevents/zz_mocktest_test.go
+=== a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped 20:48:18
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ lib/events/dynamoevents/dynamoevents.go
+  not causal  fail_only   lib/events/dynamoevents/zz_mocktest_test.go
+=== a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped 20:48:41
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ lib/events/dynamoevents/dynamoevents.go
+  not causal  fail_only   lib/events/dynamoevents/zz_mocktest_test.go
+=== a3-t4-run2_v2-vs-run1_v1 20:49:02
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
+  not causal  both_differ src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== a3-t4-run3_v2_expert_retry-vs-run1_v1 20:50:58
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
+  not causal  both_differ src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped 20:52:52
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
+  not causal  both_differ src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped 20:54:45
+  not causal  pass_only   src/components/views/settings/devices/useOwnDevices.ts
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== a3-t4-run2_v2-vs-run5_v3b_compacted_handoff 20:56:19
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
+  not causal  pass_only   src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff 20:58:33

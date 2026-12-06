@@ -1,0 +1,97 @@
+diff --git a/src/utils/device/clientInformation.ts b/src/utils/device/clientInformation.ts
+index e97135ab1f..af903921d6 100644
+--- a/src/utils/device/clientInformation.ts
++++ b/src/utils/device/clientInformation.ts
+@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+ 
+-import { MatrixClient } from "matrix-js-sdk/src/client";
++import { MatrixClient, MatrixEvent } from "matrix-js-sdk/src/client";
+ 
+ import BasePlatform from "../../BasePlatform";
+ import { IConfigOptions } from "../../IConfigOptions";
+@@ -84,6 +84,31 @@ export const removeClientInformation = async (matrixClient: MatrixClient): Promi
+ const sanitizeContentString = (value: unknown): string | undefined =>
+     value && typeof value === "string" ? value : undefined;
+ 
++const CLIENT_INFORMATION_PREFIX = "io.element.matrix_client_information.";
++
++export const pruneClientInformation = (validDeviceIds: string[], matrixClient: MatrixClient): void => {
++    // While the list has not been loaded yet and is empty, do not delete anything
++    if (validDeviceIds.length === 0) {
++        return;
++    }
++
++    const validDeviceIdSet = new Set(validDeviceIds);
++
++    // Iterate through all account data and remove entries for devices no longer in the list
++    const store = matrixClient.store;
++    const accountData = (store as Record<string, Record<string, MatrixEvent>>).accountData;
++    if (accountData) {
++        Object.keys(accountData).forEach((type) => {
++            if (type.startsWith(CLIENT_INFORMATION_PREFIX)) {
++                const deviceId = type.slice(CLIENT_INFORMATION_PREFIX.length);
++                if (!validDeviceIdSet.has(deviceId)) {
++                    matrixClient.deleteAccountData(type);
++                }
++            }
++        });
++    }
++};
++
+ export const getDeviceClientInformation = (matrixClient: MatrixClient, deviceId: string): DeviceClientInformation => {
+     const event = matrixClient.getAccountData(getClientInformationEventType(deviceId));
+ 
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+index e0627731eb..f4ca16e26e 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -282,7 +282,7 @@ export class VoiceBroadcastRecording
+             {
+                 device_id: this.client.getDeviceId(),
+                 state,
+-                last_chunk_sequence: this.sequence,
++                last_chunk_sequence: this.sequence - 1,
+                 ["m.relates_to"]: {
+                     rel_type: RelationType.Reference,
+                     event_id: this.infoEvent.getId(),
+diff --git a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+index ffc525006d..3734c7f24d 100644
+--- a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
++++ b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+@@ -16,6 +16,7 @@ limitations under the License.
+ 
+ import React from "react";
+ import { MatrixClient, Room } from "matrix-js-sdk/src/matrix";
++import { SyncState } from "matrix-js-sdk/src/sync";
+ 
+ import { hasRoomLiveVoiceBroadcast, VoiceBroadcastInfoEventType, VoiceBroadcastRecordingsStore } from "..";
+ import InfoDialog from "../../components/views/dialogs/InfoDialog";
+@@ -67,11 +68,26 @@ const showOthersAlreadyRecordingDialog = () => {
+     });
+ };
+ 
++const showConnectionErrorDialog = () => {
++    Modal.createDialog(InfoDialog, {
++        title: _t("Connection error"),
++        description: <p>Unfortunately we're unable to start a recording right now. Please try again later.</p>,
++        hasCloseButton: true,
++    });
++};
++
+ export const checkVoiceBroadcastPreConditions = async (
+     room: Room,
+     client: MatrixClient,
+     recordingsStore: VoiceBroadcastRecordingsStore,
+ ): Promise<boolean> => {
++    // While the client is in a connection error state, starting a new voice broadcast
++    // recording or setting up a voice broadcast pre-recording must not proceed
++    if (client.getSyncState() === SyncState.Error) {
++        showConnectionErrorDialog();
++        return false;
++    }
++
+     if (recordingsStore.getCurrent()) {
+         showAlreadyRecordingDialog();
+         return false;

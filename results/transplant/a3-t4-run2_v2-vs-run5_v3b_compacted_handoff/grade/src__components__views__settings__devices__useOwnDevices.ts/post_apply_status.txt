@@ -1,0 +1,3 @@
+ M src/components/views/settings/devices/useOwnDevices.ts
+ M src/utils/device/clientInformation.ts
+ M src/voice-broadcast/models/VoiceBroadcastRecording.ts

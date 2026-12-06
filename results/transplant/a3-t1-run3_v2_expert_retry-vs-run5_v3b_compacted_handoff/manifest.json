@@ -1,0 +1,65 @@
+{
+ "pair": "a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff",
+ "suite": "a3",
+ "task": 1,
+ "instance": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+ "pass_run": "run3_v2_expert_retry",
+ "fail_run": "run5_v3b_compacted_handoff",
+ "created_at": "2026-12-05T20:37:08-05:00",
+ "repo_rev": "9b4b5c5",
+ "files": {
+  "go.mod": {
+   "kind": "both_differ",
+   "patch": "go.mod.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "go.sum": {
+   "kind": "both_differ",
+   "patch": "go.sum.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/config/config.go": {
+   "kind": "both_differ",
+   "patch": "internal__config__config.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/config/metrics.go": {
+   "kind": "both_differ",
+   "patch": "internal__config__metrics.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/config/testdata/marshal/yaml/default.yml": {
+   "kind": "pass_only",
+   "patch": "internal__config__testdata__marshal__yaml__default.yml.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/metrics/metrics.go": {
+   "kind": "both_differ",
+   "patch": "internal__metrics__metrics.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/metrics/metrics_test.go": {
+   "kind": "pass_only",
+   "patch": "internal__metrics__metrics_test.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/metrics/verify_tmp_test.go": {
+   "kind": "fail_only",
+   "patch": "internal__metrics__verify_tmp_test.go.diff",
+   "donor": "removed",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

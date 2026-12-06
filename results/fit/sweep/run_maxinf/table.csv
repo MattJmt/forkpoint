@@ -1,0 +1,12 @@
+variant,unit,n,n_pairs,top3_rate,top1_rate,top3_hits,top1_hits,label_found,mean_label_rank,mean_ranked_steps,k,patch_bonus,method,rule,signals,changes_from_priors,cv_n,cv_top3_hits,cv_top3_rate,cv_top3_lo,cv_top3_hi,cv_top1_hits,cv_top1_rate,cv_top1_lo,cv_top1_hi
+fitted,run,7,17,0.6071,0.4881,11,9,13,1.92,10.4,4,0.0,nw,max,actions+outcomes+file_state+phase,8,17,0,0.0,0.0,0.1843,0,0.0,0.0,0.1843
+priors,run,7,17,0.119,0.0476,2,1,12,5.92,8.9,5,1.5,nw,max,actions+outcomes+file_state+phase,0,,,,,,,,,
+fitted+proposal-strict,run,7,17,0.4643,0.3929,8,7,13,3.38,12.8,4,0.0,nw,max,actions+outcomes+file_state+phase,9,,,,,,,,,
+priors+proposal-strict,run,7,17,0.381,0.119,6,2,12,4.42,10.9,5,1.5,nw,max,actions+outcomes+file_state+phase,2,,,,,,,,,
+fitted textdiff,run,7,17,0.631,0.3929,11,7,12,1.67,7.5,4,0.0,textdiff,max,actions+outcomes+file_state+phase,8,,,,,,,,,
+fitted without actions,run,7,17,0.4643,0.3929,8,7,8,1.12,5.5,4,0.0,nw,max,outcomes+file_state+phase,8,,,,,,,,,
+fitted without outcomes,run,7,17,0.6071,0.4881,11,9,13,1.92,9.2,4,0.0,nw,max,actions+file_state+phase,8,,,,,,,,,
+fitted without file_state,run,7,17,0.5357,0.3452,10,7,11,1.91,8.8,4,0.0,nw,max,actions+outcomes+phase,8,,,,,,,,,
+fitted without phase,run,7,17,0.4286,0.3095,7,5,8,1.88,9.7,4,0.0,nw,max,actions+outcomes+file_state,8,,,,,,,,,
+fitted rule=sum,run,7,17,0.6071,0.4881,11,9,13,1.92,10.4,4,0.0,nw,sum,actions+outcomes+file_state+phase,8,,,,,,,,,
+fitted rule=earliest,run,7,17,0.0714,0.0,1,0,13,7.85,10.4,4,0.0,nw,earliest,actions+outcomes+file_state+phase,8,,,,,,,,,

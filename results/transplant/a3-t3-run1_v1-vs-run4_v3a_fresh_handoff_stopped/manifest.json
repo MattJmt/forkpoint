@@ -1,0 +1,29 @@
+{
+ "pair": "a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped",
+ "suite": "a3",
+ "task": 3,
+ "instance": "instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037",
+ "pass_run": "run1_v1",
+ "fail_run": "run4_v3a_fresh_handoff_stopped",
+ "created_at": "2026-12-05T20:47:34-05:00",
+ "repo_rev": "9b4b5c5",
+ "files": {
+  "lib/events/dynamoevents/dynamoevents.go": {
+   "kind": "both_differ",
+   "patch": "lib__events__dynamoevents__dynamoevents.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "lib/events/dynamoevents/zz_mocktest_test.go": {
+   "kind": "fail_only",
+   "patch": "lib__events__dynamoevents__zz_mocktest_test.go.diff",
+   "donor": "removed",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

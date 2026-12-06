@@ -1,0 +1,27 @@
+{
+ "k": 4,
+ "method": "nw",
+ "min_gap": 3,
+ "patch_bonus": 0.0,
+ "reexplore_min": 3,
+ "reexplore_window": 15,
+ "rule": "max",
+ "signals": [
+  "actions",
+  "outcomes",
+  "file_state",
+  "phase"
+ ],
+ "test_file_factor": 0.5,
+ "weights": {
+  "budget": 3.0,
+  "edit_differs": 0.0,
+  "edit_fail_only": 3.0,
+  "edit_pass_only": 2.5,
+  "outcome_differs": 1.0,
+  "outcome_worse": 0.0,
+  "reexplore": 2.5,
+  "unmatched_first": 0.0,
+  "unmatched_later": 1.0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "pair": "a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff",
+ "suite": "a3",
+ "task": 4,
+ "instance": "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan",
+ "pass_run": "run3_v2_expert_retry",
+ "fail_run": "run5_v3b_compacted_handoff",
+ "created_at": "2026-12-05T20:58:33-05:00",
+ "repo_rev": "9b4b5c5",
+ "files": {
+  "src/components/views/settings/devices/useOwnDevices.ts": {
+   "kind": "both_differ",
+   "patch": "src__components__views__settings__devices__useOwnDevices.ts.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "src/utils/device/clientInformation.ts": {
+   "kind": "both_differ",
+   "patch": "src__utils__device__clientInformation.ts.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "src/voice-broadcast/models/VoiceBroadcastRecording.ts": {
+   "kind": "both_differ",
+   "patch": "src__voice-broadcast__models__VoiceBroadcastRecording.ts.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx": {
+   "kind": "pass_only",
+   "patch": "src__voice-broadcast__utils__checkVoiceBroadcastPreConditions.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

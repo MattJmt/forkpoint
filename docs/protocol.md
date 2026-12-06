@@ -222,3 +222,26 @@ medians.
   confidence 1 and `capped` in the reason; its time counts as censored at 10 minutes. The model
   baselines will run as direct API calls rather than Message Batches, because a batch can take
   up to 24 hours and the poster is on Dec 7. Prices differ (list rather than batch), tokens do not.
+- 2026-12-05, after the 7 development sessions and the first fit, before the freeze: **one
+  development label is relabelled post hoc.** The labeller's first session (pair
+  `a3-t1-run3_v2_expert_retry-vs-run2_v2`, failing run `a3-t1-run2_v2`, confidence 1) was, in the
+  labeller's own judgement, mislabelled while learning the materials. Before deciding to relabel,
+  the labeller had seen the fit report's per-run table, which showed that Forkpoint's top 3 did
+  not include the labelled window for this run. No candidate step, ranking or model answer for
+  the run had been seen. The new label is appended with `python3 -m forkpoint relabel`; the
+  original row stays in `data/labels.csv` and the timed session stands as the by-hand baseline.
+  The relabel is not blind. Development results are reported with the relabel (primary) and
+  with the original label (sensitivity row). No other label is changed.
+- 2026-12-05, before the freeze: **fit procedure fixed.** Coordinate descent from the proposal's
+  prior weights over a fixed grid; the number of parameters allowed to move (`--max-moves`) is
+  chosen by leave-one-failing-run-out cross-validated top-3 rate, ties going to fewer moves. The
+  rule was written down after a first sweep on the original labels (best CV at 3 moves) and
+  before the sweep on the relabelled set that decides the frozen configuration.
+- 2026-12-05, before any held-out model call: **the model baselines run through the Claude Code
+  CLI in print mode** (`claude -p`, tools disabled, JSON-schema output) on the labeller's Claude
+  subscription, because no API key is available. Same model ids, prompts, inputs and answer format
+  as the API path. Differences, recorded per call: Claude Code's own system prompt precedes ours
+  unless the CLI replaces it; effort is the CLI's default unless it can be set; cost is computed
+  from the reported token counts at list price, not from a bill. One sample per model and
+  condition is run first; samples 2 and 3 follow only if the subscription's rate limits allow,
+  and the number of samples actually run is reported. Every record carries `transport: headless`.

@@ -1,0 +1,33 @@
+# Task
+Pair ${pair_id}. Task ${task}: ${instance} (repository ${repo}).
+
+## Problem statement
+${problem_statement}
+
+## Requirements
+${requirements}
+
+## Interface
+${interface}
+
+# Outcomes on the hidden tests
+PASSING run ${pass_run}:
+${pass_gradings}
+
+FAILING run ${fail_run}:
+${fail_gradings}
+
+# Final patches
+## Final patch of the PASSING run
+${pass_patch}
+
+## Final patch of the FAILING run
+${fail_patch}
+
+# Trace of the FAILING run (${n_fail} steps, every step in full)
+You are given the failing run's trace only.
+
+${fail_steps_full}
+
+# Answer
+Give the three most likely decisive steps of the FAILING run (step numbers 1 to ${n_fail}), as the JSON object described.

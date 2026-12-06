@@ -1,0 +1,33 @@
+# Task
+Pair ${pair_id}. Task ${task}: ${instance} (repository ${repo}).
+
+## Problem statement
+${problem_statement}
+
+## Requirements
+${requirements}
+
+## Interface
+${interface}
+
+# Outcomes on the hidden tests
+PASSING run ${pass_run}:
+${pass_gradings}
+
+FAILING run ${fail_run}:
+${fail_gradings}
+
+# Final patches
+## Final patch of the PASSING run
+${pass_patch}
+
+## Final patch of the FAILING run
+${fail_patch}
+
+# The two traces, aligned and condensed
+The two runs were aligned step by step (global sequence alignment over each step's tool, target and command category). Below are only the stretches where the FAILING run diverges from the PASSING run, each with ${context} aligned steps of context on either side. Every step outside these stretches is omitted; the note before each stretch says which steps, and the summary gives the totals. Step numbers are those of each run's full trace. Lines starting with "F" are steps of the FAILING run (1 to ${n_fail}); lines starting with "P" are steps of the PASSING run (1 to ${n_pass}). Each line shows the tool, its target and the first line of its result; a step whose result is an error, a timeout or a failing test run is followed by an excerpt of that result.
+
+${condensed}
+
+# Answer
+Give the three most likely decisive steps of the FAILING run (step numbers 1 to ${n_fail}), as the JSON object described.

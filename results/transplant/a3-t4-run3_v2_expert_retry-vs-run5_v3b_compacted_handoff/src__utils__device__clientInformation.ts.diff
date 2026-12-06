@@ -1,0 +1,70 @@
+diff --git a/src/components/views/settings/devices/useOwnDevices.ts b/src/components/views/settings/devices/useOwnDevices.ts
+index 58f6cef43d..ef59850bf1 100644
+--- a/src/components/views/settings/devices/useOwnDevices.ts
++++ b/src/components/views/settings/devices/useOwnDevices.ts
+@@ -35,7 +35,7 @@ import { CryptoEvent } from "matrix-js-sdk/src/crypto";
+ 
+ import MatrixClientContext from "../../../../contexts/MatrixClientContext";
+ import { _t } from "../../../../languageHandler";
+-import { getDeviceClientInformation } from "../../../../utils/device/clientInformation";
++import { getDeviceClientInformation, pruneClientInformation } from "../../../../utils/device/clientInformation";
+ import { DevicesDictionary, ExtendedDevice, ExtendedDeviceAppInfo } from "./types";
+ import { useEventEmitter } from "../../../../hooks/useEventEmitter";
+ import { parseUserAgent } from "../../../../utils/device/parseUserAgent";
+diff --git a/src/utils/device/clientInformation.ts b/src/utils/device/clientInformation.ts
+index e97135ab1f..93551a8025 100644
+--- a/src/utils/device/clientInformation.ts
++++ b/src/utils/device/clientInformation.ts
+@@ -81,6 +81,28 @@ export const removeClientInformation = async (matrixClient: MatrixClient): Promi
+     }
+ };
+ 
++/**
++ * Removes client information events for devices that no longer exist.
++ * When validDeviceIds is empty (not loaded yet), no entries are deleted.
++ * When validDeviceIds contains devices, only entries for those devices are kept.
++ */
++export const pruneClientInformation = (validDeviceIds: string[], matrixClient: MatrixClient): void => {
++    // If the list is empty (not loaded yet), don't delete anything
++    if (validDeviceIds.length === 0) return;
++
++    const validDeviceIdSet = new Set(validDeviceIds);
++    const prefix = "io.element.matrix_client_information.";
++
++    Object.keys(matrixClient.store.accountData).forEach((type) => {
++        if (type.startsWith(prefix)) {
++            const deviceId = type.slice(prefix.length);
++            if (!validDeviceIdSet.has(deviceId)) {
++                matrixClient.deleteAccountData(type);
++            }
++        }
++    });
++};
++
+ const sanitizeContentString = (value: unknown): string | undefined =>
+     value && typeof value === "string" ? value : undefined;
+ 
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+index e0627731eb..640b237b6a 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -267,8 +267,9 @@ export class VoiceBroadcastRecording
+             rel_type: RelationType.Reference,
+             event_id: this.infoEvent.getId(),
+         };
++        const sequence = this.sequence++;
+         content["io.element.voice_broadcast_chunk"] = {
+-            sequence: this.sequence++,
++            sequence,
+         };
+ 
+         await this.client.sendMessage(this.infoEvent.getRoomId(), content);
+@@ -282,7 +283,7 @@ export class VoiceBroadcastRecording
+             {
+                 device_id: this.client.getDeviceId(),
+                 state,
+-                last_chunk_sequence: this.sequence,
++                last_chunk_sequence: this.sequence - 1,
+                 ["m.relates_to"]: {
+                     rel_type: RelationType.Reference,
+                     event_id: this.infoEvent.getId(),

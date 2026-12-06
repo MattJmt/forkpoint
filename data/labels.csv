@@ -1,0 +1,9 @@
+fail_trace,suite,task,fail_run,step,window_lo,window_hi,cause,pass_run_seen,labelled_at,note
+a3-t1-run2_v2,a3,1,run2_v2,2,1,4,incomplete fix,run3_v2_expert_retry,2026-12-05T19:59:23-05:00,
+a3-t4-run4_v3a_fresh_handoff_stopped,a3,4,run4_v3a_fresh_handoff_stopped,66,64,68,wrong localization,run3_v2_expert_retry,2026-12-05T20:06:49-05:00,
+a3-t1-run5_v3b_compacted_handoff,a3,1,run5_v3b_compacted_handoff,114,112,114,budget exhausted,run3_v2_expert_retry,2026-12-05T20:09:28-05:00,
+a3-t3-run4_v3a_fresh_handoff_stopped,a3,3,run4_v3a_fresh_handoff_stopped,89,87,89,budget exhausted,run5_v3b_compacted_handoff,2026-12-05T20:11:49-05:00,
+a3-t2-run1_v1,a3,2,run1_v1,43,41,45,environment error,run3_v2_expert_retry,2026-12-05T20:16:13-05:00,
+a3-t4-run1_v1,a3,4,run1_v1,109,107,111,incomplete fix,run2_v2,2026-12-05T20:24:51-05:00,
+a3-t4-run5_v3b_compacted_handoff,a3,4,run5_v3b_compacted_handoff,88,86,90,environment error,run3_v2_expert_retry,2026-12-05T20:28:25-05:00,
+a3-t1-run2_v2,a3,1,run2_v2,69,67,71,incomplete fix,run3_v2_expert_retry,2026-12-05T20:43:15-05:00,"relabel 2026-12-05 (post-hoc, see protocol change log); replaces step 2 incomplete fix: was learning to annotate with this script"

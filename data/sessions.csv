@@ -1,0 +1,8 @@
+pair,suite,task,pass_run,fail_run,condition,started_at,ended_at,seconds,step,cause,confidence,note,repo_rev
+a3-t1-run3_v2_expert_retry-vs-run2_v2,a3,1,run3_v2_expert_retry,run2_v2,manual,2026-12-05T19:48:14-05:00,2026-12-05T19:55:04-05:00,409.7,2,incomplete fix,1,,9b4b5c5+dirty
+a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,a3,4,run3_v2_expert_retry,run4_v3a_fresh_handoff_stopped,manual,2026-12-05T20:01:12-05:00,2026-12-05T20:05:21-05:00,249.0,66,wrong localization,2,,9b4b5c5+dirty
+a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,a3,1,run3_v2_expert_retry,run5_v3b_compacted_handoff,manual,2026-12-05T20:07:12-05:00,2026-12-05T20:09:11-05:00,119.2,114,budget exhausted,3,,9b4b5c5+dirty
+a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,a3,3,run5_v3b_compacted_handoff,run4_v3a_fresh_handoff_stopped,manual,2026-12-05T20:09:32-05:00,2026-12-05T20:11:37-05:00,125.7,89,budget exhausted,2,,9b4b5c5+dirty
+a3-t2-run3_v2_expert_retry-vs-run1_v1,a3,2,run3_v2_expert_retry,run1_v1,manual,2026-12-05T20:11:55-05:00,2026-12-05T20:16:02-05:00,246.6,43,environment error,2,,9b4b5c5+dirty
+a3-t4-run2_v2-vs-run1_v1,a3,4,run2_v2,run1_v1,manual,2026-12-05T20:18:47-05:00,2026-12-05T20:24:30-05:00,343.1,109,incomplete fix,2,,9b4b5c5+dirty
+a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,a3,4,run3_v2_expert_retry,run5_v3b_compacted_handoff,manual,2026-12-05T20:24:54-05:00,2026-12-05T20:28:12-05:00,198.1,88,environment error,2,,9b4b5c5+dirty

@@ -1,0 +1,90 @@
+diff --git a/src/utils/device/clientInformation.ts b/src/utils/device/clientInformation.ts
+index e97135ab1f..93551a8025 100644
+--- a/src/utils/device/clientInformation.ts
++++ b/src/utils/device/clientInformation.ts
+@@ -81,6 +81,28 @@ export const removeClientInformation = async (matrixClient: MatrixClient): Promi
+     }
+ };
+ 
++/**
++ * Removes client information events for devices that no longer exist.
++ * When validDeviceIds is empty (not loaded yet), no entries are deleted.
++ * When validDeviceIds contains devices, only entries for those devices are kept.
++ */
++export const pruneClientInformation = (validDeviceIds: string[], matrixClient: MatrixClient): void => {
++    // If the list is empty (not loaded yet), don't delete anything
++    if (validDeviceIds.length === 0) return;
++
++    const validDeviceIdSet = new Set(validDeviceIds);
++    const prefix = "io.element.matrix_client_information.";
++
++    Object.keys(matrixClient.store.accountData).forEach((type) => {
++        if (type.startsWith(prefix)) {
++            const deviceId = type.slice(prefix.length);
++            if (!validDeviceIdSet.has(deviceId)) {
++                matrixClient.deleteAccountData(type);
++            }
++        }
++    });
++};
++
+ const sanitizeContentString = (value: unknown): string | undefined =>
+     value && typeof value === "string" ? value : undefined;
+ 
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+index e0627731eb..f4ca16e26e 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -282,7 +282,7 @@ export class VoiceBroadcastRecording
+             {
+                 device_id: this.client.getDeviceId(),
+                 state,
+-                last_chunk_sequence: this.sequence,
++                last_chunk_sequence: this.sequence - 1,
+                 ["m.relates_to"]: {
+                     rel_type: RelationType.Reference,
+                     event_id: this.infoEvent.getId(),
+diff --git a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+index ffc525006d..e159c3f7cc 100644
+--- a/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
++++ b/src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+@@ -15,13 +15,26 @@ limitations under the License.
+ */
+ 
+ import React from "react";
+-import { MatrixClient, Room } from "matrix-js-sdk/src/matrix";
++import { MatrixClient, Room, SyncState } from "matrix-js-sdk/src/matrix";
+ 
+ import { hasRoomLiveVoiceBroadcast, VoiceBroadcastInfoEventType, VoiceBroadcastRecordingsStore } from "..";
+ import InfoDialog from "../../components/views/dialogs/InfoDialog";
+ import { _t } from "../../languageHandler";
+ import Modal from "../../Modal";
+ 
++const showConnectionErrorDialog = (): void => {
++    Modal.createDialog(InfoDialog, {
++        title: _t("Connection error"),
++        description: <p>{_t("Unfortunately we're unable to start a recording right now. Please try again later.")}</p>,
++        hasCloseButton: true,
++    });
++};
++
++const isConnectionError = (client: MatrixClient): boolean => {
++    const syncState = client.getSyncState();
++    return syncState === SyncState.Error || syncState === SyncState.Reconnecting;
++};
++
+ const showAlreadyRecordingDialog = () => {
+     Modal.createDialog(InfoDialog, {
+         title: _t("Can't start a new voice broadcast"),
+@@ -72,6 +85,11 @@ export const checkVoiceBroadcastPreConditions = async (
+     client: MatrixClient,
+     recordingsStore: VoiceBroadcastRecordingsStore,
+ ): Promise<boolean> => {
++    if (isConnectionError(client)) {
++        showConnectionErrorDialog();
++        return false;
++    }
++
+     if (recordingsStore.getCurrent()) {
+         showAlreadyRecordingDialog();
+         return false;

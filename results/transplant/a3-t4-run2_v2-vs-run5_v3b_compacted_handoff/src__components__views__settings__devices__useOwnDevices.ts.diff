@@ -1,0 +1,137 @@
+diff --git a/src/components/views/settings/devices/useOwnDevices.ts b/src/components/views/settings/devices/useOwnDevices.ts
+index 58f6cef43d..89cb4367a7 100644
+--- a/src/components/views/settings/devices/useOwnDevices.ts
++++ b/src/components/views/settings/devices/useOwnDevices.ts
+@@ -35,7 +35,7 @@ import { CryptoEvent } from "matrix-js-sdk/src/crypto";
+ 
+ import MatrixClientContext from "../../../../contexts/MatrixClientContext";
+ import { _t } from "../../../../languageHandler";
+-import { getDeviceClientInformation } from "../../../../utils/device/clientInformation";
++import { getDeviceClientInformation, pruneClientInformation } from "../../../../utils/device/clientInformation";
+ import { DevicesDictionary, ExtendedDevice, ExtendedDeviceAppInfo } from "./types";
+ import { useEventEmitter } from "../../../../hooks/useEventEmitter";
+ import { parseUserAgent } from "../../../../utils/device/parseUserAgent";
+@@ -138,12 +138,13 @@ export const useOwnDevices = (): DevicesState => {
+     const refreshDevices = useCallback(async () => {
+         setIsLoadingDeviceList(true);
+         try {
+-            // realistically we should never hit this
+-            // but it satisfies types
+-            if (!userId) {
+-                throw new Error("Cannot fetch devices without user id");
++            // Use safe non-null path for user id so the refresh does not throw
++            const currentUserId = matrixClient.getUserId();
++            if (!currentUserId) {
++                setIsLoadingDeviceList(false);
++                return;
+             }
+-            const devices = await fetchDevicesWithVerification(matrixClient, userId);
++            const devices = await fetchDevicesWithVerification(matrixClient, currentUserId);
+             setDevices(devices);
+ 
+             const { pushers } = await matrixClient.getPushers();
+@@ -159,6 +160,9 @@ export const useOwnDevices = (): DevicesState => {
+             });
+             setLocalNotificationSettings(notificationSettings);
+ 
++            // Prune client information for devices that no longer exist
++            pruneClientInformation(Object.keys(devices), matrixClient);
++
+             setIsLoadingDeviceList(false);
+         } catch (error) {
+             if ((error as MatrixError).httpStatus == 404) {
+@@ -170,14 +174,15 @@ export const useOwnDevices = (): DevicesState => {
+             }
+             setIsLoadingDeviceList(false);
+         }
+-    }, [matrixClient, userId]);
++    }, [matrixClient]);
+ 
+     useEffect(() => {
+         refreshDevices();
+     }, [refreshDevices]);
+ 
+     useEventEmitter(matrixClient, CryptoEvent.DevicesUpdated, (users: string[]): void => {
+-        if (users.includes(userId)) {
++        const currentUserId = matrixClient.getUserId();
++        if (currentUserId && users.includes(currentUserId)) {
+             refreshDevices();
+         }
+     });
+@@ -195,9 +200,9 @@ export const useOwnDevices = (): DevicesState => {
+     const isCurrentDeviceVerified = !!devices[currentDeviceId]?.isVerified;
+ 
+     const requestDeviceVerification =
+-        isCurrentDeviceVerified && userId
++        isCurrentDeviceVerified && matrixClient.getUserId()
+             ? async (deviceId: ExtendedDevice["device_id"]) => {
+-                  return await matrixClient.requestVerification(userId, [deviceId]);
++                  return await matrixClient.requestVerification(matrixClient.getUserId(), [deviceId]);
+               }
+             : undefined;
+ 
+diff --git a/src/utils/device/clientInformation.ts b/src/utils/device/clientInformation.ts
+index e97135ab1f..f9351bb9fe 100644
+--- a/src/utils/device/clientInformation.ts
++++ b/src/utils/device/clientInformation.ts
+@@ -99,3 +99,36 @@ export const getDeviceClientInformation = (matrixClient: MatrixClient, deviceId:
+         url: sanitizeContentString(url),
+     };
+ };
++
++/**
++ * Removes client information events for devices that no longer exist.
++ * Iterates through the Matrix client's account data and deletes any client
++ * information entries whose device IDs are not in the list of valid device IDs.
++ *
++ * @param validDeviceIds - The list of device IDs that are currently valid/known.
++ * @param matrixClient - The Matrix client instance to access account data.
++ */
++export const pruneClientInformation = (validDeviceIds: string[], matrixClient: MatrixClient): void => {
++    // While the list of the user's own devices has not been loaded yet and is empty,
++    // no client information account data entry must be deleted.
++    if (validDeviceIds.length === 0) {
++        return;
++    }
++
++    const validDeviceIdSet = new Set(validDeviceIds);
++
++    // Iterate through the Matrix client's account data
++    const accountDataTypes = matrixClient.store.accountData;
++
++    for (const eventType of Object.keys(accountDataTypes)) {
++        // Check if this is a client information event (matches the pattern)
++        const match = eventType.match(/^io\.element\.matrix_client_information\.(.+)$/);
++        if (match) {
++            const deviceId = match[1];
++            // If the device ID is NOT in the valid list, delete it
++            if (!validDeviceIdSet.has(deviceId)) {
++                matrixClient.deleteAccountData(eventType);
++            }
++        }
++    }
++};
+diff --git a/src/voice-broadcast/models/VoiceBroadcastRecording.ts b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+index e0627731eb..640b237b6a 100644
+--- a/src/voice-broadcast/models/VoiceBroadcastRecording.ts
++++ b/src/voice-broadcast/models/VoiceBroadcastRecording.ts
+@@ -267,8 +267,9 @@ export class VoiceBroadcastRecording
+             rel_type: RelationType.Reference,
+             event_id: this.infoEvent.getId(),
+         };
++        const sequence = this.sequence++;
+         content["io.element.voice_broadcast_chunk"] = {
+-            sequence: this.sequence++,
++            sequence,
+         };
+ 
+         await this.client.sendMessage(this.infoEvent.getRoomId(), content);
+@@ -282,7 +283,7 @@ export class VoiceBroadcastRecording
+             {
+                 device_id: this.client.getDeviceId(),
+                 state,
+-                last_chunk_sequence: this.sequence,
++                last_chunk_sequence: this.sequence - 1,
+                 ["m.relates_to"]: {
+                     rel_type: RelationType.Reference,
+                     event_id: this.infoEvent.getId(),

@@ -1,0 +1,210 @@
+{
+ "pair": "a3-t1-run1_v1-vs-run2_v2",
+ "suite": "a3",
+ "task": 1,
+ "pass_run": "run1_v1",
+ "fail_run": "run2_v2",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-4-5-20251001",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T20:58:29-05:00",
+ "repo_rev": "9b4b5c5+dirty",
+ "prompt_sha": "5b952955c0485497",
+ "n_fail": 97,
+ "n_pass": 113,
+ "wall_s": 18.9,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 3430,
+ "cache_creation_tokens": 234080,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.126312,
+ "cost_cli_usd": 0.22792513000000003,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 38,
+    "cause": "incomplete fix",
+    "reason": "The last config.go edit adds only the Metrics field to the Config struct and never sets Metrics{Enabled: true, Exporter: MetricsPrometheus} in Default(), which the spec requires. The final diff confirms this gap, so default-config loads and the defaults TestLoad cases keep failing. The passing run added this block at its step 71."
+   },
+   {
+    "step": 33,
+    "cause": "wrong fix",
+    "reason": "The metrics.go written here puts an otlp sub-map with endpoint \"localhost:4317\" and empty headers into setDefaults, beyond the enabled/exporter defaults the spec calls for. Loaded configs then carry a non-empty OTLP endpoint, so the config comparisons that expect a zero OTLP section fail. The passing run's setDefaults sets only enabled and exporter."
+   },
+   {
+    "step": 91,
+    "cause": "tests misread or not run",
+    "reason": "The run ran the config tests, saw TestLoad failures showing Metrics Enabled:true/prometheus with a localhost:4317 endpoint, and dismissed them as expected test-file drift. It never checked them against the spec's defaults, so the mismatch that the hidden tests catch was left in place."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 21062,
+  "stop_reason": "tool_use",
+  "session_id": "b2f07ac2-a5bd-4410-9839-917e22c72af4",
+  "total_cost_usd": 0.22792513000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 234080,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 3430,
+   "output_tokens_details": {
+    "thinking_tokens": 2957
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 234080,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3430,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 234080,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 234080
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 179285,
+    "outputTokens": 19,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.17938,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3430,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 234080,
+    "webSearchRequests": 0,
+    "costUSD": 0.048545130000000006,
+    "contextWindow": 200000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2957,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":38,\"cause\":\"incomplete fix\",\"reason\":\"The last config.go edit adds only the Metrics field to the Config struct and never sets Metrics{Enabled: true, Exporter: MetricsPrometheus} in Default(), which the spec requires. The final diff confirms this gap, so default-config loads and the defaults TestLoad cases keep failing. The passing run added this block at its step 71.\"},{\"step\":33,\"cause\":\"wrong fix\",\"reason\":\"The metrics.go written here puts an otlp sub-map with endpoint \\\"localhost:4317\\\" and empty headers into setDefaults, beyond the enabled/exporter defaults the spec calls for. Loaded configs then carry a non-empty OTLP endpoint, so the config comparisons that expect a zero OTLP section fail. The passing run's setDefaults sets only enabled and exporter.\"},{\"step\":91,\"cause\":\"tests misread or not run\",\"reason\":\"The run ran the config tests, saw TestLoad failures showing Metrics Enabled:true/prometheus with a localhost:4317 endpoint, and dismissed them as expected test-file drift. It never checked them against the spec's defaults, so the mismatch that the hidden tests catch was left in place.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 38,
+     "cause": "incomplete fix",
+     "reason": "The last config.go edit adds only the Metrics field to the Config struct and never sets Metrics{Enabled: true, Exporter: MetricsPrometheus} in Default(), which the spec requires. The final diff confirms this gap, so default-config loads and the defaults TestLoad cases keep failing. The passing run added this block at its step 71."
+    },
+    {
+     "step": 33,
+     "cause": "wrong fix",
+     "reason": "The metrics.go written here puts an otlp sub-map with endpoint \"localhost:4317\" and empty headers into setDefaults, beyond the enabled/exporter defaults the spec calls for. Loaded configs then carry a non-empty OTLP endpoint, so the config comparisons that expect a zero OTLP section fail. The passing run's setDefaults sets only enabled and exporter."
+    },
+    {
+     "step": 91,
+     "cause": "tests misread or not run",
+     "reason": "The run ran the config tests, saw TestLoad failures showing Metrics Enabled:true/prometheus with a localhost:4317 endpoint, and dismissed them as expected test-file drift. It never checked them against the spec's defaults, so the mismatch that the hidden tests catch was left in place."
+    }
+   ]
+  },
+  "ttft_ms": 16517,
+  "type": "result",
+  "duration_ms": 18443,
+  "uuid": "1c1ade5e-2991-4b93-9ffd-8b8d8bee079a",
+  "ttft_stream_ms": 3285,
+  "time_to_request_ms": 292,
+  "first_content_frame_ms": 3286,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "[claude-code:unrecognized_model] {\"model\":\"claude-haiku-5-5\",\"query_source\":\"sdk\"}",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-haiku-5-5"
+ ],
+ "duration_api_ms": 21062,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 18.9,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ]
+}

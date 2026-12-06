@@ -1,0 +1,35 @@
+{
+ "pair": "a3-t2-run5_v3b_compacted_handoff-vs-run1_v1",
+ "suite": "a3",
+ "task": 2,
+ "instance": "instance_future-architect__vuls-5af1a227339e46c7abf3f2815e4c636a0c01098e",
+ "pass_run": "run5_v3b_compacted_handoff",
+ "fail_run": "run1_v1",
+ "created_at": "2026-12-05T20:44:55-05:00",
+ "repo_rev": "9b4b5c5",
+ "files": {
+  "scanner/redhatbase.go": {
+   "kind": "both_differ",
+   "patch": "scanner__redhatbase.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "scanner/utils.go": {
+   "kind": "both_differ",
+   "patch": "scanner__utils.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "scanner/utils_test.go": {
+   "kind": "both_differ",
+   "patch": "scanner__utils_test.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

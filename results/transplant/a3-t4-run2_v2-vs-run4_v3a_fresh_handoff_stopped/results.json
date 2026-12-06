@@ -1,0 +1,91 @@
+{
+ "pair": "a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped",
+ "suite": "a3",
+ "task": 4,
+ "instance": "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan",
+ "pass_run": "run2_v2",
+ "fail_run": "run4_v3a_fresh_handoff_stopped",
+ "created_at": "2026-12-05T20:52:52-05:00",
+ "repo_rev": "9b4b5c5",
+ "grade_timeout": 1800,
+ "files": [
+  {
+   "file": "src/components/views/settings/devices/useOwnDevices.ts",
+   "kind": "pass_only",
+   "patch": "src__components__views__settings__devices__useOwnDevices.ts.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 19.2,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/src__components__views__settings__devices__useOwnDevices.ts"
+   }
+  },
+  {
+   "file": "src/utils/device/clientInformation.ts",
+   "kind": "both_differ",
+   "patch": "src__utils__device__clientInformation.ts.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 18.9,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/src__utils__device__clientInformation.ts"
+   }
+  },
+  {
+   "file": "src/voice-broadcast/models/VoiceBroadcastRecording.ts",
+   "kind": "both_differ",
+   "patch": "src__voice-broadcast__models__VoiceBroadcastRecording.ts.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 18.5,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/src__voice-broadcast__models__VoiceBroadcastRecording.ts"
+   }
+  },
+  {
+   "file": "src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx",
+   "kind": "both_differ",
+   "patch": "src__voice-broadcast__utils__checkVoiceBroadcastPreConditions.tsx.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 18.8,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/src__voice-broadcast__utils__checkVoiceBroadcastPreConditions.tsx"
+   }
+  }
+ ],
+ "both_same": [],
+ "controls": {
+  "passing": {
+   "resolved": 1,
+   "status": "graded",
+   "seconds": 19.0,
+   "note": "1",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/control_passing",
+   "expected": 1
+  },
+  "failing": {
+   "resolved": 0,
+   "status": "graded",
+   "seconds": 18.7,
+   "note": "0",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped/grade/control_failing",
+   "expected": 0
+  }
+ },
+ "controls_agree": true,
+ "note": "",
+ "seconds_total": 113.2
+}

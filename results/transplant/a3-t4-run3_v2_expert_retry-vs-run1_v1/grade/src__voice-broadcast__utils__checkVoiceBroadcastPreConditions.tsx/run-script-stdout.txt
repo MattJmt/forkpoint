@@ -1,0 +1,271 @@
+Running selected tests: test/components/views/rooms/RoomListHeader-test.ts test/components/views/rooms/wysiwyg_composer/utils/createMessageContent-test.ts test/components/views/beacon/DialogSidebar-test.ts test/voice-broadcast/audio/VoiceBroadcastRecorder-test.ts test/components/views/settings/devices/LoginWithQRFlow-test.ts test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts test/voice-broadcast/utils/__snapshots__/setUpVoiceBroadcastPreRecording-test.ts.snap test/voice-broadcast/models/VoiceBroadcastRecording-test.ts test/components/views/settings/CryptographyPanel-test.ts test/components/views/settings/tabs/user/SessionManagerTab-test.tsx test/components/views/messages/MessageEvent-test.ts test/components/views/avatars/MemberAvatar-test.ts test/voice-broadcast/utils/__snapshots__/startNewVoiceBroadcastRecording-test.ts.snap test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+(node:2720) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+FAIL test/components/views/settings/tabs/user/SessionManagerTab-test.tsx (11.736 s)
+  <SessionManagerTab />
+    ✓ renders spinner while devices load (54 ms)
+    ✓ removes spinner when device fetch fails (15 ms)
+    ✓ removes spinner when device fetch fails (8 ms)
+    ✓ does not fail when checking device verification fails (16 ms)
+    ✓ sets device verification status correctly (26 ms)
+    ✓ extends device with client information when available (20 ms)
+    ✓ renders devices without available client information without error (18 ms)
+    ✓ does not render other sessions section when user has only one device (7 ms)
+    ✓ renders other sessions section when user has more than one device (15 ms)
+    ✓ goes to filtered list from security recommendations (21 ms)
+    ✓ lets you change the pusher state (22 ms)
+    ✓ lets you change the local notification settings state (18 ms)
+    ✓ updates the UI when another session changes the local notifications (15 ms)
+    current session section
+      ✓ disables current session context menu while devices are loading (11 ms)
+      ✓ disables current session context menu when there is no current device (3 ms)
+      ✓ renders current session section with an unverified session (14 ms)
+      ✓ opens encryption setup dialog when verifiying current session (12 ms)
+      ✓ renders current session section with a verified session (11 ms)
+      ✓ expands current session details (16 ms)
+    device detail expansion
+      ✓ renders no devices expanded by default (11 ms)
+      ✓ toggles device expansion on click (26 ms)
+    Device verification
+      ✓ does not render device verification cta when current session is not verified (18 ms)
+      ✓ renders device verification cta on other sessions when current session is verified (14 ms)
+      ✓ does not allow device verification on session that do not support encryption (17 ms)
+      ✓ refreshes devices after verifying other device (20 ms)
+    Sign out
+      ✓ Signs out of current device (10 ms)
+      ✓ Signs out of current device from kebab menu (15 ms)
+      ✓ does not render sign out other devices option when only one device (8 ms)
+      ✓ signs out of all other devices from current session context menu (140 ms)
+      ✕ removes account data events for devices after sign out (133 ms)
+      other devices
+        ✓ deletes a device when interactive auth is not required (138 ms)
+        ✓ deletes a device when interactive auth is not required (117 ms)
+        ✓ deletes a device when interactive auth is required (308 ms)
+        ✓ clears loading state when device deletion is cancelled during interactive auth (212 ms)
+        ✓ deletes multiple devices (141 ms)
+        ✓ signs out of all other devices from other sessions context menu (132 ms)
+    Rename sessions
+      ✓ renames current session (24 ms)
+      ✓ renames other session (28 ms)
+      ✓ does not rename session or refresh devices is session name is unchanged (19 ms)
+      ✓ saves an empty session display name successfully (22 ms)
+      ✓ displays an error when session display name fails to save (19 ms)
+    Multiple selection
+      ✓ toggles session selection (18 ms)
+      ✓ cancel button clears selection (20 ms)
+      ✓ changing the filter clears selection (20 ms)
+      toggling select all
+        ✓ selects all sessions when there is not existing selection (13 ms)
+        ✓ selects all sessions when some sessions are already selected (18 ms)
+        ✓ deselects all sessions when all sessions are selected (14 ms)
+        ✓ selects only sessions that are part of the active filter (136 ms)
+    QR code login
+      ✓ does not render qr code login section when disabled (8 ms)
+      ✓ renders qr code login section when enabled (12 ms)
+      ✓ enters qr code login section when show QR code button clicked (12 ms)
+
+  ● <SessionManagerTab /> › Sign out › removes account data events for devices after sign out
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      710 |
+      711 |             // only called once for signed out device with account data event
+    > 712 |             expect(mockClient.deleteAccountData).toHaveBeenCalledTimes(1);
+          |                                                  ^
+      713 |             expect(mockClient.deleteAccountData).toHaveBeenCalledWith(mobileDeviceClientInfo.getType());
+      714 |         });
+      715 |
+
+      at Object.toHaveBeenCalledTimes (test/components/views/settings/tabs/user/SessionManagerTab-test.tsx:712:50)
+
+PASS test/voice-broadcast/models/VoiceBroadcastRecording-test.ts
+  VoiceBroadcastRecording
+    when created for a Voice Broadcast Info without relations
+      ✓ should be in Started state (3 ms)
+      and calling stop
+        ✓ should send a stopped info event (1 ms)
+        ✓ should be in state stopped stopped
+        ✓ should emit a stopped state changed event (1 ms)
+      and calling start
+        ✓ should start the recorder (1 ms)
+        and the info event is redacted
+          ✓ should be in state stopped stopped (1 ms)
+          ✓ should destroy the recording (1 ms)
+        and receiving a call action
+          ✓ should be in state stopped paused (1 ms)
+        and a chunk time update occurs
+          ✓ should update time left (1 ms)
+          and a chunk time update occurs, that would increase time left
+            ✓ should not change time left (1 ms)
+        and a chunk has been recorded
+          ✓ should send a voice message (2 ms)
+          and another chunk has been recorded, that exceeds the max time
+            ✓ should be in state stopped stopped (1 ms)
+            ✓ should send a voice message (1 ms)
+            ✓ should send a stopped info event (1 ms)
+        and calling stop
+          ✓ should send a voice message (5 ms)
+          ✓ should send a stopped info event (1 ms)
+        and calling pause
+          ✓ should be in state stopped paused
+          ✓ should send a paused info event (1 ms)
+          ✓ should stop the recorder (1 ms)
+          ✓ should emit a paused state changed event (1 ms)
+        and calling toggle
+          ✓ should be in state stopped paused (1 ms)
+          ✓ should send a paused info event (1 ms)
+          ✓ should stop the recorder
+          ✓ should emit a paused state changed event (1 ms)
+        and calling destroy
+          ✓ should stop the recorder and remove all listeners (1 ms)
+      and it is in paused state
+        and calling resume
+          ✓ should be in state stopped resumed
+          ✓ should send a resumed info event (6 ms)
+          ✓ should start the recorder (1 ms)
+          ✓ should emit a resumed state changed event
+        and calling toggle
+          ✓ should be in state stopped resumed
+          ✓ should send a resumed info event (1 ms)
+          ✓ should start the recorder (2 ms)
+          ✓ should emit a resumed state changed event (1 ms)
+    when created for a Voice Broadcast Info with a Stopped relation
+      ✓ should be in Stopped state (1 ms)
+
+PASS test/components/views/rooms/RoomListHeader-test.tsx
+  RoomListHeader
+    ✓ renders a main menu for the home space (18 ms)
+    ✓ renders a main menu for spaces (12 ms)
+    ✓ renders a plus menu for spaces (14 ms)
+    ✓ closes menu if space changes from under it (8 ms)
+    UIComponents
+      Main menu
+        ✓ does not render Add Space when user does not have permission to add spaces (8 ms)
+        ✓ does not render Add Room when user does not have permission to add rooms (7 ms)
+      Plus menu
+        ✓ does not render Add Space when user does not have permission to add spaces (11 ms)
+        ✓ disables Add Room when user does not have permission to add rooms (7 ms)
+    adding children to space
+      ✓ if user cannot add children to space, MainMenu adding buttons are hidden (7 ms)
+      ✓ if user cannot add children to space, PlusMenu add buttons are disabled (9 ms)
+
+PASS test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts
+  startNewVoiceBroadcastRecording
+    when trying to start a broadcast if there is no connection
+      ✓ should show an info dialog and not start a recording (4 ms)
+    when the current user is allowed to send voice broadcast info state events
+      when currently listening to a broadcast and there is no recording
+        ✓ should stop listen to the current broadcast and create a new recording (3 ms)
+      when there is already a current voice broadcast
+        ✓ should not start a voice broadcast (1 ms)
+        ✓ should show an info dialog (1 ms)
+      when there already is a live broadcast of the current user in the room
+        ✓ should not start a voice broadcast (1 ms)
+        ✓ should show an info dialog (1 ms)
+      when there already is a live broadcast of another user
+        ✓ should not start a voice broadcast (1 ms)
+        ✓ should show an info dialog (1 ms)
+    when the current user is not allowed to send voice broadcast info state events
+      ✓ should not start a voice broadcast (1 ms)
+      ✓ should show an info dialog (2 ms)
+
+PASS test/voice-broadcast/audio/VoiceBroadcastRecorder-test.ts
+  VoiceBroadcastRecorder
+    createVoiceBroadcastRecorder
+      ✓ should return a VoiceBroadcastRecorder instance with targetChunkLength from config (1 ms)
+    instance
+      ✓ start should forward the call to VoiceRecording.start
+      ✓ contentType should return the value from VoiceRecording
+      stop
+        ✓ should forward the call to VoiceRecording.stop (1 ms)
+        ✓ should not emit a ChunkRecorded event
+      when calling destroy
+        ✓ should call VoiceRecording.destroy
+        ✓ should remove all listeners (1 ms)
+      when the first page from recorder has been received
+        ✓ should not emit a ChunkRecorded event
+      when a second page from recorder has been received
+        ✓ should not emit a ChunkRecorded event
+      when a third page from recorder has been received
+        ✓ should not emit a ChunkRecorded event
+        and calling stop
+          ✓ should return the remaining chunk
+          and calling start again and receiving some data
+            ✓ should emit the ChunkRecorded event for the first chunk (1 ms)
+      when some chunks have been received
+        ✓ should emit ChunkRecorded events
+
+PASS test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts
+  setUpVoiceBroadcastPreRecording
+    when trying to start a broadcast if there is no connection
+      ✓ should show an info dialog and not set up a pre-recording (3 ms)
+    when setting up a pre-recording
+      and there is no user id
+        ✓ should return null (5 ms)
+        ✓ should not create a broadcast pre recording (1 ms)
+      and there is no room member
+        ✓ should return null (1 ms)
+        ✓ should not create a broadcast pre recording (1 ms)
+      and there is a room member and listening to another broadcast
+        ✓ should pause the current playback and create a voice broadcast pre-recording (1 ms)
+
+PASS test/components/views/settings/devices/LoginWithQRFlow-test.tsx
+  <LoginWithQRFlow />
+    ✓ renders spinner while loading (3 ms)
+    ✓ renders spinner whilst QR generating (4 ms)
+    ✓ renders QR code (67 ms)
+    ✓ renders spinner while connecting (2 ms)
+    ✓ renders code when connected (2 ms)
+    ✓ renders spinner while signing in (2 ms)
+    ✓ renders spinner while verifying (1 ms)
+    errors
+      ✓ renders user_declined (2 ms)
+      ✓ renders other_device_not_signed_in (2 ms)
+      ✓ renders other_device_already_signed_in (1 ms)
+      ✓ renders unknown (2 ms)
+      ✓ renders expired (1 ms)
+      ✓ renders user_cancelled (1 ms)
+      ✓ renders invalid_code (2 ms)
+      ✓ renders unsupported_algorithm (4 ms)
+      ✓ renders data_mismatch (2 ms)
+      ✓ renders unsupported_transport (1 ms)
+      ✓ renders homeserver_lacks_support (1 ms)
+
+PASS test/components/views/rooms/wysiwyg_composer/utils/createMessageContent-test.ts
+  createMessageContent
+    ✓ Should create html message (327 ms)
+    ✓ Should add reply to message content (1 ms)
+    ✓ Should add relation to message (1 ms)
+    ✓ Should add fields related to edition (1 ms)
+
+PASS test/components/views/beacon/DialogSidebar-test.tsx
+  <DialogSidebar />
+    ✓ renders sidebar correctly without beacons (3 ms)
+    ✓ renders sidebar correctly with beacons (7 ms)
+    ✓ calls on beacon click (3 ms)
+    ✓ closes on close button click (2 ms)
+
+PASS test/components/views/messages/MessageEvent-test.tsx
+  MessageEvent
+    when a voice broadcast start event occurs
+      ✓ should render a VoiceBroadcast component (8 ms)
+
+PASS test/components/views/avatars/MemberAvatar-test.tsx
+  MemberAvatar
+    ✓ shows an avatar for useOnlyCurrentProfiles (9 ms)
+
+PASS test/components/views/settings/CryptographyPanel-test.tsx
+  CryptographyPanel
+    ✓ shows the session ID and key (5 ms)
+
+Test Suites: 1 failed, 11 passed, 12 total
+Tests:       1 failed, 152 passed, 153 total
+Snapshots:   31 passed, 31 total
+Time:        15.918 s
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

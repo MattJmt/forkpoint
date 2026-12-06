@@ -1,0 +1,217 @@
+diff --git a/scanner/redhatbase.go b/scanner/redhatbase.go
+index 578ca2f..8575ee6 100644
+--- a/scanner/redhatbase.go
++++ b/scanner/redhatbase.go
+@@ -543,8 +543,8 @@ func (o *redhatBase) parseInstalledPackages(stdout string) (models.Packages, mod
+ 		// `Kernel` and `kernel-devel` package may be installed multiple versions.
+ 		// From the viewpoint of vulnerability detection,
+ 		// pay attention only to the running kernel
+-		isKernel, running := isRunningKernel(*pack, o.Distro.Family, o.Kernel)
+-		if isKernel {
++		isKern, running := isRunningKernel(*pack, o.Distro.Family, o.Distro.Release, o.Kernel)
++		if isKern {
+ 			if o.Kernel.Release == "" {
+ 				// When the running kernel release is unknown,
+ 				// use the latest release among the installed release
+diff --git a/scanner/utils.go b/scanner/utils.go
+index 4332828..0f13d7e 100644
+--- a/scanner/utils.go
++++ b/scanner/utils.go
+@@ -4,6 +4,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -14,7 +15,51 @@ import (
+ 	"golang.org/x/xerrors"
+ )
+ 
+-func isRunningKernel(pack models.Package, family string, kernel models.Kernel) (isKernel, running bool) {
++// isKernelPackage returns true if the package name is a kernel image, kernel modules,
++// or kernel devel package. Non-kernel kernel-* packages (like kernel-tools,
++// kernel-livepatch-*) are not kernel packages.
++func isKernelPackage(pack models.Package, family string) bool {
++	name := pack.Name
++
++	switch family {
++	case constant.OpenSUSE, constant.OpenSUSELeap, constant.SUSEEnterpriseServer, constant.SUSEEnterpriseDesktop:
++		// On SUSE, only kernel-default is considered a kernel package
++		return name == "kernel-default"
++
++	case constant.Amazon, constant.RedHat, constant.Oracle, constant.CentOS, constant.Alma, constant.Rocky, constant.Fedora:
++		switch name {
++		case "kernel", "kernel-devel", "kernel-core", "kernel-modules", "kernel-uek":
++			return true
++		}
++		// Debug and rt variants: kernel-debug, kernel-debug-core, kernel-debug-modules,
++		// kernel-debug-modules-extra, kernel-debug-modules-extra, kernel-rt, kernel-rt-core,
++		// kernel-rt-modules, kernel-rt-modules-extra, kernel-rt-kvm
++		if strings.HasPrefix(name, "kernel-debug") ||
++			strings.HasPrefix(name, "kernel-rt") {
++			return true
++		}
++		return false
++
++	default:
++		return false
++	}
++}
++
++// isDebugKernelName returns true if the package name corresponds to a debug kernel variant.
++func isDebugKernelName(pack models.Package) bool {
++	return strings.HasPrefix(pack.Name, "kernel-debug")
++}
++
++// isRunningKernel determines whether a package is a kernel package and whether
++// it matches the running kernel. The release parameter is the host distribution
++// release string (e.g., "9.4", "8.9"), used alongside the OS family to choose
++// the correct kernel release string format.
++func isRunningKernel(pack models.Package, family string, release string, kernel models.Kernel) (isKernel, running bool) {
++	// First check if this is a kernel package at all
++	if !isKernelPackage(pack, family) {
++		return false, false
++	}
++
+ 	switch family {
+ 	case constant.OpenSUSE, constant.OpenSUSELeap, constant.SUSEEnterpriseServer, constant.SUSEEnterpriseDesktop:
+ 		if pack.Name == "kernel-default" {
+@@ -27,17 +72,64 @@ func isRunningKernel(pack models.Package, family string, kernel models.Kernel) (
+ 		return false, false
+ 
+ 	case constant.RedHat, constant.Oracle, constant.CentOS, constant.Alma, constant.Rocky, constant.Amazon, constant.Fedora:
+-		switch pack.Name {
+-		case "kernel", "kernel-devel", "kernel-core", "kernel-modules", "kernel-uek":
++		// Determine if the running kernel is a debug variant by checking if
++		// the kernel release string contains "+debug"
++		runningDebug := strings.HasSuffix(kernel.Release, "+debug")
++
++		// Determine if this package is a debug-named variant
++		packDebug := isDebugKernelName(pack)
++
++		// Debug running kernel must match only debug-named packages, and vice versa
++		if runningDebug != packDebug {
++			return true, false
++		}
++
++		// On Amazon Linux (all versions), non-kernel packages must not be treated
++		// as the running kernel, and kernel packages use the modern architecture-
++		// suffixed release format.
++		if family == constant.Amazon {
++			// Modern format: Version-Release.Arch
++			if kernel.Release == "" {
++				return true, false
++			}
+ 			ver := fmt.Sprintf("%s-%s.%s", pack.Version, pack.Release, pack.Arch)
+ 			return true, kernel.Release == ver
+ 		}
+-		return false, false
++
++		// Check major version for RHEL/CentOS/Oracle/Fedora family
++		// If we can't parse the release, default to modern format (original behavior)
++		major, err := strconv.Atoi(release)
++		if err != nil {
++			major = 99 // default to modern format
++		}
++
++		// Legacy format for Fedora < 9 and RHEL/CentOS/Oracle < 6
++		if (family == constant.Fedora && major < 9) || major < 6 {
++			ver := fmt.Sprintf("%s-%s%s", pack.Version, pack.Release,
++				func() string {
++					if packDebug {
++						return "debug"
++					}
++					return ""
++				}())
++			return true, kernel.Release == ver
++		}
++
++		// Modern format for RHEL 6+, Alma, Rocky, Fedora 9+, and Amazon:
++		// Version-Release.Arch or Version-Release.Arch+debug for debug
++		ver := fmt.Sprintf("%s-%s.%s%s", pack.Version, pack.Release, pack.Arch,
++			func() string {
++				if packDebug {
++					return "+debug"
++				}
++				return ""
++			}())
++		return true, kernel.Release == ver
+ 
+ 	default:
+ 		logging.Log.Warnf("Reboot required is not implemented yet: %s, %v", family, kernel)
++		return false, false
+ 	}
+-	return false, false
+ }
+ 
+ // EnsureResultDir ensures the directory for scan results
+diff --git a/scanner/utils_test.go b/scanner/utils_test.go
+index 454106f..0214a73 100644
+--- a/scanner/utils_test.go
++++ b/scanner/utils_test.go
+@@ -20,6 +20,7 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 	var tests = []struct {
+ 		pack     models.Package
+ 		family   string
++		release  string
+ 		kernel   models.Kernel
+ 		expected bool
+ 	}{
+@@ -31,6 +32,7 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.SUSEEnterpriseServer,
++			release:  "12",
+ 			kernel:   kernel,
+ 			expected: true,
+ 		},
+@@ -42,13 +44,14 @@ func TestIsRunningKernelSUSE(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.SUSEEnterpriseServer,
++			release:  "12",
+ 			kernel:   kernel,
+ 			expected: false,
+ 		},
+ 	}
+ 
+ 	for i, tt := range tests {
+-		_, actual := isRunningKernel(tt.pack, tt.family, tt.kernel)
++		_, actual := isRunningKernel(tt.pack, tt.family, tt.release, tt.kernel)
+ 		if tt.expected != actual {
+ 			t.Errorf("[%d] expected %t, actual %t", i, tt.expected, actual)
+ 		}
+@@ -67,6 +70,7 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 	var tests = []struct {
+ 		pack     models.Package
+ 		family   string
++		release  string
+ 		kernel   models.Kernel
+ 		expected bool
+ 	}{
+@@ -78,6 +82,7 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.Amazon,
++			release:  "2",
+ 			kernel:   kernel,
+ 			expected: true,
+ 		},
+@@ -89,13 +94,14 @@ func TestIsRunningKernelRedHatLikeLinux(t *testing.T) {
+ 				Arch:    "x86_64",
+ 			},
+ 			family:   constant.Amazon,
++			release:  "2",
+ 			kernel:   kernel,
+ 			expected: false,
+ 		},
+ 	}
+ 
+ 	for i, tt := range tests {
+-		_, actual := isRunningKernel(tt.pack, tt.family, tt.kernel)
++		_, actual := isRunningKernel(tt.pack, tt.family, tt.release, tt.kernel)
+ 		if tt.expected != actual {
+ 			t.Errorf("[%d] expected %t, actual %t", i, tt.expected, actual)
+ 		}
