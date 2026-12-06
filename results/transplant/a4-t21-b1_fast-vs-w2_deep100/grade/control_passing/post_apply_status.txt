@@ -1,0 +1,3 @@
+ M lib/ansible/cli/galaxy.py
+ M lib/ansible/config/manager.py
+ M lib/ansible/errors/__init__.py

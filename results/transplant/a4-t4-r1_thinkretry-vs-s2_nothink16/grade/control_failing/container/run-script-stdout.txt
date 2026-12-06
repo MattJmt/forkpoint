@@ -1,0 +1,27 @@
+Running selected tests: TestGetBenchmarkNotEvenMultiple TestGetBenchmark TestValidateConfig
+=== RUN   TestGetBenchmark
+    linear_test.go:49: 
+        	Error Trace:	linear_test.go:49
+        	Error:      	Should be empty, but was   (*benchmark.Config)(
+        	            	- 	&{
+        	            	- 		Threads:             10,
+        	            	- 		Rate:                50,
+        	            	- 		Command:             []string{"ls"},
+        	            	- 		MinimumWindow:       s"30s",
+        	            	- 		MinimumMeasurements: 1000,
+        	            	- 	},
+        	            	+ 	nil,
+        	            	  )
+        	Test:       	TestGetBenchmark
+--- FAIL: TestGetBenchmark (0.00s)
+=== RUN   TestGetBenchmarkNotEvenMultiple
+    linear_test.go:81: 
+        	Error Trace:	linear_test.go:81
+        	Error:      	Expected value not to be nil.
+        	Test:       	TestGetBenchmarkNotEvenMultiple
+--- FAIL: TestGetBenchmarkNotEvenMultiple (0.00s)
+=== RUN   TestValidateConfig
+--- PASS: TestValidateConfig (0.00s)
+FAIL
+FAIL	github.com/gravitational/teleport/lib/benchmark	0.011s
+FAIL

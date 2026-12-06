@@ -1,0 +1,328 @@
+{
+ "pair": "a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped",
+ "suite": "a3",
+ "task": 3,
+ "pass_run": "run2_v2",
+ "fail_run": "run4_v3a_fresh_handoff_stopped",
+ "model": "fable",
+ "model_id": "claude-fable-5-2",
+ "model_used": "claude-fable-5-2",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T23:03:57-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "566209ed7978e588",
+ "n_fail": 89,
+ "n_pass": 68,
+ "wall_s": 30.2,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 2809,
+ "cache_creation_tokens": 178233,
+ "cache_read_tokens": 1393,
+ "cost_usd": 1.549384,
+ "cost_cli_usd": 3.0535506,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 19,
+    "cause": "wrong fix",
+    "reason": "The SearchEvents rewrite declares `results` outside the per-day loop and never resets it, so each later day re-appends earlier days' events and any multi-day (month-boundary) search returns duplicates. This edit stays unchanged in the final patch, whereas the passing run appends each event once."
+   },
+   {
+    "step": 39,
+    "cause": "tests misread or not run",
+    "reason": "`go test` reports \"0 passed, 1 skipped\" because the only suite needs AWS, yet the run treats this as verification and goes on to `done`. The duplicate-results bug in SearchEvents is therefore never exercised in attempt 0."
+   },
+   {
+    "step": 55,
+    "cause": "hand-off failure",
+    "reason": "After the hand-off the expert model starts over by re-reading the whole file and repository, using about 24 steps on work already done. It then runs out of iterations while still fixing compile errors in its mock test, which would have exposed the duplicate bug, so the source is never corrected."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 30603,
+  "stop_reason": "tool_use",
+  "session_id": "d0304c7f-1bc4-4fd1-b262-2b8697debc81",
+  "total_cost_usd": 3.0535506,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 178233,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 2809,
+   "output_tokens_details": {
+    "thinking_tokens": 2417
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 178233,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2809,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 178233,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 178233
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 178161,
+    "outputTokens": 35,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.08916800000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 2809,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 178233,
+    "webSearchRequests": 0,
+    "costUSD": 2.9643826,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2417,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 178233,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":19,\"cause\":\"wrong fix\",\"reason\":\"The SearchEvents rewrite declares `results` outside the per-day loop and never resets it, so each later day re-appends earlier days' events and any multi-day (month-boundary) search returns duplicates. This edit stays unchanged in the final patch, whereas the passing run appends each event once.\"},{\"step\":39,\"cause\":\"tests misread or not run\",\"reason\":\"`go test` reports \\\"0 passed, 1 skipped\\\" because the only suite needs AWS, yet the run treats this as verification and goes on to `done`. The duplicate-results bug in SearchEvents is therefore never exercised in attempt 0.\"},{\"step\":55,\"cause\":\"hand-off failure\",\"reason\":\"After the hand-off the expert model starts over by re-reading the whole file and repository, using about 24 steps on work already done. It then runs out of iterations while still fixing compile errors in its mock test, which would have exposed the duplicate bug, so the source is never corrected.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 19,
+     "cause": "wrong fix",
+     "reason": "The SearchEvents rewrite declares `results` outside the per-day loop and never resets it, so each later day re-appends earlier days' events and any multi-day (month-boundary) search returns duplicates. This edit stays unchanged in the final patch, whereas the passing run appends each event once."
+    },
+    {
+     "step": 39,
+     "cause": "tests misread or not run",
+     "reason": "`go test` reports \"0 passed, 1 skipped\" because the only suite needs AWS, yet the run treats this as verification and goes on to `done`. The duplicate-results bug in SearchEvents is therefore never exercised in attempt 0."
+    },
+    {
+     "step": 55,
+     "cause": "hand-off failure",
+     "reason": "After the hand-off the expert model starts over by re-reading the whole file and repository, using about 24 steps on work already done. It then runs out of iterations while still fixing compile errors in its mock test, which would have exposed the duplicate bug, so the source is never corrected."
+    }
+   ]
+  },
+  "ttft_ms": 26101,
+  "type": "result",
+  "duration_ms": 29813,
+  "uuid": "f7efa652-07bc-4c73-bc51-7e022bd6d00c",
+  "ttft_stream_ms": 2132,
+  "time_to_request_ms": 107,
+  "time_to_request_phases_ms": {
+   "other": 5,
+   "system_prompt": 22,
+   "resume_other": 0,
+   "process_user_input": 6,
+   "input_attachments": 17,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 3,
+   "engine_pickup": 0,
+   "loop_entry": 15,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 4,
+   "request_announcements": 5,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 16,
+   "message_normalization": 0,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 40,
+  "time_to_request_cpu_ms": 169,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 11,
+   "cpu_ms": 31,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 1,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 10,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 10,
+   "placement_ms": 4,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 1,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2132,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-fable-5-2",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 178161,
+   "outputTokens": 35,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.08916800000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 2809,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 178233,
+  "webSearchRequests": 0,
+  "costUSD": 2.9643826,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 2417,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 178233,
+  "canonicalModel": "claude-fable-5-2",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 30603,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 30.2,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-fable-5-2",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

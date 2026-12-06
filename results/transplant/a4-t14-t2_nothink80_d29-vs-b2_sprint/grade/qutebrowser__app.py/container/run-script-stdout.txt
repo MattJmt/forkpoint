@@ -1,0 +1,306 @@
+Running selected tests: tests/unit/config/test_configfiles.py
+============================= test session starts ==============================
+platform linux -- Python 3.9.23, pytest-6.2.2, py-1.10.0, pluggy-0.13.1 -- /usr/local/bin/python3.9
+cachedir: .pytest_cache
+hypothesis profile 'default' -> deadline=timedelta(milliseconds=600), suppress_health_check=[HealthCheck.function_scoped_fixture], database=DirectoryBasedExampleDatabase('/app/.hypothesis/examples')
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+PyQt5 5.15.2 -- Qt runtime 5.15.2 -- Qt compiled 5.15.2
+rootdir: /app, configfile: pytest.ini
+plugins: hypothesis-6.0.3, icdiff-0.5, xdist-2.2.0, mock-3.5.1, benchmark-3.2.3, cov-2.11.1, repeat-0.9.1, xvfb-2.0.0, bdd-4.0.2, forked-1.3.0, clarity-0.3.0a0, instafail-0.4.2, qt-3.3.0, rerunfailures-9.1.1
+collecting ... collected 193 items
+
+tests/unit/config/test_configfiles.py::test_state_config[None-False-[general]\nqt_version = 5.6.7\nversion = 1.2.3\n\n[geometry]\n\n[inspector]\n\n] PASSED [  0%]
+tests/unit/config/test_configfiles.py::test_state_config[[general]\nfooled = true-False-[general]\nqt_version = 5.6.7\nversion = 1.2.3\n\n[geometry]\n\n[inspector]\n\n] PASSED [  1%]
+tests/unit/config/test_configfiles.py::test_state_config[[general]\nfoobar = 42-False-[general]\nfoobar = 42\nqt_version = 5.6.7\nversion = 1.2.3\n\n[geometry]\n\n[inspector]\n\n] PASSED [  1%]
+tests/unit/config/test_configfiles.py::test_state_config[None-True-[general]\nqt_version = 5.6.7\nversion = 1.2.3\nnewval = 23\n\n[geometry]\n\n[inspector]\n\n] PASSED [  2%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[None-5.12.1-False] PASSED [  2%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[5.12.1-5.12.1-False] PASSED [  3%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[5.12.2-5.12.1-True] PASSED [  3%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[5.12.1-5.12.2-True] PASSED [  4%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[5.13.0-5.12.2-True] PASSED [  4%]
+tests/unit/config/test_configfiles.py::test_qt_version_changed[5.12.2-5.13.0-True] PASSED [  5%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[None-2.0.0-expected0] PASSED [  5%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-1.14.1-expected1] PASSED [  6%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.14.1-expected2] PASSED [  6%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.15.0-expected3] PASSED [  7%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.15.1-expected4] PASSED [  7%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-1.15.2-expected5] PASSED [  8%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.2-1.15.1-expected6] PASSED [  8%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.0.0-expected7] PASSED [  9%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.1.0-expected8] PASSED [  9%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.0.1-expected9] PASSED [ 10%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.1.1-expected10] PASSED [ 10%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[2.1.1-1.14.1-expected11] PASSED [ 11%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[2.0.0-1.14.1-expected12] PASSED [ 11%]
+tests/unit/config/test_configfiles.py::test_qutebrowser_version_unparsable PASSED [ 12%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value0-never-False] RERUN [ 12%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value0-never-False] RERUN [ 12%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value0-never-False] RERUN [ 12%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value0-never-False] FAILED [ 12%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value1-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value1-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value1-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value1-never-False] FAILED [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value2-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value2-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value2-never-False] RERUN [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value2-never-False] FAILED [ 13%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value3-major-True] RERUN [ 14%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value3-major-True] RERUN [ 14%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value3-major-True] RERUN [ 14%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value3-major-True] FAILED [ 14%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value4-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value4-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value4-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value4-major-False] FAILED [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value5-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value5-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value5-major-False] RERUN [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value5-major-False] FAILED [ 15%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value6-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value6-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value6-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value6-minor-True] FAILED [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value7-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value7-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value7-minor-True] RERUN [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value7-minor-True] FAILED [ 16%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value8-minor-False] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value8-minor-False] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value8-minor-False] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value8-minor-False] FAILED [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value9-patch-True] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value9-patch-True] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value9-patch-True] RERUN [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value9-patch-True] FAILED [ 17%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value10-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value10-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value10-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value10-patch-True] FAILED [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value11-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value11-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value11-patch-True] RERUN [ 18%]
+tests/unit/config/test_configfiles.py::test_version_change_filter[value11-patch-True] FAILED [ 18%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[True-None] PASSED [ 19%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[True-old_config1] PASSED [ 19%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[True-old_config2] PASSED [ 20%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[True-old_config3] PASSED [ 20%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[False-None] PASSED [ 21%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[False-old_config1] PASSED [ 21%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[False-old_config2] PASSED [ 22%]
+tests/unit/config/test_configfiles.py::TestYaml::test_yaml_config[False-old_config3] PASSED [ 22%]
+tests/unit/config/test_configfiles.py::TestYaml::test_init_save_manager PASSED [ 23%]
+tests/unit/config/test_configfiles.py::TestYaml::test_unknown_key PASSED [ 23%]
+tests/unit/config/test_configfiles.py::TestYaml::test_multiple_unknown_keys PASSED [ 24%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[colors.hints.fg-green-None] PASSED [ 24%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[colors.hints.fg-green-old_config1] PASSED [ 25%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[colors.hints.bg-None-None] PASSED [ 25%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[colors.hints.bg-None-old_config1] PASSED [ 26%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[confirm_quit-True-None] PASSED [ 26%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[confirm_quit-True-old_config1] PASSED [ 27%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[confirm_quit-False-None] PASSED [ 27%]
+tests/unit/config/test_configfiles.py::TestYaml::test_changed[confirm_quit-False-old_config1] PASSED [ 28%]
+tests/unit/config/test_configfiles.py::TestYaml::test_iter PASSED        [ 29%]
+tests/unit/config/test_configfiles.py::TestYaml::test_unchanged[None] PASSED [ 29%]
+tests/unit/config/test_configfiles.py::TestYaml::test_unchanged[old_config1] PASSED [ 30%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[%-While parsing-while scanning a directive] PASSED [ 30%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[settings: 42\nconfig_version: 2-While loading data-'settings' object is not a dict] PASSED [ 31%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[foo: 42\nconfig_version: 2-While loading data-Toplevel object does not contain 'settings' key] PASSED [ 31%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[settings: {}-While loading data-Toplevel object does not contain 'config_version' key] PASSED [ 32%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[42-While loading data-Toplevel object is not a dict] PASSED [ 32%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[settings: {"content.images": 42}\nconfig_version: 2-While parsing 'content.images'-value is not a dict] PASSED [ 33%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[settings: {"content.images": {"https://": true}}\nconfig_version: 2-While parsing pattern 'https://' for 'content.images'-Pattern without host] PASSED [ 33%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid[settings: {"content.images": {true: true}}\nconfig_version: 2-While parsing 'content.images'-pattern is not of type string] PASSED [ 34%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid_in_migrations[42] PASSED [ 34%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid_in_migrations[value1] PASSED [ 35%]
+tests/unit/config/test_configfiles.py::TestYaml::test_invalid_in_migrations[value2] PASSED [ 35%]
+tests/unit/config/test_configfiles.py::TestYaml::test_legacy_migration PASSED [ 36%]
+tests/unit/config/test_configfiles.py::TestYaml::test_read_newer_version PASSED [ 36%]
+tests/unit/config/test_configfiles.py::TestYaml::test_oserror SKIPPED    [ 37%]
+tests/unit/config/test_configfiles.py::TestYaml::test_unset PASSED       [ 37%]
+tests/unit/config/test_configfiles.py::TestYaml::test_unset_never_set PASSED [ 38%]
+tests/unit/config/test_configfiles.py::TestYaml::test_clear PASSED       [ 38%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_deleted_key PASSED [ 39%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_renamed_key PASSED [ 39%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_renamed_key_unknown_target PASSED [ 40%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_merge_persist[True-persist] PASSED [ 40%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_merge_persist[False-normal] PASSED [ 41%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bindings_default PASSED [ 41%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_webrtc[True-default-public-interface-only] PASSED [ 42%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_webrtc[False-all-interfaces] PASSED [ 43%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[tabs.favicons.show-True-always] PASSED [ 43%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[tabs.favicons.show-False-never] PASSED [ 44%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[tabs.favicons.show-always-always] PASSED [ 44%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[scrolling.bar-True-always] PASSED [ 45%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[scrolling.bar-False-overlay] PASSED [ 45%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[scrolling.bar-always-always] PASSED [ 46%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[qt.force_software_rendering-True-software-opengl] PASSED [ 46%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[qt.force_software_rendering-False-none] PASSED [ 47%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_bool[qt.force_software_rendering-chromium-chromium] PASSED [ 47%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{title}-{current_title}-tabs.title.format] PASSED [ 48%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{title}-{current_title}-tabs.title.format_pinned] PASSED [ 48%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{title}-{current_title}-window.title_format] PASSED [ 49%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{title}duna-eve{current_title}duna-tabs.title.format] PASSED [ 49%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{title}duna-eve{current_title}duna-tabs.title.format_pinned] PASSED [ 50%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{title}duna-eve{current_title}duna-window.title_format] PASSED [ 50%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{{title}}duna-eve{{title}}duna-tabs.title.format] PASSED [ 51%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{{title}}duna-eve{{title}}duna-tabs.title.format_pinned] PASSED [ 51%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[eve{{title}}duna-eve{{title}}duna-window.title_format] PASSED [ 52%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{{title}}-{{title}}-tabs.title.format] PASSED [ 52%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{{title}}-{{title}}-tabs.title.format_pinned] PASSED [ 53%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[{{title}}-{{title}}-window.title_format] PASSED [ 53%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[--tabs.title.format] PASSED [ 54%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[--tabs.title.format_pinned] PASSED [ 54%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[--window.title_format] PASSED [ 55%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[None-None-tabs.title.format] PASSED [ 55%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[None-None-tabs.title.format_pinned] PASSED [ 56%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_title_format[None-None-window.title_format] PASSED [ 56%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_user_agent[None-Mozilla/5.0 ({os_info}) AppleWebKit/{webkit_version} (KHTML, like Gecko) {qt_key}/{qt_version} {upstream_browser_key}/{upstream_browser_version} Safari/{webkit_version}] PASSED [ 57%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_user_agent[toaster-toaster] PASSED [ 58%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new0] PASSED [ 58%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Custom Font-new1] PASSED [ 59%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Custom Font, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new2] PASSED [ 59%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Terminus, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new3] PASSED [ 60%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family["xos4 Terminus", Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new4] PASSED [ 60%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[xos4 Terminus, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new5] PASSED [ 61%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family["xos4 Terminus", Terminus, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new6] PASSED [ 61%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Terminus, "xos4 Terminus", Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new7] PASSED [ 62%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[xos4 Terminus, Terminus, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new8] PASSED [ 62%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_default_family[Terminus, xos4 Terminus, Monospace, "DejaVu Sans Mono", Monaco, "Bitstream Vera Sans Mono", "Andale Mono", "Courier New", Courier, "Liberation Mono", monospace, Fixed, Consolas, Terminal-new9] PASSED [ 63%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_replacements[fonts.hints-10pt monospace-10pt default_family] PASSED [ 63%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_replacements[content.headers.accept_language-x monospace-x monospace] PASSED [ 64%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_font_replacements[fonts.hints-10pt monospace serif-10pt monospace serif] PASSED [ 64%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_fonts_tabs PASSED [ 65%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_content_media_capture PASSED [ 65%]
+tests/unit/config/test_configfiles.py::TestYamlMigrations::test_empty_pattern PASSED [ 66%]
+tests/unit/config/test_configfiles.py::TestConfigPyModules::test_bind_in_module PASSED [ 66%]
+tests/unit/config/test_configfiles.py::TestConfigPyModules::test_restore_sys_on_err PASSED [ 67%]
+tests/unit/config/test_configfiles.py::TestConfigPyModules::test_fail_on_nonexistent_module PASSED [ 67%]
+tests/unit/config/test_configfiles.py::TestConfigPyModules::test_no_double_if_path_exists PASSED [ 68%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_assertions PASSED [ 68%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_getting_dirs[configdir] PASSED [ 69%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_getting_dirs[datadir] PASSED [ 69%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set[c.colors.hints.bg = "red"] PASSED [ 70%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set[config.set("colors.hints.bg", "red")] PASSED [ 70%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set[config.set("colors.hints.bg", "red", pattern=None)] PASSED [ 71%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set_with_pattern[config.set({opt!r}, False, {pattern!r})] PASSED [ 72%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set_with_pattern[with config.pattern({pattern!r}) as p: p.{opt} = False] PASSED [ 72%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_set_context_manager_global PASSED [ 73%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[c.colors.hints.fg-True] PASSED [ 73%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[c.colors.hints.fg-False] PASSED [ 74%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[config.get("colors.hints.fg")-True] PASSED [ 74%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[config.get("colors.hints.fg")-False] PASSED [ 75%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[config.get("colors.hints.fg", pattern=None)-True] PASSED [ 75%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get[config.get("colors.hints.fg", pattern=None)-False] PASSED [ 76%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get_with_pattern PASSED [ 76%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_get_with_pattern_no_match PASSED [ 77%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind[config.bind(",a", "message-info foo")-normal] PASSED [ 77%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind[config.bind(",a", "message-info foo", "prompt")-prompt] PASSED [ 78%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind_freshly_defined_alias PASSED [ 78%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind_duplicate_key PASSED [ 79%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind_nop PASSED [ 79%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_bind_none PASSED [ 80%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_unbind[config.unbind("o")-o-normal] PASSED [ 80%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_unbind[config.unbind("y", mode="yesno")-y-yesno] PASSED [ 81%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_mutating PASSED [ 81%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_appending[content.user_stylesheets-style.css] PASSED [ 82%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_appending[url.start_pages-https://www.python.org/] PASSED [ 82%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_oserror PASSED [ 83%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_nul_bytes PASSED [ 83%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_syntax_error PASSED [ 84%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_load_autoconfig_warning PASSED [ 84%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_unhandled_exception PASSED [ 85%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_config_val PASSED [ 86%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_keys[config.bind("<blub>", "nop")] PASSED [ 86%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_keys[config.bind("\U00010000", "nop")] PASSED [ 87%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_keys[config.unbind("<blub>")] PASSED [ 87%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_keys[config.unbind("\U00010000")] PASSED [ 88%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_config_error[c.foo = 42] PASSED [ 88%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_config_error[config.set('foo', 42)] PASSED [ 89%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_renamed_option_error PASSED [ 89%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_pattern[config.get("content.images", "http://")-While getting 'content.images' and parsing pattern] PASSED [ 90%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_pattern[config.set("content.images", False, "http://")-While setting 'content.images' and parsing pattern] PASSED [ 90%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_invalid_pattern[with config.pattern("http://"): pass-Unhandled exception] PASSED [ 91%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_multiple_errors PASSED [ 91%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source[abs] PASSED [ 92%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source[rel] PASSED [ 92%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source_configpy_arg PASSED [ 93%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source_errors PASSED [ 93%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source_multiple_errors PASSED [ 94%]
+tests/unit/config/test_configfiles.py::TestConfigPy::test_source_not_found PASSED [ 94%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_output PASSED [ 95%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_binding_options_hidden PASSED [ 95%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_unbind PASSED [ 96%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_commented PASSED [ 96%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_valid_values PASSED [ 97%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_empty PASSED [ 97%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_pattern PASSED [ 98%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_write PASSED [ 98%]
+tests/unit/config/test_configfiles.py::TestConfigPyWriter::test_defaults_work PASSED [ 99%]
+tests/unit/config/test_configfiles.py::test_init PASSED                  [100%]
+
+=================================== FAILURES ===================================
+________________ test_version_change_filter[value0-never-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value1-never-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value2-never-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value3-major-True] _________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value4-major-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value5-major-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value6-minor-True] _________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value7-minor-True] _________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value8-minor-False] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value9-patch-True] _________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value10-patch-True] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+________________ test_version_change_filter[value11-patch-True] ________________
+tests/unit/config/test_configfiles.py:236: in test_version_change_filter
+    assert value.matches_filter(filterstr) == matches
+E   AttributeError: 'auto' object has no attribute 'matches_filter'
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value0-never-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value1-never-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value2-never-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value3-major-True]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value4-major-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value5-major-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value6-minor-True]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value7-minor-True]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value8-minor-False]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value9-patch-True]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value10-patch-True]
+FAILED tests/unit/config/test_configfiles.py::test_version_change_filter[value11-patch-True]
+============= 12 failed, 180 passed, 1 skipped, 36 rerun in 2.81s ==============
+XIO:  fatal IO error 0 (Success) on X server ":0"
+      after 32 requests (32 known processed) with 0 events remaining.

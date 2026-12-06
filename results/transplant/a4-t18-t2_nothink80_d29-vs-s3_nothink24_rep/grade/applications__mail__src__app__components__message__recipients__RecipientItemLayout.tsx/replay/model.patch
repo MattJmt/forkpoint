@@ -1,0 +1,32 @@
+diff --git a/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx b/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
+index 0eaf74b76..a287357aa 100644
+--- a/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
++++ b/applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
+@@ -18,6 +18,10 @@ interface Props {
+      */
+     showAddress?: boolean;
+     address?: ReactNode;
++    /**
++     * The email address for the recipient, used for the data-testid
++     */
++    email?: string;
+     title?: string;
+     ariaLabelTitle?: string;
+     icon?: ReactNode;
+@@ -44,6 +48,7 @@ const RecipientItemLayout = ({
+     labelHasIcon = false,
+     showAddress = true,
+     address,
++    email,
+     title,
+     ariaLabelTitle,
+     icon,
+@@ -120,7 +125,7 @@ const RecipientItemLayout = ({
+             ])}
+             role="button"
+             tabIndex={0}
+-            data-testid="message-header:from"
++            data-testid={email ? `recipient:details-dropdown-${email}` : undefined}
+             onClick={handleClick}
+             ref={combinedRef}
+             aria-label={labelMessageRecipientButton}

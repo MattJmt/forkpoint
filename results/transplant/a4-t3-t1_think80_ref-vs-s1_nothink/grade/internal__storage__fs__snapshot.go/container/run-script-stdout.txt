@@ -1,0 +1,4 @@
+Running selected tests: TestNewFile TestRemapScheme TestFSWithoutIndex TestSupportedSchemes TestFileInfoIsDir TestFileInfo TestGetVersion
+FAIL	go.flipt.io/flipt/internal/storage/fs [build failed]
+FAIL	go.flipt.io/flipt/internal/storage/fs/object [build failed]
+FAIL

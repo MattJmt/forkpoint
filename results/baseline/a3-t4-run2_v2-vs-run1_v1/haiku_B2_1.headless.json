@@ -1,0 +1,294 @@
+{
+ "pair": "a3-t4-run2_v2-vs-run1_v1",
+ "suite": "a3",
+ "task": 4,
+ "pass_run": "run2_v2",
+ "fail_run": "run1_v1",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T23:13:51-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "5218e39f9665ac82",
+ "n_fail": 142,
+ "n_pass": 82,
+ "wall_s": 22.7,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 4249,
+ "cache_creation_tokens": 264575,
+ "cache_read_tokens": 263567,
+ "cost_usd": 0.274697,
+ "cost_cli_usd": 0.41877085,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 75,
+    "cause": "incomplete fix",
+    "reason": "This is the last edit to pruneClientInformation, and the run never wires it into the device refresh path in useOwnDevices.ts. The final patch has no useOwnDevices change, so the passing run's prune-on-refresh behaviour and the safe user-id refresh are missing, which likely causes the one hidden-test failure."
+   },
+   {
+    "step": 109,
+    "cause": "tests misread or not run",
+    "reason": "The run declares completion after tests that only cover clientInformation, voice broadcast and startNew/setUp preconditions. Nothing exercises useOwnDevices or the refresh-time prune, so the missing wiring goes undetected and the run stops without the required device-refresh change."
+   },
+   {
+    "step": 47,
+    "cause": "wrong fix",
+    "reason": "The first pruneClientInformation draft calls matrixClient.getAccountDataEvents(), an API this matrix-js-sdk version does not provide (searches at steps 48-57 found nothing). It was rewritten at step 75, but it shows the prune was built on an assumed API rather than checked against the SDK."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 22600,
+  "stop_reason": "tool_use",
+  "session_id": "6feca3cf-3889-41a4-8bfd-cca86fec352c",
+  "total_cost_usd": 0.41877085,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 264575,
+   "cache_read_input_tokens": 263567,
+   "output_tokens": 4249,
+   "output_tokens_details": {
+    "thinking_tokens": 3457
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 264575,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 495,
+     "cache_read_input_tokens": 262174,
+     "cache_creation_input_tokens": 3794,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3794
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 260690,
+    "outputTokens": 4269,
+    "cacheReadInputTokens": 263567,
+    "cacheCreationInputTokens": 264575,
+    "webSearchRequests": 0,
+    "costUSD": 0.41877085,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3457,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 264575,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":75,\"cause\":\"incomplete fix\",\"reason\":\"This is the last edit to pruneClientInformation, and the run never wires it into the device refresh path in useOwnDevices.ts. The final patch has no useOwnDevices change, so the passing run's prune-on-refresh behaviour and the safe user-id refresh are missing, which likely causes the one hidden-test failure.\"},{\"step\":109,\"cause\":\"tests misread or not run\",\"reason\":\"The run declares completion after tests that only cover clientInformation, voice broadcast and startNew/setUp preconditions. Nothing exercises useOwnDevices or the refresh-time prune, so the missing wiring goes undetected and the run stops without the required device-refresh change.\"},{\"step\":47,\"cause\":\"wrong fix\",\"reason\":\"The first pruneClientInformation draft calls matrixClient.getAccountDataEvents(), an API this matrix-js-sdk version does not provide (searches at steps 48-57 found nothing). It was rewritten at step 75, but it shows the prune was built on an assumed API rather than checked against the SDK.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 75,
+     "cause": "incomplete fix",
+     "reason": "This is the last edit to pruneClientInformation, and the run never wires it into the device refresh path in useOwnDevices.ts. The final patch has no useOwnDevices change, so the passing run's prune-on-refresh behaviour and the safe user-id refresh are missing, which likely causes the one hidden-test failure."
+    },
+    {
+     "step": 109,
+     "cause": "tests misread or not run",
+     "reason": "The run declares completion after tests that only cover clientInformation, voice broadcast and startNew/setUp preconditions. Nothing exercises useOwnDevices or the refresh-time prune, so the missing wiring goes undetected and the run stops without the required device-refresh change."
+    },
+    {
+     "step": 47,
+     "cause": "wrong fix",
+     "reason": "The first pruneClientInformation draft calls matrixClient.getAccountDataEvents(), an API this matrix-js-sdk version does not provide (searches at steps 48-57 found nothing). It was rewritten at step 75, but it shows the prune was built on an assumed API rather than checked against the SDK."
+    }
+   ]
+  },
+  "ttft_ms": 18286,
+  "type": "result",
+  "duration_ms": 22244,
+  "uuid": "d16efb5a-93aa-4e88-9ff2-3a1df92897be",
+  "ttft_stream_ms": 2940,
+  "time_to_request_ms": 168,
+  "time_to_request_phases_ms": {
+   "other": 5,
+   "system_prompt": 22,
+   "resume_other": 0,
+   "process_user_input": 9,
+   "input_attachments": 74,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 2,
+   "init_message": 5,
+   "init_frame_send": 3,
+   "engine_pickup": 0,
+   "loop_entry": 24,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 6,
+   "request_announcements": 7,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 4,
+   "message_normalization": 1,
+   "client_creation": 0,
+   "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 68,
+  "time_to_request_cpu_ms": 272,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 54,
+   "cpu_ms": 134,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 58,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 11,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 2,
+   "placement_ms": 1,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 1,
+   "sent_build_ms": 0,
+   "record_attempt_ms": 1,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2941,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 260690,
+  "outputTokens": 4269,
+  "cacheReadInputTokens": 263567,
+  "cacheCreationInputTokens": 264575,
+  "webSearchRequests": 0,
+  "costUSD": 0.41877085,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 3457,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 264575,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 22600,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 22.7,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

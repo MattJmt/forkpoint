@@ -1,0 +1,294 @@
+{
+ "pair": "a4-t10-w2_deep100-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "pass_run": "w2_deep100",
+ "fail_run": "b2_sprint",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:08:50-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "1b3125cea41094e3",
+ "n_fail": 15,
+ "n_pass": 40,
+ "wall_s": 11.3,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 2121,
+ "cache_creation_tokens": 6736,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.001874,
+ "cost_cli_usd": 0.00324333,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 15,
+    "cause": "budget exhausted",
+    "reason": "The failing run never edits windows.go. Its only build or test command, go test with no timeout override, is killed after 120s, and the run then ends on time_limit with an empty patch. The passing run used timeout 600 and went on to make its three edits."
+   },
+   {
+    "step": 15,
+    "cause": "tests misread or not run",
+    "reason": "The run trusts a go test invocation with the default 120s limit to validate the change. It gets no usable result, so it never checks the new KB entries, and it does not retry with a longer timeout as the passing run did at step 31."
+   },
+   {
+    "step": 12,
+    "cause": "wrong localization",
+    "reason": "The run reads detectKBsFromKernelVersion around line 1310 instead of the windowsReleases map near lines 2900 to 4670 where the KB entries belong. Its exploration therefore never reaches the edit sites, and the run spends its remaining time without making any change."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 12518,
+  "stop_reason": "tool_use",
+  "session_id": "720eb825-cf0b-4535-b87e-dd58965651f3",
+  "total_cost_usd": 0.00324333,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6736,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 2121,
+   "output_tokens_details": {
+    "thinking_tokens": 1756
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6736,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2121,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 6736,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6736
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 6642,
+    "outputTokens": 2436,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 6736,
+    "webSearchRequests": 0,
+    "costUSD": 0.00324333,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2046,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 6736,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":15,\"cause\":\"budget exhausted\",\"reason\":\"The failing run never edits windows.go. Its only build or test command, go test with no timeout override, is killed after 120s, and the run then ends on time_limit with an empty patch. The passing run used timeout 600 and went on to make its three edits.\"},{\"step\":15,\"cause\":\"tests misread or not run\",\"reason\":\"The run trusts a go test invocation with the default 120s limit to validate the change. It gets no usable result, so it never checks the new KB entries, and it does not retry with a longer timeout as the passing run did at step 31.\"},{\"step\":12,\"cause\":\"wrong localization\",\"reason\":\"The run reads detectKBsFromKernelVersion around line 1310 instead of the windowsReleases map near lines 2900 to 4670 where the KB entries belong. Its exploration therefore never reaches the edit sites, and the run spends its remaining time without making any change.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 15,
+     "cause": "budget exhausted",
+     "reason": "The failing run never edits windows.go. Its only build or test command, go test with no timeout override, is killed after 120s, and the run then ends on time_limit with an empty patch. The passing run used timeout 600 and went on to make its three edits."
+    },
+    {
+     "step": 15,
+     "cause": "tests misread or not run",
+     "reason": "The run trusts a go test invocation with the default 120s limit to validate the change. It gets no usable result, so it never checks the new KB entries, and it does not retry with a longer timeout as the passing run did at step 31."
+    },
+    {
+     "step": 12,
+     "cause": "wrong localization",
+     "reason": "The run reads detectKBsFromKernelVersion around line 1310 instead of the windowsReleases map near lines 2900 to 4670 where the KB entries belong. Its exploration therefore never reaches the edit sites, and the run spends its remaining time without making any change."
+    }
+   ]
+  },
+  "ttft_ms": 9277,
+  "type": "result",
+  "duration_ms": 10709,
+  "uuid": "1ced9660-7413-4839-8f27-d7d429d09771",
+  "ttft_stream_ms": 988,
+  "time_to_request_ms": 77,
+  "time_to_request_phases_ms": {
+   "other": 3,
+   "system_prompt": 20,
+   "resume_other": 0,
+   "process_user_input": 2,
+   "input_attachments": 10,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 2,
+   "engine_pickup": 1,
+   "loop_entry": 4,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 1,
+   "request_announcements": 3,
+   "query_setup": 1,
+   "model_gates": 4,
+   "tool_schema_build": 12,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 13,
+  "time_to_request_cpu_ms": 126,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 6,
+   "cpu_ms": 18,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 5,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 8,
+   "placement_ms": 3,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 988,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 6642,
+  "outputTokens": 2436,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 6736,
+  "webSearchRequests": 0,
+  "costUSD": 0.00324333,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 2046,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 6736,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 12518,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 11.3,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

@@ -1,0 +1,294 @@
+{
+ "pair": "a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped",
+ "suite": "a3",
+ "task": 3,
+ "pass_run": "run5_v3b_compacted_handoff",
+ "fail_run": "run4_v3a_fresh_handoff_stopped",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T23:11:14-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "e0c57dbcb98ebe4b",
+ "n_fail": 89,
+ "n_pass": 80,
+ "wall_s": 38.0,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 7527,
+ "cache_creation_tokens": 206262,
+ "cache_read_tokens": 201938,
+ "cost_usd": 0.22292,
+ "cost_cli_usd": 0.3347764,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 25,
+    "cause": "wrong fix",
+    "reason": "The migrateDateAttribute rewrite uses a single unpaginated ScanWithContext and never follows LastEvaluatedKey, so only the first page of items is migrated. This wrong implementation stays in the final patch, and events on later pages never get CreatedAtDate, which violates the requirement to complete the whole pass. The passing run pages through the full scan."
+   },
+   {
+    "step": 22,
+    "cause": "incomplete fix",
+    "reason": "The run adds indexTimeSearchV2 only to the table definition in createTable and never adds an UpdateTable path for existing tables. indexExists is written but never used to create the missing index, so tables created before this change never gain the index. The passing run has ensureIndexTimeSearchV2 in New for exactly this case."
+   },
+   {
+    "step": 79,
+    "cause": "budget exhausted",
+    "reason": "In the second attempt, the run spent its remaining iterations writing and debugging a mock test file rather than fixing the missing pagination and the missing existing-table index creation. It hit max_iterations with the same gaps still in the patch."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 38278,
+  "stop_reason": "tool_use",
+  "session_id": "24df5d85-27b5-44bf-bc3a-363dc38a2610",
+  "total_cost_usd": 0.3347764,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 206262,
+   "cache_read_input_tokens": 201938,
+   "output_tokens": 7527,
+   "output_tokens_details": {
+    "thinking_tokens": 6736
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 206262,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 457,
+     "cache_read_input_tokens": 200545,
+     "cache_creation_input_tokens": 7110,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7110
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 199060,
+    "outputTokens": 7555,
+    "cacheReadInputTokens": 201938,
+    "cacheCreationInputTokens": 206262,
+    "webSearchRequests": 0,
+    "costUSD": 0.3347764,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6736,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 206262,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":25,\"cause\":\"wrong fix\",\"reason\":\"The migrateDateAttribute rewrite uses a single unpaginated ScanWithContext and never follows LastEvaluatedKey, so only the first page of items is migrated. This wrong implementation stays in the final patch, and events on later pages never get CreatedAtDate, which violates the requirement to complete the whole pass. The passing run pages through the full scan.\"},{\"step\":22,\"cause\":\"incomplete fix\",\"reason\":\"The run adds indexTimeSearchV2 only to the table definition in createTable and never adds an UpdateTable path for existing tables. indexExists is written but never used to create the missing index, so tables created before this change never gain the index. The passing run has ensureIndexTimeSearchV2 in New for exactly this case.\"},{\"step\":79,\"cause\":\"budget exhausted\",\"reason\":\"In the second attempt, the run spent its remaining iterations writing and debugging a mock test file rather than fixing the missing pagination and the missing existing-table index creation. It hit max_iterations with the same gaps still in the patch.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 25,
+     "cause": "wrong fix",
+     "reason": "The migrateDateAttribute rewrite uses a single unpaginated ScanWithContext and never follows LastEvaluatedKey, so only the first page of items is migrated. This wrong implementation stays in the final patch, and events on later pages never get CreatedAtDate, which violates the requirement to complete the whole pass. The passing run pages through the full scan."
+    },
+    {
+     "step": 22,
+     "cause": "incomplete fix",
+     "reason": "The run adds indexTimeSearchV2 only to the table definition in createTable and never adds an UpdateTable path for existing tables. indexExists is written but never used to create the missing index, so tables created before this change never gain the index. The passing run has ensureIndexTimeSearchV2 in New for exactly this case."
+    },
+    {
+     "step": 79,
+     "cause": "budget exhausted",
+     "reason": "In the second attempt, the run spent its remaining iterations writing and debugging a mock test file rather than fixing the missing pagination and the missing existing-table index creation. It hit max_iterations with the same gaps still in the patch."
+    }
+   ]
+  },
+  "ttft_ms": 33482,
+  "type": "result",
+  "duration_ms": 37461,
+  "uuid": "ba167e39-42c8-417a-8147-32aa8490d16d",
+  "ttft_stream_ms": 2405,
+  "time_to_request_ms": 121,
+  "time_to_request_phases_ms": {
+   "other": 5,
+   "system_prompt": 46,
+   "resume_other": 0,
+   "process_user_input": 7,
+   "input_attachments": 11,
+   "input_hooks": 2,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 5,
+   "init_frame_send": 2,
+   "engine_pickup": 1,
+   "loop_entry": 19,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 5,
+   "request_announcements": 6,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 3,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 70,
+  "time_to_request_cpu_ms": 197,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 5,
+   "cpu_ms": 18,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 2,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 4,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 2,
+   "placement_ms": 0,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2406,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 199060,
+  "outputTokens": 7555,
+  "cacheReadInputTokens": 201938,
+  "cacheCreationInputTokens": 206262,
+  "webSearchRequests": 0,
+  "costUSD": 0.3347764,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 6736,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 206262,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 38278,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 38.0,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

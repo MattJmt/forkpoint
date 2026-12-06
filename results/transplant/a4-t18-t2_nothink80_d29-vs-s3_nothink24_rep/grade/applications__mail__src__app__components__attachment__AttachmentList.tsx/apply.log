@@ -1,0 +1,3 @@
+Checking patch applications/mail/src/app/components/attachment/AttachmentList.tsx...
+Applied patch applications/mail/src/app/components/attachment/AttachmentList.tsx cleanly.
+apply_rc=0

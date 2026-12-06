@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t21-b1_fast-vs-w2_deep100",
+ "suite": "a4",
+ "task": 21,
+ "pass_run": "b1_fast",
+ "fail_run": "w2_deep100",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:12:41-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "22cf510bfc531862",
+ "n_fail": 83,
+ "n_pass": 86,
+ "wall_s": 13.4,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 2590,
+ "cache_creation_tokens": 18448,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.003279,
+ "cost_cli_usd": 0.019365729999999998,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 53,
+    "cause": "incomplete fix",
+    "reason": "This is the last edit to the repo in the failing run. It never wires the resolved per-server options into the galaxy CLI (`lib/ansible/cli/galaxy.py`), which the passing run changed to register the defs via `load_galaxy_server_defs` and apply the timeout fallback. The `test_timeout_server_config` case stays broken, so the run fails with 1/74."
+   },
+   {
+    "step": 62,
+    "cause": "tests misread or not run",
+    "reason": "The targeted galaxy test run fails on `test_timeout_server_config[None-None-None-60]` (`assert None == 60`), but the run moves on to other checks and does not act on the failure. The same failing test is what the passing run fixed by editing galaxy.py."
+   },
+   {
+    "step": 48,
+    "cause": "wrong fix",
+    "reason": "The run sets the `timeout` default to a hardcoded 60 in `GALAXY_SERVER_ADDITIONAL` instead of leaving it unset so it falls back to `GALAXY_SERVER_TIMEOUT`. This stays in the final patch and departs from the required precedence (explicit value, then per-server, then `GALAXY_SERVER_TIMEOUT`)."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 13117,
+  "stop_reason": "tool_use",
+  "session_id": "51b0d5e0-e3b9-4efa-99f5-ee5235ebc8a1",
+  "total_cost_usd": 0.019365729999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 18448,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 2590,
+   "output_tokens_details": {
+    "thinking_tokens": 2119
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 18448,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2590,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 18448,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18448
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 14307,
+    "outputTokens": 12,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.014367,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 2590,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 18448,
+    "webSearchRequests": 0,
+    "costUSD": 0.00499873,
+    "contextWindow": 200000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2119,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":53,\"cause\":\"incomplete fix\",\"reason\":\"This is the last edit to the repo in the failing run. It never wires the resolved per-server options into the galaxy CLI (`lib/ansible/cli/galaxy.py`), which the passing run changed to register the defs via `load_galaxy_server_defs` and apply the timeout fallback. The `test_timeout_server_config` case stays broken, so the run fails with 1/74.\"},{\"step\":62,\"cause\":\"tests misread or not run\",\"reason\":\"The targeted galaxy test run fails on `test_timeout_server_config[None-None-None-60]` (`assert None == 60`), but the run moves on to other checks and does not act on the failure. The same failing test is what the passing run fixed by editing galaxy.py.\"},{\"step\":48,\"cause\":\"wrong fix\",\"reason\":\"The run sets the `timeout` default to a hardcoded 60 in `GALAXY_SERVER_ADDITIONAL` instead of leaving it unset so it falls back to `GALAXY_SERVER_TIMEOUT`. This stays in the final patch and departs from the required precedence (explicit value, then per-server, then `GALAXY_SERVER_TIMEOUT`).\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 53,
+     "cause": "incomplete fix",
+     "reason": "This is the last edit to the repo in the failing run. It never wires the resolved per-server options into the galaxy CLI (`lib/ansible/cli/galaxy.py`), which the passing run changed to register the defs via `load_galaxy_server_defs` and apply the timeout fallback. The `test_timeout_server_config` case stays broken, so the run fails with 1/74."
+    },
+    {
+     "step": 62,
+     "cause": "tests misread or not run",
+     "reason": "The targeted galaxy test run fails on `test_timeout_server_config[None-None-None-60]` (`assert None == 60`), but the run moves on to other checks and does not act on the failure. The same failing test is what the passing run fixed by editing galaxy.py."
+    },
+    {
+     "step": 48,
+     "cause": "wrong fix",
+     "reason": "The run sets the `timeout` default to a hardcoded 60 in `GALAXY_SERVER_ADDITIONAL` instead of leaving it unset so it falls back to `GALAXY_SERVER_TIMEOUT`. This stays in the final patch and departs from the required precedence (explicit value, then per-server, then `GALAXY_SERVER_TIMEOUT`)."
+    }
+   ]
+  },
+  "ttft_ms": 10674,
+  "type": "result",
+  "duration_ms": 12511,
+  "uuid": "9bde7642-a5fa-4449-8d6e-4371cb97b0c3",
+  "ttft_stream_ms": 992,
+  "time_to_request_ms": 153,
+  "first_content_frame_ms": 992,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "[claude-code:unrecognized_model] {\"model\":\"claude-haiku-5-5\",\"query_source\":\"sdk\"}",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 14307,
+   "outputTokens": 12,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.014367,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 2590,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 18448,
+  "webSearchRequests": 0,
+  "costUSD": 0.00499873,
+  "contextWindow": 200000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 2119,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 13117,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 13.4,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

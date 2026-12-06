@@ -1,0 +1,3 @@
+# github.com/gravitational/teleport/lib/client
+lib/client/session.go:200:8: tc.systemAgent undefined (type *TeleportClient has no field or method systemAgent)
+lib/client/session.go:201:55: tc.systemAgent undefined (type *TeleportClient has no field or method systemAgent)

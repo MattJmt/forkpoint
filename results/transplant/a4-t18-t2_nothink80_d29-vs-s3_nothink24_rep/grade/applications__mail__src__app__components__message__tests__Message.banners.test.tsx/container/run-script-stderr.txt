@@ -1,0 +1,2305 @@
+The exported identifier "window" is not declared in Babel's scope tracker
+as a JavaScript value binding, and "@babel/plugin-transform-typescript"
+never encountered it as a TypeScript type declaration.
+It will be treated as a JavaScript value.
+
+This problem is likely caused by another plugin injecting
+"window" without registering it in the scope tracker. If you are the author
+ of that plugin, please use "scope.registerDeclaration(declarationPath)".
+FAIL src/app/components/message/tests/Message.modes.test.tsx (41.038 s, 712 MB heap size)
+  Message display modes
+    ✕ loading mode (140 ms)
+    ✕ encrypted mode (120 ms)
+    ✕ source mode on processing error (126 ms)
+
+  ● Message display modes › loading mode
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="message-view-0"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"message-container mx0-5 my1 relative is-opened"[39m
+          [33mdata-expanded[39m=[32m"true"[39m
+          [33mdata-shortcut-target[39m=[32m"message-container"[39m
+          [33mdata-testid[39m=[32m"message-view"[39m
+          [33mstyle[39m=[32m"--index: 0;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header px1-25 message-header-expanded is-inbound is-loading message-header-expanded--without-details"[39m
+            [33mdata-testid[39m=[32m"message-header-expanded:undefined"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"absolute message-header-security-icons flex flex-row flex-nowrap"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center message-header-from-container"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap flex-item-fluid"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mFrom[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-label[39m=[32m"More details about "[39m
+                        [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer flex-item-fluid"[39m
+                        [33mdata-testid[39m=[32m"message-header:from"[39m
+                        [33mrole[39m=[32m"button"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100 flex-item-fluid"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-label inline-block"[39m
+                              [36m/>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-address ml0-25 inline-block color-primary"[39m
+                              [36m/>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</span>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-star mr0-5 inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-21"[39m
+                    [33maria-pressed[39m=[32m"false"[39m
+                    [33mclass[39m=[32m"starbutton relative item-star flex stop-propagation"[39m
+                    [33mdata-testid[39m=[32m"item-star-false"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-star"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mStar conversation[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-metas ml0-5 inline-flex"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center mb0-5 on-mobile-flex-wrap message-header-ccbcc-container"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-nowrap flex-item-fluid message-recipient"[39m
+                [33mid[39m=[32m"message-recipients"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center"[39m
+                  [33mdata-testid[39m=[32m"message-header:to"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:To"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mTo[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"flex"[39m
+                      [36m>[39m
+                        [0mUndisclosed Recipients[0m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pt0 flex flex-justify-space-between"[39m
+            [36m>[39m
+              [36m<d...
+
+      14 |         const { ref, getByTestId } = await setup();
+      15 |
+    > 16 |         const messageView = getByTestId('message-view-0');
+         |                             ^
+      17 |
+      18 |         act(() => ref.current?.expand());
+      19 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/tests/Message.modes.test.tsx:16:29)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● Message display modes › encrypted mode
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="message-view-0"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"message-container mx0-5 my1 relative is-opened"[39m
+          [33mdata-expanded[39m=[32m"true"[39m
+          [33mdata-message-id[39m=[32m"messageID"[39m
+          [33mdata-shortcut-target[39m=[32m"message-container"[39m
+          [33mdata-testid[39m=[32m"message-view"[39m
+          [33mstyle[39m=[32m"--index: 0;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header px1-25 message-header-expanded is-inbound message-header-expanded--without-details"[39m
+            [33mdata-testid[39m=[32m"message-header-expanded:test"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"absolute message-header-security-icons flex flex-row flex-nowrap"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center message-header-from-container"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mFrom[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-label[39m=[32m"More details about testName <testAddress>"[39m
+                        [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                        [33mdata-testid[39m=[32m"message-header:from"[39m
+                        [33mrole[39m=[32m"button"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtitle[39m=[32m"testAddress"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-label"[39m
+                              [36m>[39m
+                                [0mtestName[0m
+                              [36m</span>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                              [36m>[39m
+                                [0m&lt;testAddress&gt;[0m
+                              [36m</span>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</span>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-star mr0-5 inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-96"[39m
+                    [33maria-pressed[39m=[32m"false"[39m
+                    [33mclass[39m=[32m"starbutton relative item-star flex stop-propagation"[39m
+                    [33mdata-testid[39m=[32m"item-star-false"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-star"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mStar conversation[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"text-sm"[39m
+                  [33mdata-testid[39m=[32m"item-date"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center mb0-5 on-mobile-flex-wrap message-header-ccbcc-container"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-nowrap flex-item-fluid message-recipient"[39m
+                [33mid[39m=[32m"message-recipients"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center"[39m
+                  [33mdata-testid[39m=[32m"message-header:to"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:To"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mTo[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-cont...
+
+      33 |         expect(errorsBanner.textContent).toContain('Decryption error');
+      34 |
+    > 35 |         const messageView = getByTestId('message-view-0');
+         |                             ^
+      36 |         expect(messageView.textContent).toContain(encryptedBody);
+      37 |     });
+      38 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/tests/Message.modes.test.tsx:35:29)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● Message display modes › source mode on processing error
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="message-view-0"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"message-container mx0-5 my1 relative is-opened"[39m
+          [33mdata-expanded[39m=[32m"true"[39m
+          [33mdata-message-id[39m=[32m"messageID"[39m
+          [33mdata-shortcut-target[39m=[32m"message-container"[39m
+          [33mdata-testid[39m=[32m"message-view"[39m
+          [33mstyle[39m=[32m"--index: 0;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header px1-25 message-header-expanded is-inbound message-header-expanded--without-details"[39m
+            [33mdata-testid[39m=[32m"message-header-expanded:test"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"absolute message-header-security-icons flex flex-row flex-nowrap"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center message-header-from-container"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mFrom[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-label[39m=[32m"More details about testName <testAddress>"[39m
+                        [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                        [33mdata-testid[39m=[32m"message-header:from"[39m
+                        [33mrole[39m=[32m"button"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtitle[39m=[32m"testAddress"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-label"[39m
+                              [36m>[39m
+                                [0mtestName[0m
+                              [36m</span>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                              [36m>[39m
+                                [0m&lt;testAddress&gt;[0m
+                              [36m</span>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</span>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-star mr0-5 inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-179"[39m
+                    [33maria-pressed[39m=[32m"false"[39m
+                    [33mclass[39m=[32m"starbutton relative item-star flex stop-propagation"[39m
+                    [33mdata-testid[39m=[32m"item-star-false"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-star"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mStar conversation[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"text-sm"[39m
+                  [33mdata-testid[39m=[32m"item-date"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center mb0-5 on-mobile-flex-wrap message-header-ccbcc-container"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-nowrap flex-item-fluid message-recipient"[39m
+                [33mid[39m=[32m"message-recipients"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center"[39m
+                  [33mdata-testid[39m=[32m"message-header:to"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:To"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mTo[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-con...
+
+      51 |         expect(errorsBanner.textContent).toContain('processing error');
+      52 |
+    > 53 |         const messageView = getByTestId('message-view-0');
+         |                             ^
+      54 |         expect(messageView.textContent).toContain(decryptedBody);
+      55 |     });
+      56 | });
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/tests/Message.modes.test.tsx:53:29)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        49.888 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.modes.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+FAIL src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx (10.383 s, 640 MB heap size)
+  Encrypted Outside message attachments
+    ✓ should show EO attachments with their correct icon (256 ms)
+    ✕ should show global size and counters (1118 ms)
+    ✓ should open preview when clicking (194 ms)
+
+  ● Encrypted Outside message attachments › should show global size and counters
+
+    Unable to find an element by: [data-testid="attachment-list:header"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<main[39m
+          [33mclass[39m=[32m"ui-standard shadow-lifted on-tiny-mobile-no-box-shadow relative no-scroll w100 max-w100 mxauto eo-layout mw52r"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-align-items-center border-bottom px2 py1-5 on-tiny-mobile-pl0 on-tiny-mobile-pr0"[39m
+            [36m>[39m
+              [36m<h1[39m
+                [33mclass[39m=[32m"text-ellipsis m0 eo-layout-title"[39m
+                [33mdata-testid[39m=[32m"eo:subject"[39m
+                [33mtitle[39m=[32m"Test EO subject"[39m
+              [36m>[39m
+                [0mTest EO subject[0m
+              [36m</h1>[39m
+              [36m<button[39m
+                [33maria-busy[39m=[32m"false"[39m
+                [33mclass[39m=[32m"button button-solid-norm mlauto flex flex-align-items-center"[39m
+                [33mdata-testid[39m=[32m"eoreply:button"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"icon-16p on-rtl-mirror mr0-5"[39m
+                  [33mfocusable[39m=[32m"false"[39m
+                  [33mrole[39m=[32m"img"[39m
+                  [33mviewBox[39m=[32m"0 0 16 16"[39m
+                [36m>[39m
+                  [36m<use[39m
+                    [33mxlink:href[39m=[32m"#ic-arrow-up-and-left-big"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m>[39m
+                  [0mReply[0m
+                [36m</span>[39m
+                [36m<span>[39m
+                  [0mReply securely[0m
+                [36m</span>[39m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"message-header eo-message-header message-header-expanded is-outbound border-bottom"[39m
+              [33mdata-testid[39m=[32m"message-header-expanded:Test EO subject"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center mx2 mb0-85 on-tiny-mobile-ml0 on-tiny-mobile-mr0"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"flex flex-nowrap"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap"[39m
+                      [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                      [36m>[39m
+                        [0mFrom[0m
+                      [36m</span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33maria-expanded[39m=[32m"false"[39m
+                          [33maria-label[39m=[32m"More details about EO Sender <EOsender@protonmail.com>"[39m
+                          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                          [33mdata-testid[39m=[32m"message-header:from"[39m
+                          [33mrole[39m=[32m"button"[39m
+                          [33mtabindex[39m=[32m"0"[39m
+                          [33mtitle[39m=[32m"EOsender@protonmail.com"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                              [36m>[39m
+                                [36m<span[39m
+                                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                                [36m>[39m
+                                  [0mEO Sender[0m
+                                [36m</span>[39m
+                                [36m<span[39m
+                                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                                [36m>[39m
+                                  [0m&lt;EOsender@protonmail.com&gt;[0m
+                                [36m</span>[39m
+                              [36m</span>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</span>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                  [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+                [36m>[39m
+                  [36m<span>[39m
+                    [36m<button[39m
+                      [33maria-describedby[39m=[32m"tooltip-16"[39m
+                      [33mclass[39m=[32m"flex ml0-5"[39m
+                      [33mdata-testid[39m=[32m"item-attachment-icon"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"icon-16p"[39m
+                        [33mfocusable[39m=[32m"false"[39m
+                        [33mrole[39m=[32m"img"[39m
+                        [33mviewBox[39m=[32m"0 0 16 16"[39m
+                      [36m>[39m
+                        [36m<use[39m
+                          [33mxlink:href[39m=[32m"#ic-paper-clip"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"sr-only"[39m
+                      [36m>[39m
+                        [0mHas 3 attachments[0m
+                      [36m</span>[39m
+                    [36m</button>[39m
+                  [36m</span>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"ml0-5"[39m
+                    [33mdata-testid[39m=[32m"item-date"[39m
+                  [36m>[39m
+                    [0mAug 19, 58899[0m
+                  [36m</span>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sr-only"[39m
+                  [36m>[39m
+                    [0mWednesday, August 19th, 58899 at 2:09 PM[0m
+               ...
+
+      80 |         const { getByTestId } = await setup({ attachments: Attachments, numAttachments: NumAttachments, body: body });
+      81 |
+    > 82 |         const header = await waitFor(() => getByTestId('attachment-list:header'));
+         |                                     ^
+      83 |
+      84 |         expect(header.textContent).toMatch(String(totalSize));
+      85 |         expect(header.textContent).toMatch(/2\s*files/);
+
+      at waitForWrapper (../../node_modules/@testing-library/dom/dist/wait-for.js:166:27)
+      at _callee4$ (src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx:82:37)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        19.664 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/eo\/message\/tests\/ViewEOMessage.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+FAIL src/app/components/eo/reply/tests/EOReply.attachments.test.tsx (5.954 s, 358 MB heap size)
+  EO Reply attachments
+    ✕ should add attachments to a EO message and be able to preview them (1977 ms)
+    ✓ should not be possible to add 10+ attachments (267 ms)
+
+  ● EO Reply attachments › should add attachments to a EO message and be able to preview them
+
+    Unable to find an element by: [data-testid="attachment-list:toggle"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<main[39m
+          [33mclass[39m=[32m"ui-standard shadow-lifted on-tiny-mobile-no-box-shadow relative no-scroll w100 max-w100 mxauto eo-layout mw52r"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-align-items-center px2 py1-5 on-tiny-mobile-pl0 on-tiny-mobile-pr0"[39m
+          [36m>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"eo-layout-title text-ellipsis m0"[39m
+              [33mtitle[39m=[32m"Test EO subject"[39m
+            [36m>[39m
+              [0mTest EO subject[0m
+            [36m</h1>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header eo-message-header message-header-expanded is-outbound border-top border-bottom px2 py1 on-tiny-mobile-pl0 on-tiny-mobile-pr0"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap mb0-85"[39m
+              [33mdata-testid[39m=[32m"message-header-expanded:From:"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+              [36m>[39m
+                [0mFrom:[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-expanded[39m=[32m"false"[39m
+                  [33maria-label[39m=[32m"More details about undefined <undefined>"[39m
+                  [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                  [33mdata-testid[39m=[32m"message-header:from"[39m
+                  [33mrole[39m=[32m"button"[39m
+                  [33mtabindex[39m=[32m"0"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"message-recipient-item-label"[39m
+                        [36m/>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-expanded"[39m
+              [33mdata-testid[39m=[32m"message-header-expanded:To:"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+              [36m>[39m
+                [0mTo:[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-expanded[39m=[32m"false"[39m
+                  [33maria-label[39m=[32m"More details about EO Sender <EOsender@protonmail.com>"[39m
+                  [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                  [33mdata-testid[39m=[32m"message-header:from"[39m
+                  [33mrole[39m=[32m"button"[39m
+                  [33mtabindex[39m=[32m"0"[39m
+                  [33mtitle[39m=[32m"EOsender@protonmail.com"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"message-recipient-item-label"[39m
+                        [36m>[39m
+                          [0mEO Sender[0m
+                        [36m</span>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                        [36m>[39m
+                          [0m&lt;EOsender@protonmail.com&gt;[0m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"composer-body-container eo-composer flex flex-column flex-nowrap flex-item-fluid-auto max-w100"[39m
+          [36m>[39m
+            [36m<section[39m
+              [33mclass[39m=[32m"flex-item-fluid-auto mb0-5 flex flex-column flex-nowrap relative composer-content pt0-5 composer-content--has-attachments"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex-item-fluid flex flex-column flex-nowrap relative w100 mb0-5"[39m
+                [33mdata-testid[39m=[32m"composer-content"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"editor w100 h100 rounded flex flex-column-reverse flex-item-fluid"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"h100 flex-item-fluid flex flex-column relative composer-content--rich-edition pl1-75 pr1-75"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"editor-wrapper fill w100 h100 scroll-if-needed flex-item-fluid flex flex-column relative"[39m
+                    [36m>[39m
+                      [36m<iframe[39m
+                        [33mclass[39m=[32m"w100 h100 flex-item-fluid"[39m
+                        [33mdata-testid[39m=[32m"rooster-iframe"[39m
+                        [33mframeborder[39m=[32m"0"[39m
+                        [33mtitle[39m=[32m"Email composer"[39m
+                      [36m/>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"button-group button-group-outline-weak button-group-medium editor-toolbar overflow-hidden mb0-5 mb1 ml1-75 mr1-75"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33maria-busy[39m=[32m"false"[39m
+                      [33maria-describedby[39m=[32m"tooltip-21"[39m
+                      [33maria-expanded[39m=[32m"false"[39m
+                      [33mclass[39m=[32m"editor-toolbar-button interactive composer-toolbar-fontDropDown max-w100 flex f...
+
+      38 |         });
+      39 |
+    > 40 |         const toggleList = await waitFor(() => getByTestId('attachment-list:toggle'));
+         |                                         ^
+      41 |         fireEvent.click(toggleList);
+      42 |
+      43 |         await tick();
+
+      at waitForWrapper (../../node_modules/@testing-library/dom/dist/wait-for.js:166:27)
+      at _callee4$ (src/app/components/eo/reply/tests/EOReply.attachments.test.tsx:40:41)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        10.738 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/eo\/reply\/tests\/EOReply.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+FAIL src/app/components/message/tests/Message.attachments.test.tsx (322 MB heap size)
+  Message attachments
+    ✓ should show attachments with their correct icon (188 ms)
+    ✕ should show global size and counters (115 ms)
+    ✓ should open preview when clicking (121 ms)
+  NumAttachments from message initialization
+    ✓ should have the correct NumAttachments (220 ms)
+    ✓ should update NumAttachments (97 ms)
+
+  ● Message attachments › should show global size and counters
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="attachment-list:header"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"message-container mx0-5 my1 relative is-opened has-attachments"[39m
+          [33mdata-expanded[39m=[32m"true"[39m
+          [33mdata-message-id[39m=[32m"messageID"[39m
+          [33mdata-shortcut-target[39m=[32m"message-container"[39m
+          [33mdata-testid[39m=[32m"message-view"[39m
+          [33mstyle[39m=[32m"--index: 0;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header px1-25 message-header-expanded is-inbound message-header-expanded--without-details"[39m
+            [33mdata-testid[39m=[32m"message-header-expanded:test"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"absolute message-header-security-icons flex flex-row flex-nowrap"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center message-header-from-container"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mFrom[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-label[39m=[32m"More details about testName <testAddress>"[39m
+                        [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                        [33mdata-testid[39m=[32m"message-header:from"[39m
+                        [33mrole[39m=[32m"button"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtitle[39m=[32m"testAddress"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-label"[39m
+                              [36m>[39m
+                                [0mtestName[0m
+                              [36m</span>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                              [36m>[39m
+                                [0m&lt;testAddress&gt;[0m
+                              [36m</span>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</span>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-star mr0-5 inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-118"[39m
+                    [33maria-pressed[39m=[32m"false"[39m
+                    [33mclass[39m=[32m"starbutton relative item-star flex stop-propagation"[39m
+                    [33mdata-testid[39m=[32m"item-star-false"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-star"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mStar conversation[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-119"[39m
+                    [33mclass[39m=[32m"flex mr0-5"[39m
+                    [33mdata-testid[39m=[32m"item-attachment-icon"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-paper-clip"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mHas 3 attachments[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"text-sm"[39m
+                  [33mdata-testid[39m=[32m"item-date"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-cen...
+
+      90 |         const { getByTestId } = await setup();
+      91 |
+    > 92 |         const header = getByTestId('attachment-list:header');
+         |                        ^
+      93 |
+      94 |         expect(header.textContent).toMatch(String(totalSize));
+      95 |         expect(header.textContent).toMatch(/2\s*files/);
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/tests/Message.attachments.test.tsx:92:24)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        6.678 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+FAIL src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx (244 MB heap size)
+  MailRecipientItemSingle trust public key item in dropdown
+    ✕ should not contain the trust key action in the dropdown (41 ms)
+    ✕ should contain the trust key action in the dropdown if signing key (17 ms)
+    ✕ should contain the trust key action in the dropdown if attached key (11 ms)
+
+  ● MailRecipientItemSingle trust public key item in dropdown › should not contain the trust key action in the dropdown
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-sender@outside.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about sender <sender@outside.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"sender@outside.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0msender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;sender@outside.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      40 |     ) => {
+      41 |         // Open the dropdown
+    > 42 |         const recipientItem = getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                               ^
+      43 |         fireEvent.click(recipientItem);
+      44 |         await tick();
+      45 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:42:31)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:37:23)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:55:15)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle trust public key item in dropdown › should contain the trust key action in the dropdown if signing key
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-sender@outside.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about sender <sender@outside.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"sender@outside.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0msender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;sender@outside.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      40 |     ) => {
+      41 |         // Open the dropdown
+    > 42 |         const recipientItem = getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                               ^
+      43 |         fireEvent.click(recipientItem);
+      44 |         await tick();
+      45 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:42:31)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:37:23)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:71:15)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle trust public key item in dropdown › should contain the trust key action in the dropdown if attached key
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-sender@outside.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about sender <sender@outside.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"sender@outside.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0msender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;sender@outside.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      40 |     ) => {
+      41 |         // Open the dropdown
+    > 42 |         const recipientItem = getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                               ^
+      43 |         fireEvent.click(recipientItem);
+      44 |         await tick();
+      45 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:42:31)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:37:23)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx:86:15)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        7.529 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/recipients\/tests\/MailRecipientItemSingle.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+FAIL src/app/components/message/tests/Message.banners.test.tsx (308 MB heap size)
+  Message banners
+    ✓ should show expiration banner (158 ms)
+    ✓ should show the decrypted subject banner (94 ms)
+    ✕ should show the spam banner (91 ms)
+    ✓ should show error banner for network error (73 ms)
+    ✓ should show the unsubscribe banner with one click method (69 ms)
+
+  ● Message banners › should show the spam banner
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="spam-banner:phishing-banner"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"message-container mx0-5 my1 relative is-opened"[39m
+          [33mdata-expanded[39m=[32m"true"[39m
+          [33mdata-message-id[39m=[32m"messageID"[39m
+          [33mdata-shortcut-target[39m=[32m"message-container"[39m
+          [33mdata-testid[39m=[32m"message-view"[39m
+          [33mstyle[39m=[32m"--index: 0;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"message-header px1-25 message-header-expanded is-outbound message-header-expanded--without-details"[39m
+            [33mdata-testid[39m=[32m"message-header-expanded:test"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"absolute message-header-security-icons flex flex-row flex-nowrap"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center message-header-from-container"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex flex-item-fluid flex-nowrap mr0-5"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:From"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mFrom[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-content"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-label[39m=[32m"More details about testName <testAddress>"[39m
+                        [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+                        [33mdata-testid[39m=[32m"message-header:from"[39m
+                        [33mrole[39m=[32m"button"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtitle[39m=[32m"testAddress"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+                        [36m>[39m
+                          [36m<span[39m
+                            [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+                          [36m>[39m
+                            [36m<span[39m
+                              [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+                            [36m>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-label"[39m
+                              [36m>[39m
+                                [0mtestName[0m
+                              [36m</span>[39m
+                              [36m<span[39m
+                                [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                              [36m>[39m
+                                [0m&lt;testAddress&gt;[0m
+                              [36m</span>[39m
+                            [36m</span>[39m
+                          [36m</span>[39m
+                        [36m</span>[39m
+                      [36m</span>[39m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</span>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"message-header-metas-container flex flex-align-items-center flex-item-noshrink"[39m
+                [33mdata-testid[39m=[32m"message:message-header-metas"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-header-star mr0-5 inline-flex"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-describedby[39m=[32m"tooltip-197"[39m
+                    [33maria-pressed[39m=[32m"false"[39m
+                    [33mclass[39m=[32m"starbutton relative item-star flex stop-propagation"[39m
+                    [33mdata-testid[39m=[32m"item-star-false"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"icon-16p"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mrole[39m=[32m"img"[39m
+                      [33mviewBox[39m=[32m"0 0 16 16"[39m
+                    [36m>[39m
+                      [36m<use[39m
+                        [33mxlink:href[39m=[32m"#ic-star"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sr-only"[39m
+                    [36m>[39m
+                      [0mStar conversation[0m
+                    [36m</span>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"text-sm"[39m
+                  [33mdata-testid[39m=[32m"item-date"[39m
+                [36m/>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sr-only"[39m
+                [36m/>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center mb0-5 on-mobile-flex-wrap message-header-ccbcc-container"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-nowrap flex-item-fluid message-recipient"[39m
+                [33mid[39m=[32m"message-recipients"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex flex-nowrap flex-align-items-center"[39m
+                  [33mdata-testid[39m=[32m"message-header:to"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"flex flex-align-items-start flex-nowrap message-recipient-item-expanded max-w100"[39m
+                    [33mdata-testid[39m=[32m"message-header-expanded:To"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"container-to pt0-5 text-semibold"[39m
+                    [36m>[39m
+                      [0mTo[0m
+                    [36m</span>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex-align-self-center message-recipient-item-expanded-co...
+
+      47 |         const { getByTestId } = await setup();
+      48 |
+    > 49 |         const banner = getByTestId('spam-banner:phishing-banner');
+         |                        ^
+      50 |
+      51 |         expect(banner.textContent).toMatch(/phishing/);
+      52 |     });
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/tests/Message.banners.test.tsx:49:24)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        6.052 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.banners.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+FAIL src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx (242 MB heap size)
+  MailRecipientItemSingle block sender option in dropdown
+    ✕ should not be possible to block sender if sender is the user (48 ms)
+    ✕ should not be possible to block sender if sender is a secondary address of the user (14 ms)
+    ✕ should not be possible to block sender if sender is already blocked (11 ms)
+    ✕ should not be possible to block sender if item is a recipient and not a sender (12 ms)
+    ✕ should be possible to block sender (13 ms)
+    ✕ should be possible to block sender if already flagged as spam (11 ms)
+    ✕ should be possible to block sender if already flagged as inbox (12 ms)
+  MailRecipientItemSingle blocking a sender
+    ✕ should block a sender (10 ms)
+    ✕ should block a sender already in incoming defaults (14 ms)
+    ✕ should block a sender and apply do not ask (10 ms)
+    ✕ should block a sender and not open the modal (8 ms)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should not be possible to block sender if sender is the user
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-me@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about Me <me@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"me@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mMe[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;me@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should not be possible to block sender if sender is a secondary address of the user
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-me2@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about Me2 <me2@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"me2@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mMe2[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;me2@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should not be possible to block sender if sender is already blocked
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-alreadyBlocked@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about already blocked <alreadyBlocked@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"alreadyBlocked@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0malready blocked[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;alreadyBlocked@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should not be possible to block sender if item is a recipient and not a sender
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-recipient@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about recipient <recipient@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"recipient@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mrecipient[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should be possible to block sender
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-normalSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about normal sender <normalSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"normalSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mnormal sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;normalSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should be possible to block sender if already flagged as spam
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-spamSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about spam sender <spamSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"spamSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mspam sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;spamSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle block sender option in dropdown › should be possible to block sender if already flagged as inbox
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-inboxSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about inbox sender <inboxSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"inboxSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0minbox sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;inboxSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle blocking a sender › should block a sender
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-normalSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about normal sender <normalSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"normalSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mnormal sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;normalSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle blocking a sender › should block a sender already in incoming defaults
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-spamSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about spam sender <spamSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"spamSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mspam sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;spamSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle blocking a sender › should block a sender and apply do not ask
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-normalSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about normal sender <normalSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"normalSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mnormal sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;normalSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+  ● MailRecipientItemSingle blocking a sender › should block a sender and not open the modal
+
+    TestingLibraryElementError: Unable to find an element by: [data-testid="recipient:details-dropdown-normalSender@protonmail.com"]
+
+    Ignored nodes: comments, script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<span[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-label[39m=[32m"More details about normal sender <normalSender@protonmail.com>"[39m
+          [33mclass[39m=[32m"inline-flex flex-align-items-center flex-nowrap message-recipient-item max-w100 cursor-pointer"[39m
+          [33mdata-testid[39m=[32m"message-header:from"[39m
+          [33mrole[39m=[32m"button"[39m
+          [33mtabindex[39m=[32m"0"[39m
+          [33mtitle[39m=[32m"normalSender@protonmail.com"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex flex-align-items-center flex-nowrap max-w100"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex flex-item-fluid flex-nowrap relative message-recipient-item-label-address"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-block text-ellipsis max-w100"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-label"[39m
+                [36m>[39m
+                  [0mnormal sender[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"message-recipient-item-address ml0-25 color-primary"[39m
+                [36m>[39m
+                  [0m&lt;normalSender@protonmail.com&gt;[0m
+                [36m</span>[39m
+              [36m</span>[39m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</span>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notifications-container flex flex-column flex-align-items-center no-print"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+      55 | const openDropdown = async (container: RenderResult, sender: Recipient) => {
+      56 |     const { getByTestId } = container;
+    > 57 |     const recipientItem = await getByTestId(`recipient:details-dropdown-${sender.Address}`);
+         |                                 ^
+      58 |
+      59 |     fireEvent.click(recipientItem);
+      60 |
+
+      at Object.getElementError (../../node_modules/@testing-library/dom/dist/config.js:37:19)
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+      at ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+      at getByTestId (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:57:33)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:27:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:19:12
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:55:19)
+      at openDropdown (src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx:116:28)
+      at tryCatch (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:44:17)
+      at Generator.<anonymous> (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:125:22)
+      at Generator.next (../../node_modules/@babel/runtime/helpers/regeneratorRuntime.js:69:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:24)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       11 failed, 11 total
+Snapshots:   0 total
+Time:        6.886 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/recipients\/tests\/MailRecipientItemSingle.blockSender.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

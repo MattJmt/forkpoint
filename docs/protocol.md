@@ -245,3 +245,59 @@ medians.
   from the reported token counts at list price, not from a bill. One sample per model and
   condition is run first; samples 2 and 3 follow only if the subscription's rate limits allow,
   and the number of samples actually run is reported. Every record carries `transport: headless`.
+- 2026-12-05, after the freeze and before any held-out label: **run `l9_lb1long` is excluded from
+  held-out pairs, and its three pairs are redrawn.** The transplant check's controls flagged two
+  accuracy pairs; the cause is that this run's source folder holds no final patch for any task
+  (the dispatcher graded patch bytes it did not keep), so Forkpoint's file-state signals, the
+  model prompts and the transplant check all saw an empty patch for it. The run's traces and
+  recorded outcomes are intact, and a check of all 15 runs' recorded outcomes against their
+  dispatcher logs found no error. Replacements were drawn with `random.Random(26801)`, uniformly
+  among the task's runs with the required outcome and a non-empty final patch, excluding the
+  accuracy pair's failing run for the pilot pair: accuracy a4-t10 `l9_lb1long`→`w2_deep100`
+  (passing), accuracy a4-t20 `l9_lb1long`→`s3_nothink24_rep` (passing), pilot a4-t11
+  `l9_lb1long`→`s4_nothink32` (failing). The original draw is kept as
+  `data/heldout_draw_v1.csv`. Model answers and transplant results already computed for the two
+  replaced accuracy pairs are kept under `superseded/` and not scored. No label for the replaced
+  pairs had been written.
+- 2026-12-05, after the freeze, while the held-out labelling was in progress (labels 1–3 of 12
+  existed; no held-out answer or score was read before the 12th label): **model calls complete.**
+  Held-out:
+  12 accuracy pairs × 7 model–condition cells × 3 samples (252 records) plus the Opus B2 answer
+  for the 4 pilot pairs; development: 17 pairs × 7 cells × 1 sample (119 records). No call was
+  rate-limited and every answer parsed. Per record: effort `high` was set (`--effort high`), our
+  system prompt replaced Claude Code's (`--system-prompt`), and the answering model was verified
+  from the CLI's usage report. CLI version 2.1.281 for the first 45 held-out and 2 development
+  records, 2.1.337 for the rest: 2.1.281 refused `claude-fable-5-2` (23 attempts) and rejected
+  two B2 prompts as too long (2 attempts); those attempts are kept under
+  `results/baseline/failed_attempts/`, are not scored, and the same cells succeeded under 2.1.337.
+  The CLI makes two model turns per call (the answer, then the JSON-schema output), so the prompt
+  is billed twice, once as a cache write and once as a cache read; `cost_usd` charges every billed
+  input token at list price with no cache discount and is therefore an upper bound on the API
+  cost; the CLI's own estimate is kept as `cost_cli_usd`. The CLI's side call to a Haiku model
+  for the session title is recorded under `side_calls` and excluded from the cost. Scorer (an
+  analysis module, not part of the frozen method): the record filename pattern now accepts the
+  transport infix (`opus_B2_1.headless.json`), and the token column reports the billed input
+  (uncached input + cache write + cache read) instead of the uncached part alone. Development-set
+  scores with the model baselines were produced on 2026-12-05 (`results/score/a3/`).
+- 2026-12-06, 00:45: **held-out labels complete; held-out scored.** 12 blind labels, one per
+  accuracy pair, written 2026-12-05 22:13 to 2026-12-06 00:45 in the draw's order, by the one
+  labeller, with the step listings and `forkpoint show` only. One session (a4-t9, pair 5) ran
+  15.2 minutes: the session tool shows the elapsed time but does not stop the labeller at the cap,
+  a tooling gap. Per the cap rule it is scored as capped, time censored at 10 minutes; its label
+  stands as written, with the recorded confidence 2 rather than the cap rule's 1, since editing a
+  label row by hand is not allowed. No other session exceeded the cap. The held-out score was
+  run at 2026-12-06 00:47 with the ranking modules byte-identical to the `frozen` tag;
+  Forkpoint's answers for the 10 pairs shared with the first draw are identical to the ones
+  computed before any label existed (`results/superseded/score_a4_firstdraw/`). The poster's
+  headline figure shows the pre-registered methods only (Forkpoint, its priors and text-diff
+  variants, the seven model cells); the signal-group and strictness ablations are in
+  `results/figures/a4/top3_by_method.png` and `results/score/a4/summary.md`. The timing table's
+  "correct" column is tautological for the labelling sessions (their answer is the label) and is
+  reported only for pilot conditions.
+- 2026-12-06, after the held-out score: **`forkpoint diff` defaults to the frozen configuration.**
+  Until now the command used the proposal's prior weights unless `--config` was given (the scores
+  were always computed with the frozen `results/fit/config.json`, which `score` loads by itself).
+  The default is CLI wiring in `forkpoint/__main__.py`; the ranking modules are unchanged. The
+  poster's example answer is produced with the frozen configuration and saved under
+  `results/examples/`; the pair is the first held-out accuracy pair, in draw order, whose blind
+  label is in Forkpoint's top 3 (a rule fixed before looking at the outputs).

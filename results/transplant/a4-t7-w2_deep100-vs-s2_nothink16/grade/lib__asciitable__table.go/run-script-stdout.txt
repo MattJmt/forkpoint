@@ -1,0 +1,19 @@
+Running selected tests: TestFullTable TestTruncatedTable TestHeadlessTable
+{"Time":"2026-12-06T02:11:01.799603634Z","Action":"start","Package":"github.com/gravitational/teleport/lib/asciitable"}
+{"Time":"2026-12-06T02:11:01.807493832Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Output":"-test.shuffle 1796523061807337336\n"}
+{"Time":"2026-12-06T02:11:01.807558991Z","Action":"run","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestHeadlessTable"}
+{"Time":"2026-12-06T02:11:01.807563163Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestHeadlessTable","Output":"=== RUN   TestHeadlessTable\n"}
+{"Time":"2026-12-06T02:11:01.80766032Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestHeadlessTable","Output":"--- PASS: TestHeadlessTable (0.00s)\n"}
+{"Time":"2026-12-06T02:11:01.807669589Z","Action":"pass","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestHeadlessTable","Elapsed":0}
+{"Time":"2026-12-06T02:11:01.807681458Z","Action":"run","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestTruncatedTable"}
+{"Time":"2026-12-06T02:11:01.807683103Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestTruncatedTable","Output":"=== RUN   TestTruncatedTable\n"}
+{"Time":"2026-12-06T02:11:01.80786782Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestTruncatedTable","Output":"--- PASS: TestTruncatedTable (0.00s)\n"}
+{"Time":"2026-12-06T02:11:01.807878759Z","Action":"pass","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestTruncatedTable","Elapsed":0}
+{"Time":"2026-12-06T02:11:01.807895305Z","Action":"run","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestFullTable"}
+{"Time":"2026-12-06T02:11:01.807899214Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestFullTable","Output":"=== RUN   TestFullTable\n"}
+{"Time":"2026-12-06T02:11:01.807973751Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestFullTable","Output":"--- PASS: TestFullTable (0.00s)\n"}
+{"Time":"2026-12-06T02:11:01.807978187Z","Action":"pass","Package":"github.com/gravitational/teleport/lib/asciitable","Test":"TestFullTable","Elapsed":0}
+{"Time":"2026-12-06T02:11:01.807996585Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Output":"PASS\n"}
+{"Time":"2026-12-06T02:11:01.808799188Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Output":"coverage: 98.3% of statements\n"}
+{"Time":"2026-12-06T02:11:02.812014536Z","Action":"output","Package":"github.com/gravitational/teleport/lib/asciitable","Output":"ok  \tgithub.com/gravitational/teleport/lib/asciitable\t1.012s\tcoverage: 98.3% of statements\n"}
+{"Time":"2026-12-06T02:11:02.812067945Z","Action":"pass","Package":"github.com/gravitational/teleport/lib/asciitable","Elapsed":1.012}

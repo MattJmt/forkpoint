@@ -1,0 +1,83 @@
+{
+ "pair": "a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep",
+ "suite": "a4",
+ "task": 18,
+ "instance": "instance_protonmail__webclients-c6f65d205c401350a226bb005f42fac1754b0b5b",
+ "pass_run": "t2_nothink80_d29",
+ "fail_run": "s3_nothink24_rep",
+ "created_at": "2026-12-05T21:31:35-05:00",
+ "repo_rev": "13ce65c",
+ "files": {
+  "applications/mail/src/app/components/attachment/AttachmentList.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__attachment__AttachmentList.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__eo__message__tests__ViewEOMessage.attachments.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__eo__reply__tests__EOReply.attachments.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/MessageView.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__MessageView.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__extras__ExtraSpamScore.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__recipients__RecipientItemLayout.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__recipients__RecipientItemSingle.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__recipients__tests__MailRecipientItemSingle.blockSender.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__recipients__tests__MailRecipientItemSingle.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/tests/Message.attachments.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__tests__Message.attachments.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "applications/mail/src/app/components/message/tests/Message.banners.test.tsx": {
+   "kind": "pass_only",
+   "patch": "applications__mail__src__app__components__message__tests__Message.banners.test.tsx.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

@@ -1,0 +1,28 @@
+@@a3-apply-log-begin@@
+Checking patch lib/ansible/plugins/connection/ssh.py...
+Applied patch lib/ansible/plugins/connection/ssh.py cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M lib/ansible/plugins/connection/ssh.py
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch test/integration/targets/connection_windows_ssh/runme.sh...
+Checking patch test/units/plugins/connection/test_ssh.py...
+Applied patch test/integration/targets/connection_windows_ssh/runme.sh cleanly.
+Applied patch test/units/plugins/connection/test_ssh.py cleanly.
+Required tests: 0
+Passed tests: 16
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 18
+Passed tests: 16
+Required tests that passed: 16
+
+RESULT: FAILED
+Missing tests: ['test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_fetch_file', 'test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_put_file']

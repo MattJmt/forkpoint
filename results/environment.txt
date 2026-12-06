@@ -1,0 +1,38 @@
+date: 2026-12-06T00:56:41-05:00
+git: 13ce65c +dirty
+frozen tag: 13ce65c
+python: Python 3.13.5
+os: Linux 7.0.0-44-generic x86_64 GNU/Linux
+distro: Ubuntu 24.04.4 LTS
+cpu: Intel(R) Core(TM) Ultra 9 185H x22
+ram: 62.2 GB
+docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+venv: Python 3.13.5
+pip freeze:
+  annotated-types==0.8.0
+  anthropic==2.17.0
+  anyio==4.16.0
+  contourpy==1.4.0
+  cycler==0.12.1
+  docstring_parser==0.18.0
+  fonttools==4.69.1
+  h11==0.16.0
+  httpcore2==2.18.0
+  httpx2==2.18.0
+  idna==3.21
+  jiter==0.19.0
+  kiwisolver==1.5.1
+  matplotlib==3.11.2
+  numpy==2.5.5
+  opentelemetry-api==1.46.1
+  packaging==26.4
+  pillow==13.0.0
+  pydantic==2.14.4
+  pydantic_core==2.50.5
+  pyparsing==3.3.3
+  python-dateutil==4.0.0
+  sniffio==1.3.1
+  truststore==0.10.5
+  typing-inspection==0.4.5
+  typing_extensions==4.16.0
+  tzdata==2026.6

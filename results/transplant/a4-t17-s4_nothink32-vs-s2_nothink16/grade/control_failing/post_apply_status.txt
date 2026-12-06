@@ -1,0 +1,6 @@
+ M applications/mail/src/app/helpers/calendar/invite.ts
+ M packages/shared/lib/calendar/integration/invite.ts
+ M packages/shared/lib/calendar/recurring.ts
+ M packages/shared/lib/calendar/rrule.ts
+?? packages/shared/lib/calendar/mailIntegration/
+?? packages/shared/lib/calendar/recurrence/

@@ -1,0 +1,3 @@
+Checking patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx...
+Applied patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx cleanly.
+apply_rc=0

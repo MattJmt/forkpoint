@@ -9,17 +9,17 @@ task,instance,role,pair,fail_run,pass_run,seed,drawn_at
 7,instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d,pilot,a4-t7-s1_nothink-vs-s4_nothink32,s4_nothink32,s1_nothink,2680,2026-12-05T19:27:13-05:00
 9,instance_future-architect__vuls-83bcca6e669ba2e4102f26c4a2b52f78c7861f1a,accuracy,a4-t9-r2_lb8-vs-w2_deep100,w2_deep100,r2_lb8,2680,2026-12-05T19:27:13-05:00
 9,instance_future-architect__vuls-83bcca6e669ba2e4102f26c4a2b52f78c7861f1a,pilot,a4-t9-r2_lb8-vs-e1_earlystop,e1_earlystop,r2_lb8,2680,2026-12-05T19:27:13-05:00
-10,instance_future-architect__vuls-030b2e03525d68d74cb749959aac2d7f3fc0effa,accuracy,a4-t10-l9_lb1long-vs-b2_sprint,b2_sprint,l9_lb1long,2680,2026-12-05T19:27:13-05:00
+10,instance_future-architect__vuls-030b2e03525d68d74cb749959aac2d7f3fc0effa,accuracy,a4-t10-w2_deep100-vs-b2_sprint,b2_sprint,w2_deep100,2680;redraw 26801,2026-12-05T22:02:32-05:00
 10,instance_future-architect__vuls-030b2e03525d68d74cb749959aac2d7f3fc0effa,pilot,a4-t10-w2_deep100-vs-e1_earlystop,e1_earlystop,w2_deep100,2680,2026-12-05T19:27:13-05:00
 11,instance_future-architect__vuls-ad2edbb8448e2c41a097f1c0b52696c0f6c5924d,accuracy,a4-t11-s1_nothink-vs-b1_fast,b1_fast,s1_nothink,2680,2026-12-05T19:27:13-05:00
-11,instance_future-architect__vuls-ad2edbb8448e2c41a097f1c0b52696c0f6c5924d,pilot,a4-t11-s1_nothink-vs-l9_lb1long,l9_lb1long,s1_nothink,2680,2026-12-05T19:27:13-05:00
+11,instance_future-architect__vuls-ad2edbb8448e2c41a097f1c0b52696c0f6c5924d,pilot,a4-t11-s1_nothink-vs-s4_nothink32,s4_nothink32,s1_nothink,2680;redraw 26801,2026-12-05T22:02:32-05:00
 14,instance_qutebrowser__qutebrowser-f631cd4422744160d9dcf7a0455da532ce973315-v35616345bb8052ea303186706cec663146f0f184,accuracy,a4-t14-t2_nothink80_d29-vs-b2_sprint,b2_sprint,t2_nothink80_d29,2680,2026-12-05T19:27:13-05:00
 14,instance_qutebrowser__qutebrowser-f631cd4422744160d9dcf7a0455da532ce973315-v35616345bb8052ea303186706cec663146f0f184,pilot,a4-t14-t2_nothink80_d29-vs-r1_thinkretry,r1_thinkretry,t2_nothink80_d29,2680,2026-12-05T19:27:13-05:00
 17,instance_protonmail__webclients-caf10ba9ab2677761c88522d1ba8ad025779c492,accuracy,a4-t17-s4_nothink32-vs-s2_nothink16,s2_nothink16,s4_nothink32,2680,2026-12-05T19:27:13-05:00
 17,instance_protonmail__webclients-caf10ba9ab2677761c88522d1ba8ad025779c492,pilot,a4-t17-t2_nothink80_d29-vs-e1_earlystop,e1_earlystop,t2_nothink80_d29,2680,2026-12-05T19:27:13-05:00
 18,instance_protonmail__webclients-c6f65d205c401350a226bb005f42fac1754b0b5b,accuracy,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,s3_nothink24_rep,t2_nothink80_d29,2680,2026-12-05T19:27:13-05:00
 18,instance_protonmail__webclients-c6f65d205c401350a226bb005f42fac1754b0b5b,pilot,a4-t18-w2_deep100-vs-b2_sprint,b2_sprint,w2_deep100,2680,2026-12-05T19:27:13-05:00
-20,instance_ansible__ansible-935528e22e5283ee3f63a8772830d3d01f55ed8c-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5,accuracy,a4-t20-l9_lb1long-vs-s1_nothink,s1_nothink,l9_lb1long,2680,2026-12-05T19:27:13-05:00
+20,instance_ansible__ansible-935528e22e5283ee3f63a8772830d3d01f55ed8c-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5,accuracy,a4-t20-s3_nothink24_rep-vs-s1_nothink,s1_nothink,s3_nothink24_rep,2680;redraw 26801,2026-12-05T22:02:32-05:00
 20,instance_ansible__ansible-935528e22e5283ee3f63a8772830d3d01f55ed8c-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5,pilot,a4-t20-t1_think80_ref-vs-r2_lb8,r2_lb8,t1_think80_ref,2680,2026-12-05T19:27:13-05:00
 21,instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59,accuracy,a4-t21-b1_fast-vs-w2_deep100,w2_deep100,b1_fast,2680,2026-12-05T19:27:13-05:00
 21,instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59,pilot,a4-t21-b1_fast-vs-r2_lb8,r2_lb8,b1_fast,2680,2026-12-05T19:27:13-05:00

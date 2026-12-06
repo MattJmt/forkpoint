@@ -1,0 +1,40 @@
+@@a3-apply-log-begin@@
+Checking patch models/packages.go...
+Checking patch models/scanresults.go...
+Checking patch scan/debian.go...
+Checking patch scan/redhatbase.go...
+Checking patch report/util.go...
+Applied patch models/packages.go cleanly.
+Applied patch models/scanresults.go cleanly.
+Applied patch scan/debian.go cleanly.
+Applied patch scan/redhatbase.go cleanly.
+Applied patch report/util.go cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M models/packages.go
+ M models/scanresults.go
+ M report/util.go
+ M scan/debian.go
+ M scan/redhatbase.go
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch models/packages_test.go...
+Checking patch scan/base_test.go...
+Applied patch models/packages_test.go cleanly.
+Applied patch scan/base_test.go cleanly.
+Required tests: 0
+Passed tests: 4
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 29
+Passed tests: 4
+Required tests that passed: 4
+
+RESULT: FAILED
+Missing tests: ['Test_base_parseListenPorts', 'Test_base_parseListenPorts/asterisk', 'Test_base_parseListenPorts/empty', 'Test_base_parseListenPorts/ipv6_loopback', 'Test_base_parseListenPorts/normal', 'Test_detectScanDest', 'Test_detectScanDest/asterisk', 'Test_detectScanDest/dup-addr', 'Test_detectScanDest/empty', 'Test_detectScanDest/multi-addr', 'Test_detectScanDest/single-addr', 'Test_matchListenPorts', 'Test_matchListenPorts/asterisk_match', 'Test_matchListenPorts/no_match_address', 'Test_matchListenPorts/no_match_port', 'Test_matchListenPorts/open_empty', 'Test_matchListenPorts/port_empty', 'Test_matchListenPorts/single_match', 'Test_updatePortStatus', 'Test_updatePortStatus/nil_affected_procs', 'Test_updatePortStatus/nil_listen_ports', 'Test_updatePortStatus/update_match_asterisk', 'Test_updatePortStatus/update_match_multi_address', 'Test_updatePortStatus/update_match_single_address', 'Test_updatePortStatus/update_multi_packages']

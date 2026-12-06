@@ -1,0 +1,463 @@
+diff --git a/examples/bench/example.go b/examples/bench/example.go
+new file mode 100644
+index 00000000..8ebafa37
+--- /dev/null
++++ b/examples/bench/example.go
+@@ -0,0 +1,51 @@
++/*
++Copyright 2017 Gravitational, Inc.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++// Package main provides an example program that runs a linear benchmark
++// against a host and prints the result of each generated benchmark.
++package main
++
++import (
++	"fmt"
++
++	"github.com/gravitational/teleport/lib/benchmark"
++)
++
++func main() {
++	// Create a linear benchmark generator
++	lg := &benchmark.Linear{
++		LowerBound:          100,
++		UpperBound:          500,
++		Step:                100,
++		MinimumMeasurements: 10,
++		MinimumWindow:       0,
++		Threads:             4,
++	}
++
++	// Initialize the config with command and interactive settings
++	lg.InitConfig([]string{"echo", "hello"}, false)
++
++	// Generate and run benchmarks for each rate in the linear progression
++	for {
++		cfg := lg.GetBenchmark()
++		if cfg == nil {
++			break
++		}
++		fmt.Printf("Running benchmark at rate: %d requests/sec\n", cfg.Rate)
++		// In a real scenario, we would run the benchmark here:
++		// Run(ctx, client, cfg, host, login, proxy)
++	}
++}
+diff --git a/lib/benchmark/benchmark.go b/lib/benchmark/benchmark.go
+new file mode 100644
+index 00000000..b1634655
+--- /dev/null
++++ b/lib/benchmark/benchmark.go
+@@ -0,0 +1,294 @@
++/*
++Copyright 2017 Gravitational, Inc.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++// Package benchmark provides tools to run progressive or independent
++// benchmarks against teleport services.
++package benchmark
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/HdrHistogram/hdrhistogram-go"
++	"github.com/gravitational/teleport/lib/client"
++	"github.com/gravitational/trace"
++)
++
++// Config specifies benchmark requests to run including threads, rate,
++// command, and duration settings.
++type Config struct {
++	// Threads is the amount of concurrent execution threads to run
++	Threads int
++	// Rate is requests per second origination rate
++	Rate int
++	// Command is a command to run
++	Command []string
++	// Interactive turns on interactive sessions
++	Interactive bool
++	// MinimumWindow is the minimum measurement window
++	MinimumWindow time.Duration
++	// MinimumMeasurements is the minimum number of measurements to take
++	MinimumMeasurements int
++}
++
++// Result contains the result of a benchmark including requests originated,
++// failed, histogram, and duration.
++type Result struct {
++	// RequestsOriginated is the amount of requests originated
++	RequestsOriginated int
++	// RequestsFailed is the amount of requests failed
++	RequestsFailed int
++	// Histogram is a duration histogram
++	Histogram *hdrhistogram.Histogram
++	// LastError contains the last recorded error
++	LastError error
++}
++
++// Benchmark connects to remote server and executes requests in parallel
++// according to benchmark spec. It returns benchmark result when completed.
++// This is a blocking function that can be cancelled via context argument.
++func (c *Config) Benchmark(ctx context.Context, tc *client.TeleportClient) (Result, error) {
++	// Create SSH client and set up streams to hide output
++	tc.Stdout = nil
++	tc.Stderr = nil
++	tc.Stdin = nil
++
++	ctx, cancel := context.WithTimeout(ctx, c.MinimumWindow)
++	defer cancel()
++
++	requestC := make(chan *benchMeasure)
++	responseC := make(chan *benchMeasure, c.Threads)
++
++	// Create goroutines for concurrency
++	for i := 0; i < c.Threads; i++ {
++		thread := &benchmarkThread{
++			id:          i,
++			ctx:         ctx,
++			client:      tc,
++			command:     c.Command,
++			interactive: c.Interactive,
++			receiveC:    requestC,
++			sendC:       responseC,
++		}
++		go thread.run()
++	}
++
++	// Producer goroutine
++	go func() {
++		interval := time.Duration(float64(1) / float64(c.Rate) * float64(time.Second))
++		ticker := time.NewTicker(interval)
++		defer ticker.Stop()
++		for {
++			select {
++			case <-ticker.C:
++				measure := &benchMeasure{
++					Start: time.Now(),
++				}
++				select {
++				case requestC <- measure:
++				case <-ctx.Done():
++					return
++				}
++			case <-ctx.Done():
++				return
++			}
++		}
++	}()
++
++	// Create the histogram (from 1ms to 60000ms with 3 digits precision)
++	result := Result{
++		Histogram: hdrhistogram.New(1, 60000, 3),
++	}
++
++	var doneThreads int
++	var timeoutC <-chan time.Time
++	doneC := ctx.Done()
++	for {
++		select {
++		case <-timeoutC:
++			result.LastError = trace.BadParameter("several requests hang: timeout waiting for %v threads to finish", c.Threads-doneThreads)
++			return result, nil
++		case <-doneC:
++			doneC = nil
++			// Give a couple of seconds to wrap up the goroutines
++			waitTime := time.Duration(result.Histogram.Max()) * time.Millisecond
++			// going to wait latency + buffer to give requests in flight to wrap up
++			waitTime = time.Duration(1.2 * float64(waitTime))
++			timeoutC = time.After(waitTime)
++		case measure := <-responseC:
++			if measure.ThreadCompleted {
++				doneThreads++
++				if doneThreads == c.Threads {
++					return result, nil
++				}
++			} else {
++				if measure.Error != nil {
++					result.RequestsFailed++
++					result.LastError = measure.Error
++				}
++				result.RequestsOriginated++
++				result.Histogram.RecordValue(int64(measure.End.Sub(measure.Start) / time.Millisecond))
++			}
++		}
++	}
++}
++
++type benchMeasure struct {
++	Start           time.Time
++	End             time.Time
++	ThreadCompleted bool
++	ThreadID        int
++	Error           error
++}
++
++type benchmarkThread struct {
++	id          int
++	ctx         context.Context
++	client      *client.TeleportClient
++	command     []string
++	interactive bool
++	receiveC    chan *benchMeasure
++	sendC       chan *benchMeasure
++}
++
++func (b *benchmarkThread) execute(measure *benchMeasure) {
++	if !b.interactive {
++		measure.Error = b.client.SSH(context.TODO(), nil, false)
++		measure.End = time.Now()
++		b.sendMeasure(measure)
++		return
++	}
++	teleportClient, err := client.NewClient(&b.client.Config)
++	if err != nil {
++		measure.Error = err
++		measure.End = time.Now()
++		b.sendMeasure(measure)
++		return
++	}
++	out := &bytes.Buffer{}
++	teleportClient.Stdout = out
++	teleportClient.Stderr = out
++	if teleportClient.Stdin == nil {
++		teleportClient.Stdin = &bytes.Buffer{}
++	}
++
++	done := make(chan bool)
++	go func() {
++		measure.Error = b.client.SSH(b.ctx, nil, false)
++		measure.End = time.Now()
++		b.sendMeasure(measure)
++		close(done)
++	}()
++	<-done
++}
++
++func (b *benchmarkThread) sendMeasure(measure *benchMeasure) {
++	measure.ThreadID = b.id
++	select {
++	case b.sendC <- measure:
++	default:
++	}
++}
++
++func (b *benchmarkThread) run() {
++	defer func() {
++		if r := recover(); r != nil {
++			b.sendMeasure(&benchMeasure{ThreadCompleted: true})
++		}
++	}()
++
++	for {
++		select {
++		case measure := <-b.receiveC:
++			b.execute(measure)
++		case <-b.ctx.Done():
++			b.sendMeasure(&benchMeasure{
++				ThreadCompleted: true,
++			})
++			return
++		}
++	}
++}
++
++// Run runs the benchmarks with the given generator and connection parameters.
++func Run(ctx context.Context, lg *Linear, cmd string, host string, login string, proxy string) ([]Result, error) {
++	lg.Config().Command = []string{cmd}
++
++	var results []Result
++	for {
++		cfg := lg.GetBenchmark()
++		if cfg == nil {
++			break
++		}
++
++		tc, err := client.NewClient(&client.Config{
++			Username:     login,
++			HostLogin:    login,
++			WebProxyAddr: proxy,
++		})
++		if err != nil {
++			return results, trace.Wrap(err)
++		}
++
++		result, err := cfg.Benchmark(ctx, tc)
++		if err != nil {
++			return results, trace.Wrap(err)
++		}
++		results = append(results, result)
++	}
++
++	return results, nil
++}
++
++// ExportLatencyProfile exports the latency profile and returns the path as a string.
++func ExportLatencyProfile(path string, h *hdrhistogram.Histogram, ticks int32, valueScale float64) (string, error) {
++	timeStamp := time.Now().Format("2006-01-02_15:04:05")
++	suffix := fmt.Sprintf("latency_profile_%s.txt", timeStamp)
++
++	if path != "." {
++		if _, err := os.Stat(path); err != nil {
++			if os.IsNotExist(err) {
++				if err = os.MkdirAll(path, 0700); err != nil {
++					return "", err
++				}
++			} else {
++				return "", err
++			}
++		}
++	}
++
++	fullPath := filepath.Join(path, suffix)
++
++	fo, err := os.Create(fullPath)
++	if err != nil {
++		return "", err
++	}
++
++	if _, err := h.PercentilesPrint(fo, ticks, valueScale); err != nil {
++		fo.Close()
++		return "", err
++	}
++
++	if err := fo.Close(); err != nil {
++		return "", err
++	}
++
++	return fullPath, nil
++}
+diff --git a/lib/benchmark/linear.go b/lib/benchmark/linear.go
+new file mode 100644
+index 00000000..9029a1e9
+--- /dev/null
++++ b/lib/benchmark/linear.go
+@@ -0,0 +1,100 @@
++/*
++Copyright 2017 Gravitational, Inc.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++package benchmark
++
++import (
++	"time"
++
++	"github.com/gravitational/trace"
++)
++
++// Linear is a linear benchmark generator with configurable bounds, step, and
++// measurement settings.
++type Linear struct {
++	// LowerBound is the starting request rate for benchmarks
++	LowerBound int
++	// UpperBound is the maximum request rate for benchmarks
++	UpperBound int
++	// Step is the increment between successive rates
++	Step int
++	// MinimumMeasurements is the minimum number of measurements to collect
++	MinimumMeasurements int
++	// MinimumWindow is the minimum test duration
++	MinimumWindow time.Duration
++	// Threads is the number of concurrent threads
++	Threads int
++	// config holds the initial settings that seed each configuration
++	config *Config
++	// currentRPS tracks the current rate progression
++	currentRPS int
++}
++
++// InitConfig initializes the linear benchmark generator with the given configuration.
++// It seeds the config from the current exported field values.
++func (lg *Linear) InitConfig(cmd []string, interactive bool) {
++	lg.config = &Config{
++		Threads:             lg.Threads,
++		Rate:                0,
++		Command:             cmd,
++		Interactive:         interactive,
++		MinimumWindow:       lg.MinimumWindow,
++		MinimumMeasurements: lg.MinimumMeasurements,
++	}
++}
++
++// GetBenchmark returns the next benchmark configuration in the linear sequence,
++// or nil when exceeding UpperBound.
++func (lg *Linear) GetBenchmark() *Config {
++	if lg.config == nil {
++		return nil
++	}
++	// If this is the first call, start from LowerBound
++	if lg.currentRPS == 0 {
++		lg.currentRPS = lg.LowerBound
++	}
++
++	rate := lg.currentRPS
++
++	// Check if the next rate would strictly exceed UpperBound
++	if rate+lg.Step > lg.UpperBound {
++		return nil
++	}
++
++	// Advance for the next call
++	lg.currentRPS = rate + lg.Step
++
++	// Return a new Config with the current rate, copying initial settings
++	return &Config{
++		Threads:             lg.config.Threads,
++		Rate:                rate,
++		Command:             lg.config.Command,
++		Interactive:         lg.config.Interactive,
++		MinimumWindow:       lg.config.MinimumWindow,
++		MinimumMeasurements: lg.config.MinimumMeasurements,
++	}
++}
++
++// validateConfig is a package-level function that validates a Linear generator.
++func validateConfig(lg *Linear) error {
++	if lg.LowerBound > lg.UpperBound {
++		return trace.BadParameter("LowerBound (%d) is greater than UpperBound (%d)", lg.LowerBound, lg.UpperBound)
++	}
++	if lg.MinimumMeasurements == 0 {
++		return trace.BadParameter("MinimumMeasurements must be greater than 0")
++	}
++	return nil
++}

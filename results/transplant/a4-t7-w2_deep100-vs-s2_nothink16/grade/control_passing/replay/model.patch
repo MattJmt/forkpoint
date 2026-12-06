@@ -1,0 +1,139 @@
+diff --git a/lib/asciitable/table.go b/lib/asciitable/table.go
+index 94b5e9ced..9d84c8366 100644
+--- a/lib/asciitable/table.go
++++ b/lib/asciitable/table.go
+@@ -25,17 +25,30 @@ import (
+ 	"text/tabwriter"
+ )
+ 
+-// column represents a column in the table. Contains the maximum width of the
+-// column as well as the title.
+-type column struct {
+-	width int
+-	title string
++// Column is a public column descriptor exposing Title, MaxCellLength, and
++// FootnoteLabel, defining the column title, an optional cell-length limit,
++// and a marker appended to truncated cells.
++type Column struct {
++	Title         string
++	MaxCellLength int
++	FootnoteLabel string
+ }
+ 
+ // Table holds tabular values in a rows and columns format.
+ type Table struct {
+-	columns []column
+-	rows    [][]string
++	columns       []column
++	rows          [][]string
++	footnotes     map[string]string
++	usedFootnotes map[string]bool
++}
++
++// column represents a column in the table. Contains the maximum width of the
++// column as well as the title.
++type column struct {
++	width         int
++	title         string
++	maxCellLength int
++	footnoteLabel string
+ }
+ 
+ // MakeTable creates a new instance of the table with given column names.
+@@ -48,25 +61,61 @@ func MakeTable(headers []string) Table {
+ 	return t
+ }
+ 
+-// MakeTable creates a new instance of the table without any column names.
++// MakeHeadlessTable creates a new instance of the table without any column names.
+ // The number of columns is required.
+ func MakeHeadlessTable(columnCount int) Table {
+ 	return Table{
+-		columns: make([]column, columnCount),
+-		rows:    make([][]string, 0),
++		columns:       make([]column, columnCount),
++		rows:          make([][]string, 0),
++		footnotes:     make(map[string]string),
++		usedFootnotes: make(map[string]bool),
+ 	}
+ }
+ 
++// AddColumn appends a configured column to the table.
++func (t *Table) AddColumn(c Column) {
++	t.columns = append(t.columns, column{
++		width:         0,
++		title:         c.Title,
++		maxCellLength: c.MaxCellLength,
++		footnoteLabel: c.FootnoteLabel,
++	})
++}
++
++// AddFootnote associates explanatory text with a footnote label that is
++// displayed when truncated cells reference that label.
++func (t *Table) AddFootnote(label string, note string) {
++	t.footnotes[label] = note
++}
++
+ // AddRow adds a row of cells to the table.
+ func (t *Table) AddRow(row []string) {
+ 	limit := min(len(row), len(t.columns))
+ 	for i := 0; i < limit; i++ {
+-		cellWidth := len(row[i])
++		renderedCell := t.renderCell(row[i], i)
++		cellWidth := len(renderedCell)
+ 		t.columns[i].width = max(cellWidth, t.columns[i].width)
+ 	}
+ 	t.rows = append(t.rows, row[:limit])
+ }
+ 
++// renderCell renders a cell value, applying truncation if the column has a
++// positive MaxCellLength.
++func (t *Table) renderCell(value string, colIdx int) string {
++	col := t.columns[colIdx]
++	if col.maxCellLength <= 0 || len(value) <= col.maxCellLength {
++		return value
++	}
++	// Truncate the cell
++	shortened := value[:col.maxCellLength] + "..."
++	if col.footnoteLabel != "" {
++		shortened += " " + col.footnoteLabel
++	}
++	// Mark the footnote as used
++	t.usedFootnotes[col.footnoteLabel] = true
++	return shortened
++}
++
+ // AsBuffer returns a *bytes.Buffer with the printed output of the table.
+ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	var buffer bytes.Buffer
+@@ -90,13 +139,28 @@ func (t *Table) AsBuffer() *bytes.Buffer {
+ 	// Body.
+ 	for _, row := range t.rows {
+ 		var rowi []interface{}
+-		for _, cell := range row {
+-			rowi = append(rowi, cell)
++		for i, cell := range row {
++			rowi = append(rowi, t.renderCell(cell, i))
+ 		}
+ 		fmt.Fprintf(writer, template+"\n", rowi...)
+ 	}
+ 
+ 	writer.Flush()
++
++	// Footnotes section.
++	if len(t.usedFootnotes) > 0 {
++		buffer.WriteString("\n")
++		// Collect used labels in order of their column definition
++		seen := make(map[string]bool)
++		for _, col := range t.columns {
++			if col.footnoteLabel != "" && t.usedFootnotes[col.footnoteLabel] && !seen[col.footnoteLabel] {
++				seen[col.footnoteLabel] = true
++				note := t.footnotes[col.footnoteLabel]
++				buffer.WriteString(fmt.Sprintf("%s %s\n", col.footnoteLabel, note))
++			}
++		}
++	}
++
+ 	return &buffer
+ }
+ 

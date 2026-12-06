@@ -1,0 +1,294 @@
+{
+ "pair": "a4-t21-b1_fast-vs-w2_deep100",
+ "suite": "a4",
+ "task": 21,
+ "pass_run": "b1_fast",
+ "fail_run": "w2_deep100",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 3,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:07:02-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "22cf510bfc531862",
+ "n_fail": 83,
+ "n_pass": 86,
+ "wall_s": 17.1,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 3538,
+ "cache_creation_tokens": 1010,
+ "cache_read_tokens": 19117,
+ "cost_usd": 0.003782,
+ "cost_cli_usd": 0.00421317,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 53,
+    "cause": "incomplete fix",
+    "reason": "This is the last edit to manager.py, and the run never wires galaxy.py to the new load_galaxy_server_defs or applies the timeout fallback. The passing run edits galaxy.py for this, so the per-server timeout still resolves to None and the test_timeout_server_config case keeps failing."
+   },
+   {
+    "step": 56,
+    "cause": "tests misread or not run",
+    "reason": "The test run shows test_timeout_server_config failing with None == 60, which is the signal that galaxy.py resolution is still broken. The run does not act on it and moves on to scratch scripts and then declares done."
+   },
+   {
+    "step": 48,
+    "cause": "wrong fix",
+    "reason": "The edit hardcodes timeout default 60 in GALAXY_SERVER_ADDITIONAL instead of deriving it from GALAXY_SERVER_TIMEOUT, and sets api_version choices to [2, 3] without None. Both deviate from the spec and leave the timeout behaviour unresolved."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 18461,
+  "stop_reason": "tool_use",
+  "session_id": "17c26ca4-b546-47c7-aaf7-7f9405e5134a",
+  "total_cost_usd": 0.00421317,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1010,
+   "cache_read_input_tokens": 19117,
+   "output_tokens": 3538,
+   "output_tokens_details": {
+    "thinking_tokens": 3139
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1010,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3538,
+     "cache_read_input_tokens": 19117,
+     "cache_creation_input_tokens": 1010,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1010
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 18640,
+    "outputTokens": 3912,
+    "cacheReadInputTokens": 19117,
+    "cacheCreationInputTokens": 1010,
+    "webSearchRequests": 0,
+    "costUSD": 0.00421317,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3494,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 1010,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":53,\"cause\":\"incomplete fix\",\"reason\":\"This is the last edit to manager.py, and the run never wires galaxy.py to the new load_galaxy_server_defs or applies the timeout fallback. The passing run edits galaxy.py for this, so the per-server timeout still resolves to None and the test_timeout_server_config case keeps failing.\"},{\"step\":56,\"cause\":\"tests misread or not run\",\"reason\":\"The test run shows test_timeout_server_config failing with None == 60, which is the signal that galaxy.py resolution is still broken. The run does not act on it and moves on to scratch scripts and then declares done.\"},{\"step\":48,\"cause\":\"wrong fix\",\"reason\":\"The edit hardcodes timeout default 60 in GALAXY_SERVER_ADDITIONAL instead of deriving it from GALAXY_SERVER_TIMEOUT, and sets api_version choices to [2, 3] without None. Both deviate from the spec and leave the timeout behaviour unresolved.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 53,
+     "cause": "incomplete fix",
+     "reason": "This is the last edit to manager.py, and the run never wires galaxy.py to the new load_galaxy_server_defs or applies the timeout fallback. The passing run edits galaxy.py for this, so the per-server timeout still resolves to None and the test_timeout_server_config case keeps failing."
+    },
+    {
+     "step": 56,
+     "cause": "tests misread or not run",
+     "reason": "The test run shows test_timeout_server_config failing with None == 60, which is the signal that galaxy.py resolution is still broken. The run does not act on it and moves on to scratch scripts and then declares done."
+    },
+    {
+     "step": 48,
+     "cause": "wrong fix",
+     "reason": "The edit hardcodes timeout default 60 in GALAXY_SERVER_ADDITIONAL instead of deriving it from GALAXY_SERVER_TIMEOUT, and sets api_version choices to [2, 3] without None. Both deviate from the spec and leave the timeout behaviour unresolved."
+    }
+   ]
+  },
+  "ttft_ms": 15232,
+  "type": "result",
+  "duration_ms": 16668,
+  "uuid": "9dd0d6a7-2393-422e-8a7c-3b119cff6273",
+  "ttft_stream_ms": 935,
+  "time_to_request_ms": 74,
+  "time_to_request_phases_ms": {
+   "other": 3,
+   "system_prompt": 19,
+   "resume_other": 1,
+   "process_user_input": 2,
+   "input_attachments": 9,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 2,
+   "engine_pickup": 0,
+   "loop_entry": 5,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 2,
+   "request_announcements": 3,
+   "query_setup": 0,
+   "model_gates": 5,
+   "tool_schema_build": 10,
+   "message_normalization": 1,
+   "client_creation": 2,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 12,
+  "time_to_request_cpu_ms": 129,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 5,
+   "cpu_ms": 18,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 5,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 6,
+   "placement_ms": 3,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 935,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 18640,
+  "outputTokens": 3912,
+  "cacheReadInputTokens": 19117,
+  "cacheCreationInputTokens": 1010,
+  "webSearchRequests": 0,
+  "costUSD": 0.00421317,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 3494,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 1010,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 18461,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 17.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

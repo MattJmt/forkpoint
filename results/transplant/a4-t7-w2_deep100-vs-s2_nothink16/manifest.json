@@ -1,0 +1,23 @@
+{
+ "pair": "a4-t7-w2_deep100-vs-s2_nothink16",
+ "suite": "a4",
+ "task": 7,
+ "instance": "instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+ "pass_run": "w2_deep100",
+ "fail_run": "s2_nothink16",
+ "created_at": "2026-12-05T21:10:28-05:00",
+ "repo_rev": "13ce65c",
+ "files": {
+  "lib/asciitable/table.go": {
+   "kind": "both_differ",
+   "patch": "lib__asciitable__table.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

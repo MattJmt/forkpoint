@@ -1,0 +1,16 @@
+{
+  "tests": [
+    {
+      "name": "TestGetBenchmark",
+      "status": "FAILED"
+    },
+    {
+      "name": "TestGetBenchmarkNotEvenMultiple",
+      "status": "FAILED"
+    },
+    {
+      "name": "TestValidateConfig",
+      "status": "PASSED"
+    }
+  ]
+}

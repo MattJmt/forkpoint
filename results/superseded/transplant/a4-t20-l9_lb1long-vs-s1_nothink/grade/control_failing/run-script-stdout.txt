@@ -1,0 +1,253 @@
+Running selected tests: test/units/plugins/connection/test_ssh.py
+Running unit test: test/units/plugins/connection/test_ssh.py
+Run command: /usr/bin/python /app/test/lib/ansible_test/_data/yamlcheck.py
+Unit test with Python 3.9
+Injecting "/tmp/python-1prepgql-ansible/python" as a execv wrapper for the "/usr/bin/python" interpreter.
+Run command: pytest --boxed -r a -n 4 --color no -p no:cacheprovider -c /app/test/lib/ansible_test/_data/pytest.ini --junit-xml /app/test/results/junit/python3.9-units.xml --durations=25 --strict-markers -v test/units/plugins/connection/test_ssh.py
+============================= test session starts ==============================
+platform linux -- Python 3.9.5, pytest-6.2.2, py-1.10.0, pluggy-0.13.1 -- /usr/bin/python
+rootdir: /app/test/units/plugins/connection, configfile: ../../../lib/ansible_test/_data/pytest.ini
+plugins: xdist-2.2.1, mock-3.5.1, forked-1.3.0, rerunfailures-9.1.1
+gw0 I / gw1 I / gw2 I / gw3 I
+[gw0] linux Python 3.9.5 cwd: /app
+[gw1] linux Python 3.9.5 cwd: /app
+[gw2] linux Python 3.9.5 cwd: /app
+[gw3] linux Python 3.9.5 cwd: /app
+[gw0] Python 3.9.5 (default, Nov 23 2021, 15:27:38)  -- [GCC 9.3.0]
+[gw1] Python 3.9.5 (default, Nov 23 2021, 15:27:38)  -- [GCC 9.3.0]
+[gw2] Python 3.9.5 (default, Nov 23 2021, 15:27:38)  -- [GCC 9.3.0]
+[gw3] Python 3.9.5 (default, Nov 23 2021, 15:27:38)  -- [GCC 9.3.0]
+gw0 [18] / gw1 [18] / gw2 [18] / gw3 [18]
+
+scheduling tests via LoadScheduling
+
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__build_command 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__examine_output 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_basic 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_exec_command 
+[gw3] [  5%] PASSED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_exec_command 
+[gw0] [ 11%] PASSED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__build_command 
+[gw2] [ 16%] PASSED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_basic 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_no_escalation 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_fetch_file 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_put_file 
+[gw1] [ 22%] PASSED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__examine_output 
+test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_module 
+[gw1] [ 27%] PASSED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_module 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_pasword_without_data 
+[gw3] [ 33%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_no_escalation 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_with_password 
+[gw1] [ 38%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_pasword_without_data 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_incorrect_password 
+[gw3] [ 44%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_with_password 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_retry_then_success 
+[gw0] [ 50%] FAILED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_fetch_file 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_password_with_prompt 
+[gw3] [ 55%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_retry_then_success 
+[gw1] [ 61%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_incorrect_password 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_abitrary_exceptions 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_multiple_failures 
+[gw2] [ 66%] FAILED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_put_file 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_password_with_become 
+[gw0] [ 72%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_password_with_prompt 
+[gw3] [ 77%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_abitrary_exceptions 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_put_file_retries 
+test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_fetch_file_retries 
+[gw1] [ 83%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_multiple_failures 
+[gw0] [ 88%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_put_file_retries 
+[gw2] [ 94%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRun::test_password_with_become 
+[gw3] [100%] PASSED test/units/plugins/connection/test_ssh.py::TestSSHConnectionRetries::test_fetch_file_retries 
+
+=================================== FAILURES ===================================
+________ TestConnectionBaseClass.test_plugins_connection_ssh_fetch_file ________
+[gw0] linux -- Python 3.9.5 /usr/bin/python
+self = <units.plugins.connection.test_ssh.TestConnectionBaseClass testMethod=test_plugins_connection_ssh_fetch_file>
+mock_sleep = <MagicMock name='sleep' id='138077201774192'>
+
+    @patch('time.sleep')
+    def test_plugins_connection_ssh_fetch_file(self, mock_sleep):
+        pc = PlayContext()
+        new_stdin = StringIO()
+        conn = connection_loader.get('ssh', pc, new_stdin)
+        conn._build_command = MagicMock()
+        conn._bare_run = MagicMock()
+        conn._load_name = 'ssh'
+    
+        conn._build_command.return_value = 'some command to run'
+        conn._bare_run.return_value = (0, '', '')
+        conn.host = "some_host"
+    
+        conn.set_option('retries', 9)
+        conn.set_option('ssh_transfer_method', None)  # unless set to None scp_if_ssh is ignored
+    
+        # Test with SCP_IF_SSH set to smart
+        # Test when SFTP works
+        conn.set_option('scp_if_ssh', 'smart')
+        expected_in_data = b' '.join((b'get', to_bytes(shlex_quote('/path/to/in/file')), to_bytes(shlex_quote('/path/to/dest/file')))) + b'\n'
+        conn.set_options({})
+        conn.fetch_file('/path/to/in/file', '/path/to/dest/file')
+        conn._bare_run.assert_called_with('some command to run', expected_in_data, checkrc=False)
+    
+        # Test when SFTP doesn't work but SCP does
+        conn._bare_run.side_effect = [(1, 'stdout', 'some errors'), (0, '', '')]
+        conn.fetch_file('/path/to/in/file', '/path/to/dest/file')
+        conn._bare_run.assert_called_with('some command to run', None, checkrc=False)
+    
+        # test with SCP_IF_SSH enabled
+        conn._bare_run.side_effect = None
+        conn.set_option('ssh_transfer_method', None)  # unless set to None scp_if_ssh is ignored
+        conn.set_option('scp_if_ssh', 'True')
+        conn.fetch_file('/path/to/in/file', '/path/to/dest/file')
+>       conn._bare_run.assert_called_with('some command to run', None, checkrc=False)
+
+test/units/plugins/connection/test_ssh.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock id='138077199900480'>, args = ('some command to run', None)
+kwargs = {'checkrc': False}
+expected = call('some command to run', None, checkrc=False)
+actual = call('some command to run', b'get /path/to/in/file /path/to/dest/file\n', checkrc=False)
+_error_message = <function NonCallableMock.assert_called_with.<locals>._error_message at 0x7d949a76a9d0>
+cause = None
+
+    def assert_called_with(self, /, *args, **kwargs):
+        """assert that the last call was made with the specified arguments.
+    
+        Raises an AssertionError if the args and keyword args passed in are
+        different to the last call to the mock."""
+        if self.call_args is None:
+            expected = self._format_mock_call_signature(args, kwargs)
+            actual = 'not called.'
+            error_message = ('expected call not found.\nExpected: %s\nActual: %s'
+                    % (expected, actual))
+            raise AssertionError(error_message)
+    
+        def _error_message():
+            msg = self._format_mock_failure_message(args, kwargs)
+            return msg
+        expected = self._call_matcher(_Call((args, kwargs), two=True))
+        actual = self._call_matcher(self.call_args)
+        if actual != expected:
+            cause = expected if isinstance(expected, Exception) else None
+>           raise AssertionError(_error_message()) from cause
+E           AssertionError: expected call not found.
+E           Expected: mock('some command to run', None, checkrc=False)
+E           Actual: mock('some command to run', b'get /path/to/in/file /path/to/dest/file\n', checkrc=False)
+
+/usr/lib/python3.9/unittest/mock.py:907: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[WARNING]: sftp transfer mechanism failed on [some_host]. Use ANSIBLE_DEBUG=1
+to see detailed information
+_________ TestConnectionBaseClass.test_plugins_connection_ssh_put_file _________
+[gw2] linux -- Python 3.9.5 /usr/bin/python
+self = <units.plugins.connection.test_ssh.TestConnectionBaseClass testMethod=test_plugins_connection_ssh_put_file>
+mock_ospe = <MagicMock name='exists' id='124753289485184'>
+mock_sleep = <MagicMock name='sleep' id='124753286524064'>
+
+    @patch('time.sleep')
+    @patch('os.path.exists')
+    def test_plugins_connection_ssh_put_file(self, mock_ospe, mock_sleep):
+        pc = PlayContext()
+        new_stdin = StringIO()
+        conn = connection_loader.get('ssh', pc, new_stdin)
+        conn._build_command = MagicMock()
+        conn._bare_run = MagicMock()
+    
+        mock_ospe.return_value = True
+        conn._build_command.return_value = 'some command to run'
+        conn._bare_run.return_value = (0, '', '')
+        conn.host = "some_host"
+    
+        conn.set_option('retries', 9)
+        conn.set_option('ssh_transfer_method', None)  # unless set to None scp_if_ssh is ignored
+    
+        # Test with SCP_IF_SSH set to smart
+        # Test when SFTP works
+        conn.set_option('scp_if_ssh', 'smart')
+        expected_in_data = b' '.join((b'put', to_bytes(shlex_quote('/path/to/in/file')), to_bytes(shlex_quote('/path/to/dest/file')))) + b'\n'
+        conn.put_file('/path/to/in/file', '/path/to/dest/file')
+        conn._bare_run.assert_called_with('some command to run', expected_in_data, checkrc=False)
+    
+        # Test when SFTP doesn't work but SCP does
+        conn._bare_run.side_effect = [(1, 'stdout', 'some errors'), (0, '', '')]
+        conn.put_file('/path/to/in/file', '/path/to/dest/file')
+        conn._bare_run.assert_called_with('some command to run', None, checkrc=False)
+        conn._bare_run.side_effect = None
+    
+        # test with SCP_IF_SSH enabled
+        conn.set_option('scp_if_ssh', True)
+        conn.put_file('/path/to/in/file', '/path/to/dest/file')
+>       conn._bare_run.assert_called_with('some command to run', None, checkrc=False)
+
+test/units/plugins/connection/test_ssh.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock id='124753290555936'>, args = ('some command to run', None)
+kwargs = {'checkrc': False}
+expected = call('some command to run', None, checkrc=False)
+actual = call('some command to run', b'put /path/to/in/file /path/to/dest/file\n', checkrc=False)
+_error_message = <function NonCallableMock.assert_called_with.<locals>._error_message at 0x71766372b9d0>
+cause = None
+
+    def assert_called_with(self, /, *args, **kwargs):
+        """assert that the last call was made with the specified arguments.
+    
+        Raises an AssertionError if the args and keyword args passed in are
+        different to the last call to the mock."""
+        if self.call_args is None:
+            expected = self._format_mock_call_signature(args, kwargs)
+            actual = 'not called.'
+            error_message = ('expected call not found.\nExpected: %s\nActual: %s'
+                    % (expected, actual))
+            raise AssertionError(error_message)
+    
+        def _error_message():
+            msg = self._format_mock_failure_message(args, kwargs)
+            return msg
+        expected = self._call_matcher(_Call((args, kwargs), two=True))
+        actual = self._call_matcher(self.call_args)
+        if actual != expected:
+            cause = expected if isinstance(expected, Exception) else None
+>           raise AssertionError(_error_message()) from cause
+E           AssertionError: expected call not found.
+E           Expected: mock('some command to run', None, checkrc=False)
+E           Actual: mock('some command to run', b'put /path/to/in/file /path/to/dest/file\n', checkrc=False)
+
+/usr/lib/python3.9/unittest/mock.py:907: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[WARNING]: sftp transfer mechanism failed on [some_host]. Use ANSIBLE_DEBUG=1
+to see detailed information
+=============================== warnings summary ===============================
+../usr/local/lib/python3.9/dist-packages/_yaml/__init__.py:18
+../usr/local/lib/python3.9/dist-packages/_yaml/__init__.py:18
+../usr/local/lib/python3.9/dist-packages/_yaml/__init__.py:18
+../usr/local/lib/python3.9/dist-packages/_yaml/__init__.py:18
+  /usr/local/lib/python3.9/dist-packages/_yaml/__init__.py:18: DeprecationWarning: The _yaml extension module is now located at yaml._yaml and its location is subject to change.  To use the LibYAML-based parser and emitter, import from `yaml`: `from yaml import CLoader as Loader, CDumper as Dumper`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/warnings.html
+------- generated xml file: /app/test/results/junit/python3.9-units.xml --------
+============================= slowest 25 durations =============================
+0.02s setup    test_ssh.py::TestSSHConnectionRun::test_password_with_become
+0.02s setup    test_ssh.py::TestSSHConnectionRun::test_pasword_without_data
+0.02s setup    test_ssh.py::TestSSHConnectionRetries::test_incorrect_password
+0.02s setup    test_ssh.py::TestSSHConnectionRetries::test_fetch_file_retries
+0.02s setup    test_ssh.py::TestSSHConnectionRetries::test_multiple_failures
+0.02s setup    test_ssh.py::TestSSHConnectionRun::test_password_with_prompt
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__examine_output
+0.01s setup    test_ssh.py::TestSSHConnectionRun::test_no_escalation
+0.01s setup    test_ssh.py::TestSSHConnectionRetries::test_abitrary_exceptions
+0.01s setup    test_ssh.py::TestSSHConnectionRetries::test_put_file_retries
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh__build_command
+0.01s setup    test_ssh.py::TestSSHConnectionRun::test_with_password
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_fetch_file
+0.01s setup    test_ssh.py::TestSSHConnectionRetries::test_retry_then_success
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_put_file
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_exec_command
+0.01s call     test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_basic
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_fetch_file
+FAILED test/units/plugins/connection/test_ssh.py::TestConnectionBaseClass::test_plugins_connection_ssh_put_file
+=================== 2 failed, 16 passed, 4 warnings in 0.65s ===================

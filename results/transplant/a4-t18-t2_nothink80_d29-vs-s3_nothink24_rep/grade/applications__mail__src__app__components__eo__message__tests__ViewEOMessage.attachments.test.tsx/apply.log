@@ -1,0 +1,3 @@
+Checking patch applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx...
+Applied patch applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx cleanly.
+apply_rc=0

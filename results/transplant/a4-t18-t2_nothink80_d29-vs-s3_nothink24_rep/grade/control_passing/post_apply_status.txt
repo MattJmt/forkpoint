@@ -1,0 +1,11 @@
+ M applications/mail/src/app/components/attachment/AttachmentList.tsx
+ M applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx
+ M applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx
+ M applications/mail/src/app/components/message/MessageView.tsx
+ M applications/mail/src/app/components/message/extras/ExtraSpamScore.tsx
+ M applications/mail/src/app/components/message/recipients/RecipientItemLayout.tsx
+ M applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
+ M applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx
+ M applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
+ M applications/mail/src/app/components/message/tests/Message.attachments.test.tsx
+ M applications/mail/src/app/components/message/tests/Message.banners.test.tsx

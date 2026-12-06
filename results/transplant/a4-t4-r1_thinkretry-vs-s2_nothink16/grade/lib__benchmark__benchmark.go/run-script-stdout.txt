@@ -1,0 +1,3 @@
+Running selected tests: TestGetBenchmarkNotEvenMultiple TestGetBenchmark TestValidateConfig
+FAIL	github.com/gravitational/teleport/lib/benchmark [build failed]
+FAIL

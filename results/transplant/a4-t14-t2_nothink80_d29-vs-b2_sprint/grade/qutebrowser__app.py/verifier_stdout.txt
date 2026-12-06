@@ -1,0 +1,29 @@
+@@a3-apply-log-begin@@
+Checking patch qutebrowser/config/configfiles.py...
+Checking patch qutebrowser/app.py...
+Applied patch qutebrowser/config/configfiles.py cleanly.
+Applied patch qutebrowser/app.py cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M qutebrowser/app.py
+ M qutebrowser/config/configfiles.py
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch tests/unit/config/test_configfiles.py...
+Applied patch tests/unit/config/test_configfiles.py cleanly.
+Required tests: 0
+Passed tests: 180
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 32
+Passed tests: 180
+Required tests that passed: 7
+
+RESULT: FAILED
+Missing tests: ['tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.14.1-VersionChange.patch]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.15.0-VersionChange.minor]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.0-1.15.1-VersionChange.minor]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-1.14.1-VersionChange.equal]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-1.15.2-VersionChange.minor]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.0.0-VersionChange.major]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.0.1-VersionChange.major]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.1.0-VersionChange.major]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.1-2.1.1-VersionChange.major]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[1.14.2-1.15.1-VersionChange.minor]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[2.0.0-1.14.1-VersionChange.downgrade]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[2.1.1-1.14.1-VersionChange.downgrade]', 'tests/unit/config/test_configfiles.py::test_qutebrowser_version_changed[None-2.0.0-VersionChange.unknown]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.major-major-True]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.major-minor-True]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.major-never-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.major-patch-True]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.minor-major-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.minor-minor-True]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.minor-never-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.minor-patch-True]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.patch-major-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.patch-minor-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.patch-never-False]', 'tests/unit/config/test_configfiles.py::test_version_change_filter[VersionChange.patch-patch-True]']

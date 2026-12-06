@@ -63,3 +63,7 @@ controls: agree with the recorded outcomes
   not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
   not causal  pass_only   src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
 === a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff 20:58:33
+  not causal  both_differ src/utils/device/clientInformation.ts
+  not causal  both_differ src/voice-broadcast/models/VoiceBroadcastRecording.ts
+  not causal  pass_only   src/voice-broadcast/utils/checkVoiceBroadcastPreConditions.tsx
+=== ALL DONE 21:00:50

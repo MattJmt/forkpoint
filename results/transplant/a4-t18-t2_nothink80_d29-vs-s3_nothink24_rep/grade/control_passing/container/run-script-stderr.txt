@@ -1,0 +1,121 @@
+The exported identifier "window" is not declared in Babel's scope tracker
+as a JavaScript value binding, and "@babel/plugin-transform-typescript"
+never encountered it as a TypeScript type declaration.
+It will be treated as a JavaScript value.
+
+This problem is likely caused by another plugin injecting
+"window" without registering it in the scope tracker. If you are the author
+ of that plugin, please use "scope.registerDeclaration(declarationPath)".
+PASS src/app/components/message/tests/Message.modes.test.tsx (41.702 s, 729 MB heap size)
+  Message display modes
+    ✓ loading mode (132 ms)
+    ✓ encrypted mode (115 ms)
+    ✓ source mode on processing error (126 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        50.761 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.modes.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5129) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+PASS src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx (9.486 s, 634 MB heap size)
+  Encrypted Outside message attachments
+    ✓ should show EO attachments with their correct icon (259 ms)
+    ✓ should show global size and counters (161 ms)
+    ✓ should open preview when clicking (190 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        18.949 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/eo\/message\/tests\/ViewEOMessage.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5176) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+PASS src/app/components/eo/reply/tests/EOReply.attachments.test.tsx (5.075 s, 369 MB heap size)
+  EO Reply attachments
+    ✓ should add attachments to a EO message and be able to preview them (1079 ms)
+    ✓ should not be possible to add 10+ attachments (266 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        9.838 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/eo\/reply\/tests\/EOReply.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5223) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+PASS src/app/components/message/tests/Message.attachments.test.tsx (320 MB heap size)
+  Message attachments
+    ✓ should show attachments with their correct icon (187 ms)
+    ✓ should show global size and counters (106 ms)
+    ✓ should open preview when clicking (122 ms)
+  NumAttachments from message initialization
+    ✓ should have the correct NumAttachments (223 ms)
+    ✓ should update NumAttachments (95 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        6.737 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.attachments.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:3639 Linking failure in asm.js: Unexpected stdlib member
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:4693 Linking failure in asm.js: Unexpected stdlib member
+(node:5270) V8: /app/node_modules/pmcrypto-v7/node_modules/openpgp/dist/lightweight/openpgp.min.mjs:2664 Linking failure in asm.js: Unexpected stdlib member
+PASS src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx (245 MB heap size)
+  MailRecipientItemSingle trust public key item in dropdown
+    ✓ should not contain the trust key action in the dropdown (118 ms)
+    ✓ should contain the trust key action in the dropdown if signing key (59 ms)
+    ✓ should contain the trust key action in the dropdown if attached key (66 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        7.621 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/recipients\/tests\/MailRecipientItemSingle.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+PASS src/app/components/message/tests/Message.banners.test.tsx (292 MB heap size)
+  Message banners
+    ✓ should show expiration banner (157 ms)
+    ✓ should show the decrypted subject banner (110 ms)
+    ✓ should show the spam banner (87 ms)
+    ✓ should show error banner for network error (77 ms)
+    ✓ should show the unsubscribe banner with one click method (86 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        6.165 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/tests\/Message.banners.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+PASS src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx (259 MB heap size)
+  MailRecipientItemSingle block sender option in dropdown
+    ✓ should not be possible to block sender if sender is the user (124 ms)
+    ✓ should not be possible to block sender if sender is a secondary address of the user (60 ms)
+    ✓ should not be possible to block sender if sender is already blocked (62 ms)
+    ✓ should not be possible to block sender if item is a recipient and not a sender (49 ms)
+    ✓ should be possible to block sender (49 ms)
+    ✓ should be possible to block sender if already flagged as spam (52 ms)
+    ✓ should be possible to block sender if already flagged as inbox (47 ms)
+  MailRecipientItemSingle blocking a sender
+    ✓ should block a sender (169 ms)
+    ✓ should block a sender already in incoming defaults (166 ms)
+    ✓ should block a sender and apply do not ask (173 ms)
+    ✓ should block a sender and not open the modal (157 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        8.204 s
+Ran all test suites matching /applications\/mail\/src\/app\/components\/message\/recipients\/tests\/MailRecipientItemSingle.blockSender.test.tsx/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

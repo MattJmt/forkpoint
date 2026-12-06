@@ -78,6 +78,9 @@ def fig_top3(summary: list[dict], out: Path, poster: bool = False) -> None:
     name = "top3_by_method" + ("_poster" if poster else "")
     rows = [r for r in summary if r.get("headline") == "1" and f(r.get("top3_rate")) is not None
             and r["method"] not in ("forkpoint:rule-sum", "forkpoint:rule-earliest")]
+    if poster:   # the poster variant shows the pre-registered methods only; the signal-group and
+                 # strictness ablations stay in the full figure and in summary.md
+        rows = [r for r in rows if not r["method"].startswith("forkpoint:without-") and r["method"] != "forkpoint:strict"]
     if not rows:
         return skip(name, "no headline rows with a top-3 rate in summary.csv")
     rows.sort(key=lambda r: (f(r["top3_rate"]), r["method"]))
@@ -89,13 +92,17 @@ def fig_top3(summary: list[dict], out: Path, poster: bool = False) -> None:
             hatch, _, grey = style(r["method"])
             ax.barh(y, rate, color=grey, edgecolor="black", hatch=hatch, height=0.7)
             ax.errorbar(rate, y, xerr=[[rate - lo], [hi - rate]], fmt="none", ecolor="black", capsize=4 if poster else 3)
-            ax.text(min(hi + 2, 96), y, f"n={r['top3_n']}", va="center", fontsize=plt.rcParams["font.size"] * 0.8)
+            if poster:   # n is constant on the poster (in the heading); show the median list-price cost instead
+                c = f(r.get("median_cost_usd"))
+                tag = "$0 per pair" if not c else (f"${c:.2f} per pair" if c >= 0.01 else f"${c:.3f} per pair")
+            else:
+                tag = f"n={r['top3_n']}"
+            ax.text(min(hi + 2, 96), y, tag, va="center", fontsize=plt.rcParams["font.size"] * 0.8)
         ax.set_yticks(list(ys))
         ax.set_yticklabels([label_of(r["method"]) for r in rows])
         ax.set_xlim(0, 105)
-        ax.set_xlabel("Decisive step in the top 3 (% of held-out pairs, Wilson 95% interval)")
+        ax.set_xlabel("Decisive step in the top 3 (% of held-out pairs, Wilson 95% interval; dotted line: the 70% claim)")
         ax.axvline(70, color="black", linestyle=":", linewidth=1)
-        ax.text(70.5, len(rows) - 0.5, "70% claim", fontsize=plt.rcParams["font.size"] * 0.8, va="top")
         ax.grid(axis="x", linewidth=0.4, alpha=0.6)
         ax.set_axisbelow(True)
         save(fig, out, name)
@@ -103,15 +110,15 @@ def fig_top3(summary: list[dict], out: Path, poster: bool = False) -> None:
 
 # --------------------------------------------------------------------------- (b) accuracy vs cost
 
-def fig_cost(summary: list[dict], out: Path) -> None:
-    name = "accuracy_vs_cost"
+def fig_cost(summary: list[dict], out: Path, poster: bool = False) -> None:
+    name = "accuracy_vs_cost" + ("_poster" if poster else "")
     rows = [r for r in summary if r.get("headline") == "1" and f(r.get("top3_rate")) is not None
             and (r["method"] == "forkpoint" or r.get("family") in ("opus", "fable", "haiku"))]
     if not rows:
         return skip(name, "no headline rows with a top-3 rate")
     floor = 1e-3
-    with plt.rc_context(PRINT):
-        fig, ax = plt.subplots(figsize=(6.5, 4.2))
+    with plt.rc_context(POSTER if poster else PRINT):
+        fig, ax = plt.subplots(figsize=(12, 7) if poster else (6.5, 4.2))
         seen = set()
         for r in rows:
             cost = f(r.get("median_cost_usd"), 0.0) or 0.0
@@ -119,17 +126,21 @@ def fig_cost(summary: list[dict], out: Path) -> None:
             rate, lo, hi = f(r["top3_rate"]) * 100, f(r["top3_lo"]) * 100, f(r["top3_hi"]) * 100
             _, marker, grey = style(r["method"])
             fam = r["method"].split(":")[0]
-            ax.errorbar(x, rate, yerr=[[rate - lo], [hi - rate]], fmt=marker, color="black", mfc=grey, ms=8,
-                        capsize=3, label=fam.capitalize() if fam not in seen else None)
+            ax.errorbar(x, rate, yerr=[[rate - lo], [hi - rate]], fmt=marker, color="black", mfc=grey,
+                        ms=16 if poster else 8, capsize=6 if poster else 3,
+                        label=fam.capitalize() if fam not in seen else None)
             seen.add(fam)
             ax.annotate(label_of(r["method"]).replace(" (", "\n("), (x, rate), textcoords="offset points",
-                        xytext=(6, 4), fontsize=8)
+                        xytext=(10, 6) if poster else (6, 4), fontsize=20 if poster else 8)
         ax.set_xscale("log")
-        ax.set_xlabel("Median cost per diagnosis (USD, log scale; Forkpoint = $0, drawn at the left edge)")
+        ax.set_xlabel("Median cost per diagnosis (USD, log scale)" if poster else
+                      "Median cost per diagnosis (USD, log scale; Forkpoint = $0, drawn at the left edge)")
         ax.set_ylabel("Decisive step in the top 3 (% of pairs)")
         ax.set_ylim(0, 105)
-        ax.grid(linewidth=0.4, alpha=0.6)
+        ax.grid(linewidth=0.8 if poster else 0.4, alpha=0.6)
         ax.legend(loc="lower right")
+        if poster:
+            fig.tight_layout()
         save(fig, out, name)
 
 
@@ -154,7 +165,8 @@ def fig_tokens(per_pair: list[dict], out: Path) -> None:
             med.set(color="black", linewidth=1.5)
         ax.set_xticks(range(1, len(keys) + 1))
         ax.set_xticklabels([label_of(k).replace(" (", "\n(") for k in keys], fontsize=8)
-        ax.set_ylabel("Input tokens per call (thousands)")
+        ax.set_ylabel("Billed input tokens per call (thousands)")
+        ax.set_title("Headless CLI bills the prompt twice (cache write + read)", fontsize=9)
         ax.set_yscale("log")
         ax.grid(axis="y", linewidth=0.4, alpha=0.6)
         ax.set_axisbelow(True)
@@ -249,6 +261,7 @@ def main(argv=None) -> int:
     fig_top3(summary, out)
     fig_top3(summary, out, poster=True)
     fig_cost(summary, out)
+    fig_cost(summary, out, poster=True)
     fig_tokens(per_pair, out)
     fig_time(sessions, timing, out)
     fig_ablation(table, out)

@@ -1,0 +1,13 @@
+=== pilot opus B2 calls start 21:10:40
+--- opus B2 a4-t21-b1_fast-vs-r2_lb8 21:10:40
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t21-b1_fast-vs-r2_lb8 opus B2 #1 [headless]: tool_use, 6 in / 1458 out, $1.614, parsed=yes, 23.8s
+--- opus B2 a4-t7-s1_nothink-vs-s4_nothink32 21:11:03
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t7-s1_nothink-vs-s4_nothink32 opus B2 #1 [headless]: tool_use, 6 in / 1973 out, $0.847, parsed=yes, 21.8s
+--- opus B2 a4-t18-w2_deep100-vs-b2_sprint 21:11:25
+unfilled placeholder in prompts/user_B2.txt
+--- opus B2 a4-t14-t2_nothink80_d29-vs-r1_thinkretry 21:11:25
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t14-t2_nothink80_d29-vs-r1_thinkretry opus B2 #1 [headless]: tool_use, 6 in / 3276 out, $1.215, parsed=yes, 36.1s
+=== PILOT OPUS DONE 21:12:02

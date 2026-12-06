@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t14-t2_nothink80_d29-vs-b2_sprint",
+ "suite": "a4",
+ "task": 14,
+ "pass_run": "t2_nothink80_d29",
+ "fail_run": "b2_sprint",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:15:05-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "632d9ec35d1be08e",
+ "n_fail": 30,
+ "n_pass": 85,
+ "wall_s": 15.1,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 2842,
+ "cache_creation_tokens": 99575,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.05759,
+ "cost_cli_usd": 0.10186013,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 18,
+    "cause": "wrong fix",
+    "reason": "The run defines `class _VersionChange(auto)` and then `VersionChange(_VersionChange)` as a plain class instead of an enum. Its members are `auto()` objects, not enum members, so the required enum behaviour and the classification logic never work. This incorrect structure stays in the final patch."
+   },
+   {
+    "step": 22,
+    "cause": "wrong fix",
+    "reason": "`_compare_versions` calls `Version(current)` on `qutebrowser.__version__` without handling the mocked callable version used by the tests. The failure path logs a warning, which the logfail fixture turns into a test failure, so the version-change classification is broken for the hidden tests."
+   },
+   {
+    "step": 23,
+    "cause": "tests misread or not run",
+    "reason": "This is the last test run, and it shows four failures from the callable-version warning path. The run never re-runs tests or fixes the mock handling after this, and it ends by reading the same files until the time limit is reached, so the final patch stays broken."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 15972,
+  "stop_reason": "tool_use",
+  "session_id": "d8abcfb2-1cd9-4aa7-ba5d-ee3c38203fc9",
+  "total_cost_usd": 0.10186013,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 99575,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 2842,
+   "output_tokens_details": {
+    "thinking_tokens": 2451
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 99575,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2842,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 99575,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 99575
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 80425,
+    "outputTokens": 17,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.08051,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 2842,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 99575,
+    "webSearchRequests": 0,
+    "costUSD": 0.021350130000000002,
+    "contextWindow": 200000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2451,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":18,\"cause\":\"wrong fix\",\"reason\":\"The run defines `class _VersionChange(auto)` and then `VersionChange(_VersionChange)` as a plain class instead of an enum. Its members are `auto()` objects, not enum members, so the required enum behaviour and the classification logic never work. This incorrect structure stays in the final patch.\"},{\"step\":22,\"cause\":\"wrong fix\",\"reason\":\"`_compare_versions` calls `Version(current)` on `qutebrowser.__version__` without handling the mocked callable version used by the tests. The failure path logs a warning, which the logfail fixture turns into a test failure, so the version-change classification is broken for the hidden tests.\"},{\"step\":23,\"cause\":\"tests misread or not run\",\"reason\":\"This is the last test run, and it shows four failures from the callable-version warning path. The run never re-runs tests or fixes the mock handling after this, and it ends by reading the same files until the time limit is reached, so the final patch stays broken.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 18,
+     "cause": "wrong fix",
+     "reason": "The run defines `class _VersionChange(auto)` and then `VersionChange(_VersionChange)` as a plain class instead of an enum. Its members are `auto()` objects, not enum members, so the required enum behaviour and the classification logic never work. This incorrect structure stays in the final patch."
+    },
+    {
+     "step": 22,
+     "cause": "wrong fix",
+     "reason": "`_compare_versions` calls `Version(current)` on `qutebrowser.__version__` without handling the mocked callable version used by the tests. The failure path logs a warning, which the logfail fixture turns into a test failure, so the version-change classification is broken for the hidden tests."
+    },
+    {
+     "step": 23,
+     "cause": "tests misread or not run",
+     "reason": "This is the last test run, and it shows four failures from the callable-version warning path. The run never re-runs tests or fixes the mock handling after this, and it ends by reading the same files until the time limit is reached, so the final patch stays broken."
+    }
+   ]
+  },
+  "ttft_ms": 12961,
+  "type": "result",
+  "duration_ms": 14475,
+  "uuid": "640bd19d-c66c-476e-9ba4-dd82d5858e10",
+  "ttft_stream_ms": 1325,
+  "time_to_request_ms": 111,
+  "first_content_frame_ms": 1325,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "[claude-code:unrecognized_model] {\"model\":\"claude-haiku-5-5\",\"query_source\":\"sdk\"}",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 80425,
+   "outputTokens": 17,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.08051,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 2842,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 99575,
+  "webSearchRequests": 0,
+  "costUSD": 0.021350130000000002,
+  "contextWindow": 200000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 2451,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 15972,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 15.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

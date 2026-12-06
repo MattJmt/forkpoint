@@ -1,0 +1,52 @@
+{
+  "tests": [
+    {
+      "name": "packages/shared/test/calendar/alarms.spec.ts | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/decrypt.spec.ts | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/integration/invite.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/recurring.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/rrule/rruleEqual.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/rrule/rruleSubset.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/rrule/rruleWkst.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/getFrequencyString.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "src/app/helpers/calendar/invite.test.ts | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/rrule/rrule.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "packages/shared/test/calendar/rrule/rruleUntil.spec.js | test execution",
+      "status": "FAILED"
+    },
+    {
+      "name": "applications/mail/src/app/helpers/calendar/invite.test.ts | test execution",
+      "status": "FAILED"
+    }
+  ]
+}

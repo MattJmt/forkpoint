@@ -1,0 +1,137 @@
+=== gap fill start 21:18:12
+Checking for updates to latest version...
+Updating to 2.1.337...
+Successfully updated from 2.1.281 to version 2.1.337
+cli now: 2.1.337 (Claude Code)
+moved 25 failed records to failed_attempts/
+--- fill a4-t3-t1_think80_ref-vs-s1_nothink 21:18:17
+  a4-t3-t1_think80_ref-vs-s1_nothink fable B2 #1 [headless]: tool_use, 2 in / 1746 out, $1.699, parsed=yes, 19.1s
+  a4-t3-t1_think80_ref-vs-s1_nothink fable B3 #1 [headless]: tool_use, 2 in / 3132 out, $0.295, parsed=yes, 32.8s
+--- fill a4-t4-r1_thinkretry-vs-s2_nothink16 21:19:10
+  a4-t4-r1_thinkretry-vs-s2_nothink16 fable B2 #1 [headless]: tool_use, 2 in / 2425 out, $0.976, parsed=yes, 26.3s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 fable B3 #1 [headless]: tool_use, 2 in / 2902 out, $0.299, parsed=yes, 28.6s
+--- fill a4-t6-s2_nothink16-vs-r1_thinkretry 21:20:04
+  a4-t6-s2_nothink16-vs-r1_thinkretry fable B2 #1 [headless]: tool_use, 2 in / 2407 out, $1.331, parsed=yes, 26.1s
+  a4-t6-s2_nothink16-vs-r1_thinkretry fable B3 #1 [headless]: tool_use, 2 in / 1667 out, $0.266, parsed=yes, 18.6s
+--- fill a4-t7-w2_deep100-vs-s2_nothink16 21:20:49
+  a4-t7-w2_deep100-vs-s2_nothink16 fable B2 #1 [headless]: tool_use, 2 in / 1479 out, $0.860, parsed=yes, 17.9s
+  a4-t7-w2_deep100-vs-s2_nothink16 fable B3 #1 [headless]: tool_use, 2 in / 1812 out, $0.206, parsed=yes, 19.0s
+--- fill a4-t9-r2_lb8-vs-w2_deep100 21:21:26
+  a4-t9-r2_lb8-vs-w2_deep100 fable B2 #1 [headless]: tool_use, 2 in / 642 out, $1.319, parsed=yes, 8.2s
+  a4-t9-r2_lb8-vs-w2_deep100 fable B3 #1 [headless]: tool_use, 2 in / 699 out, $0.182, parsed=yes, 8.2s
+--- fill a4-t10-l9_lb1long-vs-b2_sprint 21:21:43
+  a4-t10-l9_lb1long-vs-b2_sprint fable B2 #1 [headless]: tool_use, 2 in / 1263 out, $0.597, parsed=yes, 16.5s
+  a4-t10-l9_lb1long-vs-b2_sprint fable B3 #1 [headless]: tool_use, 2 in / 853 out, $0.080, parsed=yes, 9.6s
+--- fill a4-t11-s1_nothink-vs-b1_fast 21:22:09
+  a4-t11-s1_nothink-vs-b1_fast fable B2 #1 [headless]: tool_use, 2 in / 3033 out, $1.714, parsed=yes, 31.4s
+  a4-t11-s1_nothink-vs-b1_fast fable B3 #1 [headless]: tool_use, 2 in / 3244 out, $0.313, parsed=yes, 33.9s
+--- fill a4-t14-t2_nothink80_d29-vs-b2_sprint 21:23:14
+  a4-t14-t2_nothink80_d29-vs-b2_sprint fable B2 #1 [headless]: tool_use, 2 in / 1867 out, $0.885, parsed=yes, 21.6s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint fable B3 #1 [headless]: tool_use, 2 in / 1365 out, $0.192, parsed=yes, 15.1s
+--- fill a4-t17-s4_nothink32-vs-s2_nothink16 21:23:51
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B1 #1 [headless]: tool_use, 2 in / 1244 out, $0.693, parsed=yes, 15.4s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B2 #1 [headless]: tool_use, 6 in / 1290 out, $1.991, parsed=yes, 19.5s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B3 #1 [headless]: tool_use, 6 in / 1174 out, $0.698, parsed=yes, 14.9s
+  a4-t17-s4_nothink32-vs-s2_nothink16 fable B2 #1 [headless]: tool_use, 2 in / 1155 out, $2.008, parsed=yes, 15.6s
+  a4-t17-s4_nothink32-vs-s2_nothink16 fable B3 #1 [headless]: tool_use, 2 in / 1418 out, $0.728, parsed=yes, 14.7s
+  a4-t17-s4_nothink32-vs-s2_nothink16 haiku B2 #1 [headless]: tool_use, 2 in / 7241 out, $0.141, parsed=yes, 32.9s
+  a4-t17-s4_nothink32-vs-s2_nothink16 haiku B3 #1 [headless]: tool_use, 2 in / 4604 out, $0.011, parsed=yes, 20.6s
+--- fill a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:26:05
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B1 #1 [headless]: tool_use, 6 in / 868 out, $0.785, parsed=yes, 12.7s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B2 #1 [headless]: tool_use, 6 in / 960 out, $1.608, parsed=yes, 15.9s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B3 #1 [headless]: tool_use, 2 in / 632 out, $0.083, parsed=yes, 8.5s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep fable B2 #1 [headless]: tool_use, 2 in / 845 out, $1.621, parsed=yes, 10.6s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep fable B3 #1 [headless]: tool_use, 2 in / 1071 out, $0.184, parsed=yes, 13.1s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep haiku B3 #1 [headless]: tool_use, 2 in / 1906 out, $0.003, parsed=yes, 10.2s
+--- fill a4-t20-l9_lb1long-vs-s1_nothink 21:27:16
+  a4-t20-l9_lb1long-vs-s1_nothink fable B2 #1 [headless]: tool_use, 2 in / 2726 out, $1.280, parsed=yes, 28.5s
+  a4-t20-l9_lb1long-vs-s1_nothink fable B3 #1 [headless]: tool_use, 2 in / 1570 out, $0.176, parsed=yes, 16.2s
+--- fill a4-t21-b1_fast-vs-w2_deep100 21:28:01
+  a4-t21-b1_fast-vs-w2_deep100 fable B2 #1 [headless]: tool_use, 2 in / 5819 out, $1.729, parsed=yes, 49.0s
+  a4-t21-b1_fast-vs-w2_deep100 fable B3 #1 [headless]: tool_use, 2 in / 2922 out, $0.278, parsed=yes, 27.5s
+=== opus samples 2-3 start 21:29:18
+--- opus x3 a4-t3-t1_think80_ref-vs-s1_nothink 21:29:18
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B1 #2 [headless]: tool_use, 6 in / 1165 out, $0.760, parsed=yes, 16.0s
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B1 #3 [headless]: tool_use, 2 in / 1447 out, $0.396, parsed=yes, 15.3s
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B2 #2 [headless]: tool_use, 6 in / 1251 out, $1.658, parsed=yes, 26.8s
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B2 #3 [headless]: tool_use, 6 in / 1190 out, $1.656, parsed=yes, 18.7s
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B3 #2 [headless]: tool_use, 2 in / 1244 out, $0.110, parsed=yes, 13.3s
+  a4-t3-t1_think80_ref-vs-s1_nothink opus B3 #3 [headless]: tool_use, 6 in / 1175 out, $0.197, parsed=yes, 13.6s
+--- opus x3 a4-t4-r1_thinkretry-vs-s2_nothink16 21:31:01
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B1 #2 [headless]: tool_use, 6 in / 1454 out, $0.610, parsed=yes, 17.4s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B1 #3 [headless]: tool_use, 2 in / 1460 out, $0.318, parsed=yes, 15.8s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B2 #2 [headless]: tool_use, 6 in / 1557 out, $0.915, parsed=yes, 19.0s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B2 #3 [headless]: tool_use, 6 in / 1604 out, $0.917, parsed=yes, 17.0s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B3 #2 [headless]: tool_use, 8 in / 2725 out, $0.333, parsed=yes, 27.3s
+  a4-t4-r1_thinkretry-vs-s2_nothink16 opus B3 #3 [headless]: tool_use, 6 in / 1145 out, $0.209, parsed=yes, 12.3s
+--- opus x3 a4-t6-s2_nothink16-vs-r1_thinkretry 21:32:50
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B1 #2 [headless]: tool_use, 6 in / 1328 out, $0.870, parsed=yes, 15.8s
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B1 #3 [headless]: tool_use, 6 in / 1256 out, $0.868, parsed=yes, 14.9s
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B2 #2 [headless]: tool_use, 6 in / 1146 out, $1.261, parsed=yes, 17.5s
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B2 #3 [headless]: tool_use, 6 in / 1285 out, $1.264, parsed=yes, 15.3s
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B3 #2 [headless]: tool_use, 6 in / 1199 out, $0.227, parsed=yes, 13.6s
+  a4-t6-s2_nothink16-vs-r1_thinkretry opus B3 #3 [headless]: tool_use, 2 in / 1268 out, $0.125, parsed=yes, 12.9s
+--- opus x3 a4-t7-w2_deep100-vs-s2_nothink16 21:34:21
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B1 #2 [headless]: tool_use, 6 in / 1571 out, $0.549, parsed=yes, 17.3s
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B1 #3 [headless]: tool_use, 6 in / 1652 out, $0.550, parsed=yes, 16.9s
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B2 #2 [headless]: tool_use, 6 in / 1631 out, $0.838, parsed=yes, 18.9s
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B2 #3 [headless]: tool_use, 2 in / 1553 out, $0.431, parsed=yes, 16.5s
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B3 #2 [headless]: tool_use, 2 in / 1586 out, $0.098, parsed=yes, 15.3s
+  a4-t7-w2_deep100-vs-s2_nothink16 opus B3 #3 [headless]: tool_use, 6 in / 1749 out, $0.174, parsed=yes, 16.8s
+--- opus x3 a4-t9-r2_lb8-vs-w2_deep100 21:36:02
+  a4-t9-r2_lb8-vs-w2_deep100 opus B1 #2 [headless]: tool_use, 6 in / 898 out, $0.633, parsed=yes, 12.4s
+  a4-t9-r2_lb8-vs-w2_deep100 opus B1 #3 [headless]: tool_use, 6 in / 1094 out, $0.637, parsed=yes, 12.7s
+  a4-t9-r2_lb8-vs-w2_deep100 opus B2 #2 [headless]: tool_use, 6 in / 1080 out, $1.318, parsed=yes, 16.3s
+  a4-t9-r2_lb8-vs-w2_deep100 opus B2 #3 [headless]: tool_use, 6 in / 880 out, $1.314, parsed=yes, 11.5s
+  a4-t9-r2_lb8-vs-w2_deep100 opus B3 #2 [headless]: tool_use, 4 in / 1488 out, $0.184, parsed=yes, 16.3s
+  a4-t9-r2_lb8-vs-w2_deep100 opus B3 #3 [headless]: tool_use, 2 in / 988 out, $0.097, parsed=yes, 10.2s
+--- opus x3 a4-t10-l9_lb1long-vs-b2_sprint 21:37:22
+  a4-t10-l9_lb1long-vs-b2_sprint opus B1 #2 [headless]: tool_use, 2 in / 892 out, $0.152, parsed=yes, 10.4s
+  a4-t10-l9_lb1long-vs-b2_sprint opus B1 #3 [headless]: tool_use, 6 in / 1033 out, $0.292, parsed=yes, 12.9s
+  a4-t10-l9_lb1long-vs-b2_sprint opus B2 #2 [headless]: tool_use, 6 in / 1050 out, $0.571, parsed=yes, 14.6s
+  a4-t10-l9_lb1long-vs-b2_sprint opus B2 #3 [headless]: tool_use, 2 in / 1082 out, $0.295, parsed=yes, 12.5s
+  a4-t10-l9_lb1long-vs-b2_sprint opus B3 #2 [headless]: tool_use, 6 in / 730 out, $0.063, parsed=yes, 9.3s
+  a4-t10-l9_lb1long-vs-b2_sprint opus B3 #3 [headless]: tool_use, 6 in / 732 out, $0.063, parsed=yes, 9.0s
+--- opus x3 a4-t11-s1_nothink-vs-b1_fast 21:38:31
+  a4-t11-s1_nothink-vs-b1_fast opus B1 #2 [headless]: tool_use, 2 in / 1133 out, $0.498, parsed=yes, 15.0s
+  a4-t11-s1_nothink-vs-b1_fast opus B1 #3 [headless]: tool_use, 6 in / 1016 out, $0.974, parsed=yes, 13.2s
+  a4-t11-s1_nothink-vs-b1_fast opus B2 #2 [headless]: tool_use, 6 in / 1085 out, $1.617, parsed=yes, 17.0s
+  a4-t11-s1_nothink-vs-b1_fast opus B2 #3 [headless]: tool_use, 6 in / 1250 out, $1.621, parsed=yes, 17.7s
+  a4-t11-s1_nothink-vs-b1_fast opus B3 #2 [headless]: tool_use, 2 in / 1063 out, $0.113, parsed=yes, 11.0s
+  a4-t11-s1_nothink-vs-b1_fast opus B3 #3 [headless]: tool_use, 2 in / 999 out, $0.111, parsed=yes, 10.5s
+--- opus x3 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:39:55
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B1 #2 [headless]: tool_use, 6 in / 1074 out, $0.288, parsed=yes, 14.3s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B1 #3 [headless]: tool_use, 2 in / 1031 out, $0.152, parsed=yes, 11.4s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B2 #2 [headless]: tool_use, 6 in / 1018 out, $0.833, parsed=yes, 15.3s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B2 #3 [headless]: tool_use, 2 in / 1121 out, $0.427, parsed=yes, 12.1s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B3 #2 [headless]: tool_use, 4 in / 2355 out, $0.185, parsed=yes, 23.7s
+  a4-t14-t2_nothink80_d29-vs-b2_sprint opus B3 #3 [headless]: tool_use, 2 in / 1240 out, $0.093, parsed=yes, 13.8s
+--- opus x3 a4-t17-s4_nothink32-vs-s2_nothink16 21:41:26
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B1 #2 [headless]: tool_use, 6 in / 1366 out, $1.368, parsed=yes, 15.4s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B1 #3 [headless]: tool_use, 6 in / 1331 out, $1.367, parsed=yes, 15.2s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B2 #2 [headless]: tool_use, 6 in / 1825 out, $2.004, parsed=yes, 22.9s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B2 #3 [headless]: tool_use, 6 in / 1823 out, $2.004, parsed=yes, 19.0s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B3 #2 [headless]: tool_use, 6 in / 1242 out, $0.700, parsed=yes, 14.7s
+  a4-t17-s4_nothink32-vs-s2_nothink16 opus B3 #3 [headless]: tool_use, 6 in / 1349 out, $0.702, parsed=yes, 13.7s
+--- opus x3 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:43:07
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B1 #2 [headless]: tool_use, 2 in / 951 out, $0.402, parsed=yes, 11.2s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B1 #3 [headless]: tool_use, 2 in / 887 out, $0.401, parsed=yes, 9.7s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B2 #2 [headless]: tool_use, 6 in / 946 out, $1.608, parsed=yes, 16.1s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B2 #3 [headless]: tool_use, 6 in / 913 out, $1.607, parsed=yes, 12.1s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B3 #2 [headless]: tool_use, 4 in / 1920 out, $0.180, parsed=yes, 21.7s
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep opus B3 #3 [headless]: tool_use, 6 in / 809 out, $0.160, parsed=yes, 10.0s
+--- opus x3 a4-t20-l9_lb1long-vs-s1_nothink 21:44:28
+  a4-t20-l9_lb1long-vs-s1_nothink opus B1 #2 [headless]: tool_use, 6 in / 1345 out, $0.747, parsed=yes, 19.8s
+  a4-t20-l9_lb1long-vs-s1_nothink opus B1 #3 [headless]: tool_use, 2 in / 1342 out, $0.385, parsed=yes, 13.9s
+  a4-t20-l9_lb1long-vs-s1_nothink opus B2 #2 [headless]: tool_use, 2 in / 1242 out, $0.611, parsed=yes, 15.2s
+  a4-t20-l9_lb1long-vs-s1_nothink opus B2 #3 [headless]: tool_use, 6 in / 1162 out, $1.198, parsed=yes, 15.3s
+  a4-t20-l9_lb1long-vs-s1_nothink opus B3 #2 [headless]: tool_use, 2 in / 1210 out, $0.081, parsed=yes, 11.7s
+  a4-t20-l9_lb1long-vs-s1_nothink opus B3 #3 [headless]: tool_use, 6 in / 1083 out, $0.138, parsed=yes, 13.1s
+--- opus x3 a4-t21-b1_fast-vs-w2_deep100 21:45:57
+  a4-t21-b1_fast-vs-w2_deep100 opus B1 #2 [headless]: tool_use, 6 in / 1570 out, $0.794, parsed=yes, 18.8s
+  a4-t21-b1_fast-vs-w2_deep100 opus B1 #3 [headless]: tool_use, 6 in / 1312 out, $0.788, parsed=yes, 14.5s
+  a4-t21-b1_fast-vs-w2_deep100 opus B2 #2 [headless]: tool_use, 6 in / 1596 out, $1.533, parsed=yes, 20.9s
+  a4-t21-b1_fast-vs-w2_deep100 opus B2 #3 [headless]: tool_use, 6 in / 1681 out, $1.535, parsed=yes, 17.4s
+  a4-t21-b1_fast-vs-w2_deep100 opus B3 #2 [headless]: tool_use, 6 in / 1486 out, $0.195, parsed=yes, 16.2s
+  a4-t21-b1_fast-vs-w2_deep100 opus B3 #3 [headless]: tool_use, 2 in / 1158 out, $0.104, parsed=yes, 11.1s
+=== FILL AND OPUS X3 DONE 21:47:37

@@ -1,0 +1,306 @@
+=== held-out model runs, headless, 1 sample per cell, start 2026-12-05 21:02:17, commit 13ce65c
+--- opus B2 a4-t3-t1_think80_ref-vs-s1_nothink 21:02:17
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t3-t1_think80_ref-vs-s1_nothink/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t4-r1_thinkretry-vs-s2_nothink16 21:02:38
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t4-r1_thinkretry-vs-s2_nothink16/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t6-s2_nothink16-vs-r1_thinkretry 21:03:04
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t6-s2_nothink16-vs-r1_thinkretry/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t7-w2_deep100-vs-s2_nothink16 21:03:22
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t7-w2_deep100-vs-s2_nothink16/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t9-r2_lb8-vs-w2_deep100 21:03:43
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t9-r2_lb8-vs-w2_deep100/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t10-l9_lb1long-vs-b2_sprint 21:03:58
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t10-l9_lb1long-vs-b2_sprint/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t11-s1_nothink-vs-b1_fast 21:04:14
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t11-s1_nothink-vs-b1_fast/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:04:31
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t14-t2_nothink80_d29-vs-b2_sprint/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t17-s4_nothink32-vs-s2_nothink16 21:04:47
+unfilled placeholder in prompts/user_B2.txt
+--- opus B2 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:04:47
+unfilled placeholder in prompts/user_B2.txt
+--- opus B2 a4-t20-l9_lb1long-vs-s1_nothink 21:04:47
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t20-l9_lb1long-vs-s1_nothink/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B2 a4-t21-b1_fast-vs-w2_deep100 21:05:06
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t21-b1_fast-vs-w2_deep100/opus_B2_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t3-t1_think80_ref-vs-s1_nothink 21:05:27
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t3-t1_think80_ref-vs-s1_nothink/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t4-r1_thinkretry-vs-s2_nothink16 21:05:41
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t4-r1_thinkretry-vs-s2_nothink16/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t6-s2_nothink16-vs-r1_thinkretry 21:05:56
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t6-s2_nothink16-vs-r1_thinkretry/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t7-w2_deep100-vs-s2_nothink16 21:06:08
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t7-w2_deep100-vs-s2_nothink16/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t9-r2_lb8-vs-w2_deep100 21:06:22
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t9-r2_lb8-vs-w2_deep100/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t10-l9_lb1long-vs-b2_sprint 21:06:33
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t10-l9_lb1long-vs-b2_sprint/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t11-s1_nothink-vs-b1_fast 21:06:44
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t11-s1_nothink-vs-b1_fast/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:06:59
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t14-t2_nothink80_d29-vs-b2_sprint/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t17-s4_nothink32-vs-s2_nothink16 21:07:12
+unfilled placeholder in prompts/user_B3.txt
+--- opus B3 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:07:12
+unfilled placeholder in prompts/user_B3.txt
+--- opus B3 a4-t20-l9_lb1long-vs-s1_nothink 21:07:12
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t20-l9_lb1long-vs-s1_nothink/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B3 a4-t21-b1_fast-vs-w2_deep100 21:07:25
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t21-b1_fast-vs-w2_deep100/opus_B3_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t3-t1_think80_ref-vs-s1_nothink 21:07:38
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t3-t1_think80_ref-vs-s1_nothink/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t4-r1_thinkretry-vs-s2_nothink16 21:07:56
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t4-r1_thinkretry-vs-s2_nothink16/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t6-s2_nothink16-vs-r1_thinkretry 21:08:14
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t6-s2_nothink16-vs-r1_thinkretry/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t7-w2_deep100-vs-s2_nothink16 21:08:31
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t7-w2_deep100-vs-s2_nothink16/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t9-r2_lb8-vs-w2_deep100 21:08:51
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t9-r2_lb8-vs-w2_deep100/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t10-l9_lb1long-vs-b2_sprint 21:09:02
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t10-l9_lb1long-vs-b2_sprint/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t11-s1_nothink-vs-b1_fast 21:09:13
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t11-s1_nothink-vs-b1_fast/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:09:27
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t14-t2_nothink80_d29-vs-b2_sprint/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t17-s4_nothink32-vs-s2_nothink16 21:09:39
+unfilled placeholder in prompts/user_B1.txt
+--- opus B1 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:09:39
+unfilled placeholder in prompts/user_B1.txt
+--- opus B1 a4-t20-l9_lb1long-vs-s1_nothink 21:09:39
+             ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t20-l9_lb1long-vs-s1_nothink/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- opus B1 a4-t21-b1_fast-vs-w2_deep100 21:09:55
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mj-seas/miniconda3/lib/python3.13/pathlib/_local.py", line 385, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/tmp/claude-1000/s/775998812534/scratchpad/blind_hold/baseline_a4/a4-t21-b1_fast-vs-w2_deep100/opus_B1_1.headless.json' is not in the subpath of '/home/mj-seas/forkpoint'
+--- haiku B3 a4-t3-t1_think80_ref-vs-s1_nothink 21:10:16
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t3-t1_think80_ref-vs-s1_nothink haiku B3 #1 [headless]: tool_use, 2 in / 3259 out, $0.004, parsed=yes, 17.2s
+--- haiku B3 a4-t4-r1_thinkretry-vs-s2_nothink16 21:10:33
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t4-r1_thinkretry-vs-s2_nothink16 haiku B3 #1 [headless]: tool_use, 2 in / 4417 out, $0.004, parsed=yes, 21.5s
+--- haiku B3 a4-t6-s2_nothink16-vs-r1_thinkretry 21:10:55
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t6-s2_nothink16-vs-r1_thinkretry haiku B3 #1 [headless]: tool_use, 6 in / 3983 out, $0.007, parsed=yes, 19.4s
+--- haiku B3 a4-t7-w2_deep100-vs-s2_nothink16 21:11:14
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t7-w2_deep100-vs-s2_nothink16 haiku B3 #1 [headless]: tool_use, 2 in / 3062 out, $0.003, parsed=yes, 15.7s
+--- haiku B3 a4-t9-r2_lb8-vs-w2_deep100 21:11:30
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t9-r2_lb8-vs-w2_deep100 haiku B3 #1 [headless]: tool_use, 2 in / 1791 out, $0.003, parsed=yes, 9.8s
+--- haiku B3 a4-t10-l9_lb1long-vs-b2_sprint 21:11:40
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t10-l9_lb1long-vs-b2_sprint haiku B3 #1 [headless]: tool_use, 2 in / 2228 out, $0.002, parsed=yes, 12.7s
+--- haiku B3 a4-t11-s1_nothink-vs-b1_fast 21:11:53
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t11-s1_nothink-vs-b1_fast haiku B3 #1 [headless]: tool_use, 2 in / 1635 out, $0.003, parsed=yes, 8.9s
+--- haiku B3 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:12:02
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t14-t2_nothink80_d29-vs-b2_sprint haiku B3 #1 [headless]: tool_use, 2 in / 2026 out, $0.003, parsed=yes, 11.4s
+--- haiku B3 a4-t17-s4_nothink32-vs-s2_nothink16 21:12:14
+unfilled placeholder in prompts/user_B3.txt
+--- haiku B3 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:12:14
+unfilled placeholder in prompts/user_B3.txt
+--- haiku B3 a4-t20-l9_lb1long-vs-s1_nothink 21:12:14
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t20-l9_lb1long-vs-s1_nothink haiku B3 #1 [headless]: tool_use, 2 in / 2594 out, $0.003, parsed=yes, 13.3s
+--- haiku B3 a4-t21-b1_fast-vs-w2_deep100 21:12:27
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t21-b1_fast-vs-w2_deep100 haiku B3 #1 [headless]: tool_use, 2 in / 2590 out, $0.003, parsed=yes, 13.4s
+--- haiku B2 a4-t3-t1_think80_ref-vs-s1_nothink 21:12:41
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t3-t1_think80_ref-vs-s1_nothink haiku B2 #1 [headless]: tool_use, 4 in / 5119 out, $0.116, parsed=yes, 29.3s
+--- haiku B2 a4-t4-r1_thinkretry-vs-s2_nothink16 21:13:10
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t4-r1_thinkretry-vs-s2_nothink16 haiku B2 #1 [headless]: tool_use, 2 in / 5072 out, $0.068, parsed=yes, 23.5s
+--- haiku B2 a4-t6-s2_nothink16-vs-r1_thinkretry 21:13:34
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t6-s2_nothink16-vs-r1_thinkretry haiku B2 #1 [headless]: tool_use, 6 in / 4221 out, $0.166, parsed=yes, 20.4s
+--- haiku B2 a4-t7-w2_deep100-vs-s2_nothink16 21:13:54
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t7-w2_deep100-vs-s2_nothink16 haiku B2 #1 [headless]: tool_use, 2 in / 2619 out, $0.011, parsed=yes, 14.3s
+--- haiku B2 a4-t9-r2_lb8-vs-w2_deep100 21:14:09
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t9-r2_lb8-vs-w2_deep100 haiku B2 #1 [headless]: tool_use, 2 in / 1620 out, $0.085, parsed=yes, 9.7s
+--- haiku B2 a4-t10-l9_lb1long-vs-b2_sprint 21:14:19
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t10-l9_lb1long-vs-b2_sprint haiku B2 #1 [headless]: tool_use, 6 in / 2400 out, $0.075, parsed=yes, 13.8s
+--- haiku B2 a4-t11-s1_nothink-vs-b1_fast 21:14:33
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t11-s1_nothink-vs-b1_fast haiku B2 #1 [headless]: tool_use, 2 in / 3166 out, $0.107, parsed=yes, 17.2s
+--- haiku B2 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:14:50
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t14-t2_nothink80_d29-vs-b2_sprint haiku B2 #1 [headless]: tool_use, 2 in / 2842 out, $0.058, parsed=yes, 15.1s
+--- haiku B2 a4-t17-s4_nothink32-vs-s2_nothink16 21:15:05
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t17-s4_nothink32-vs-s2_nothink16 haiku B2 #1 [headless]: ERROR exit 1, success: Prompt is too long, 0.8s
+--- haiku B2 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:15:06
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep haiku B2 #1 [headless]: tool_use, 2 in / 4152 out, $0.109, parsed=yes, 22.6s
+--- haiku B2 a4-t20-l9_lb1long-vs-s1_nothink 21:15:29
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t20-l9_lb1long-vs-s1_nothink haiku B2 #1 [headless]: tool_use, 2 in / 3150 out, $0.081, parsed=yes, 17.1s
+--- haiku B2 a4-t21-b1_fast-vs-w2_deep100 21:15:46
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t21-b1_fast-vs-w2_deep100 haiku B2 #1 [headless]: tool_use, 4 in / 4986 out, $0.108, parsed=yes, 35.2s
+--- fable B3 a4-t3-t1_think80_ref-vs-s1_nothink 21:16:21
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t3-t1_think80_ref-vs-s1_nothink fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.2s
+--- fable B3 a4-t4-r1_thinkretry-vs-s2_nothink16 21:16:23
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t4-r1_thinkretry-vs-s2_nothink16 fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B3 a4-t6-s2_nothink16-vs-r1_thinkretry 21:16:24
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t6-s2_nothink16-vs-r1_thinkretry fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B3 a4-t7-w2_deep100-vs-s2_nothink16 21:16:25
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t7-w2_deep100-vs-s2_nothink16 fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+--- fable B3 a4-t9-r2_lb8-vs-w2_deep100 21:16:26
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t9-r2_lb8-vs-w2_deep100 fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 0.9s
+--- fable B3 a4-t10-l9_lb1long-vs-b2_sprint 21:16:27
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t10-l9_lb1long-vs-b2_sprint fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 0.9s
+--- fable B3 a4-t11-s1_nothink-vs-b1_fast 21:16:28
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t11-s1_nothink-vs-b1_fast fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B3 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:16:29
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t14-t2_nothink80_d29-vs-b2_sprint fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+--- fable B3 a4-t17-s4_nothink32-vs-s2_nothink16 21:16:30
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t17-s4_nothink32-vs-s2_nothink16 fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+--- fable B3 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:16:31
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 0.9s
+--- fable B3 a4-t20-l9_lb1long-vs-s1_nothink 21:16:32
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t20-l9_lb1long-vs-s1_nothink fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B3 a4-t21-b1_fast-vs-w2_deep100 21:16:34
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t21-b1_fast-vs-w2_deep100 fable B3 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t3-t1_think80_ref-vs-s1_nothink 21:16:35
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t3-t1_think80_ref-vs-s1_nothink fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+--- fable B2 a4-t4-r1_thinkretry-vs-s2_nothink16 21:16:36
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t4-r1_thinkretry-vs-s2_nothink16 fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t6-s2_nothink16-vs-r1_thinkretry 21:16:37
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t6-s2_nothink16-vs-r1_thinkretry fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t7-w2_deep100-vs-s2_nothink16 21:16:38
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t7-w2_deep100-vs-s2_nothink16 fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.2s
+--- fable B2 a4-t9-r2_lb8-vs-w2_deep100 21:16:39
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t9-r2_lb8-vs-w2_deep100 fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t10-l9_lb1long-vs-b2_sprint 21:16:40
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t10-l9_lb1long-vs-b2_sprint fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t11-s1_nothink-vs-b1_fast 21:16:41
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t11-s1_nothink-vs-b1_fast fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.0s
+--- fable B2 a4-t14-t2_nothink80_d29-vs-b2_sprint 21:16:43
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t14-t2_nothink80_d29-vs-b2_sprint fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+--- fable B2 a4-t17-s4_nothink32-vs-s2_nothink16 21:16:44
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t17-s4_nothink32-vs-s2_nothink16 fable B2 #1 [headless]: ERROR exit 1, success: Prompt is too long, 1.0s
+--- fable B2 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep 21:16:45
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.2s
+--- fable B2 a4-t20-l9_lb1long-vs-s1_nothink 21:16:46
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t20-l9_lb1long-vs-s1_nothink fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.5s
+--- fable B2 a4-t21-b1_fast-vs-w2_deep100 21:16:48
+1 headless calls through `claude` 2.1.281 (Claude Code), concurrency 1
+  a4-t21-b1_fast-vs-w2_deep100 fable B2 #1 [headless]: ERROR exit 1, success: API Error: 400 Claude Code 2.1.281 does not support this model; version 2.1.290 or newer is required. R, 1.1s
+=== ALL CELLS DONE 2026-12-05 21:16:49

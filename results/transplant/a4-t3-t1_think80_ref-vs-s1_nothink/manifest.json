@@ -1,0 +1,56 @@
+{
+ "pair": "a4-t3-t1_think80_ref-vs-s1_nothink",
+ "suite": "a4",
+ "task": 3,
+ "instance": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+ "pass_run": "t1_think80_ref",
+ "fail_run": "s1_nothink",
+ "created_at": "2026-12-05T21:01:13-05:00",
+ "repo_rev": "13ce65c",
+ "files": {
+  "internal/storage/fs/object/file.go": {
+   "kind": "pass_only",
+   "patch": "internal__storage__fs__object__file.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/storage/fs/object/file_test.go": {
+   "kind": "pass_only",
+   "patch": "internal__storage__fs__object__file_test.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/storage/fs/object/fileinfo.go": {
+   "kind": "both_differ",
+   "patch": "internal__storage__fs__object__fileinfo.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/storage/fs/object/store.go": {
+   "kind": "pass_only",
+   "patch": "internal__storage__fs__object__store.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/storage/fs/snapshot.go": {
+   "kind": "pass_only",
+   "patch": "internal__storage__fs__snapshot.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "internal/storage/fs/store.go": {
+   "kind": "pass_only",
+   "patch": "internal__storage__fs__store.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [
+  "go.work.sum",
+  "internal/common/store_mock.go"
+ ],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

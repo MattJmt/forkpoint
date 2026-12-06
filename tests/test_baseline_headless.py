@@ -10,8 +10,11 @@ import unittest
 
 from forkpoint.runs import REPO
 
+import sys
+
 spec = importlib.util.spec_from_file_location("baseline", REPO / "scripts" / "baseline.py")
 baseline = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = baseline          # dataclasses resolve annotations through sys.modules
 spec.loader.exec_module(baseline)
 
 ANSWER = {"candidates": [{"step": 12, "cause": "wrong fix", "reason": "r1"},
@@ -23,7 +26,10 @@ SUCCESS = {"type": "result", "subtype": "success", "is_error": False, "duration_
            "total_cost_usd": 0.0123,
            "usage": {"input_tokens": 1500, "cache_creation_input_tokens": 20000, "cache_read_input_tokens": 0,
                      "output_tokens": 400},
-           "modelUsage": {"claude-haiku-5-5": {"inputTokens": 21500, "outputTokens": 400, "costUSD": 0.0123}}}
+           # the CLI's own side call (its default small model, the prompt as input, a few output tokens)
+           "modelUsage": {"claude-haiku-4-5-20251001": {"inputTokens": 21000, "outputTokens": 15, "costUSD": 0.021},
+                          "claude-haiku-5-5": {"inputTokens": 1500, "outputTokens": 400, "costUSD": 0.0123,
+                                               "cacheCreationInputTokens": 20000}}}
 
 
 class ParseCliOutput(unittest.TestCase):
@@ -35,7 +41,8 @@ class ParseCliOutput(unittest.TestCase):
                          (1500, 20000, 0, 400))
         self.assertEqual(r.cost_cli_usd, 0.0123)
         self.assertEqual(r.stop_reason, "end_turn")
-        self.assertEqual(r.model_used, "claude-haiku-5-5")
+        self.assertEqual(r.model_used, "claude-haiku-5-5")          # the answering model, not the side call
+        self.assertEqual(list(r.extra["side_calls"]), ["claude-haiku-4-5-20251001"])
         self.assertEqual(json.loads(r.answer_text), ANSWER)
         parsed, problem = baseline.parse_answer(r.answer_text, 30)
         self.assertEqual(problem, "")

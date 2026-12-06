@@ -1,0 +1,328 @@
+{
+ "pair": "a4-t10-w2_deep100-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "pass_run": "w2_deep100",
+ "fail_run": "b2_sprint",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B1",
+ "sample": 2,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:05:36-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "705613fd20112722",
+ "n_fail": 15,
+ "n_pass": 40,
+ "wall_s": 15.3,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 1251,
+ "cache_creation_tokens": 1943,
+ "cache_read_tokens": 67834,
+ "cost_usd": 0.304152,
+ "cost_cli_usd": 0.0576788,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 15,
+    "cause": "budget exhausted",
+    "reason": "The run had already found every insertion point by step 12 but had made no edit. At step 15 it ran the unchanged test suite, the command hung until the 120s timeout, and the time limit then ended the run with an empty patch."
+   },
+   {
+    "step": 13,
+    "cause": "budget exhausted",
+    "reason": "After locating all three rollup lists and the detection logic, the run turned to reading the test file at step 13 and reading it again at step 14 instead of adding the KB entries. Several minutes went by with no tool calls, and that detour used up the time budget before any fix was written."
+   },
+   {
+    "step": 15,
+    "cause": "environment error",
+    "reason": "The go test command at step 15 timed out after 120s with no output, probably because compiling in the sandbox was slow. That cost the last of the remaining time, and the run never got to edit windows.go."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 17579,
+  "stop_reason": "tool_use",
+  "session_id": "e629d1e1-247c-47f5-a26c-0713de3d2fc0",
+  "total_cost_usd": 0.0576788,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 1943,
+   "cache_read_input_tokens": 67834,
+   "output_tokens": 1251,
+   "output_tokens_details": {
+    "thinking_tokens": 626
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1943,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 334,
+     "cache_read_input_tokens": 34410,
+     "cache_creation_input_tokens": 957,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 957
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 32945,
+    "outputTokens": 459,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0035240000000000007,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 434,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 1251,
+    "cacheReadInputTokens": 67834,
+    "cacheCreationInputTokens": 1943,
+    "webSearchRequests": 0,
+    "costUSD": 0.0541548,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 626,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 1943,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":15,\"cause\":\"budget exhausted\",\"reason\":\"The run had already found every insertion point by step 12 but had made no edit. At step 15 it ran the unchanged test suite, the command hung until the 120s timeout, and the time limit then ended the run with an empty patch.\"},{\"step\":13,\"cause\":\"budget exhausted\",\"reason\":\"After locating all three rollup lists and the detection logic, the run turned to reading the test file at step 13 and reading it again at step 14 instead of adding the KB entries. Several minutes went by with no tool calls, and that detour used up the time budget before any fix was written.\"},{\"step\":15,\"cause\":\"environment error\",\"reason\":\"The go test command at step 15 timed out after 120s with no output, probably because compiling in the sandbox was slow. That cost the last of the remaining time, and the run never got to edit windows.go.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 15,
+     "cause": "budget exhausted",
+     "reason": "The run had already found every insertion point by step 12 but had made no edit. At step 15 it ran the unchanged test suite, the command hung until the 120s timeout, and the time limit then ended the run with an empty patch."
+    },
+    {
+     "step": 13,
+     "cause": "budget exhausted",
+     "reason": "After locating all three rollup lists and the detection logic, the run turned to reading the test file at step 13 and reading it again at step 14 instead of adding the KB entries. Several minutes went by with no tool calls, and that detour used up the time budget before any fix was written."
+    },
+    {
+     "step": 15,
+     "cause": "environment error",
+     "reason": "The go test command at step 15 timed out after 120s with no output, probably because compiling in the sandbox was slow. That cost the last of the remaining time, and the run never got to edit windows.go."
+    }
+   ]
+  },
+  "ttft_ms": 8141,
+  "type": "result",
+  "duration_ms": 14715,
+  "uuid": "6e6268e0-ef7b-4016-9068-3cc74fe7732f",
+  "ttft_stream_ms": 1703,
+  "time_to_request_ms": 95,
+  "time_to_request_phases_ms": {
+   "other": 2,
+   "system_prompt": 41,
+   "resume_other": 0,
+   "process_user_input": 2,
+   "input_attachments": 24,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 3,
+   "init_frame_send": 2,
+   "engine_pickup": 0,
+   "loop_entry": 8,
+   "message_prep": 0,
+   "model_config_wait": 1,
+   "autocompact": 2,
+   "request_announcements": 3,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 2,
+   "message_normalization": 0,
+   "client_creation": 1,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 1,
+  "time_to_request_cpu_ms": 154,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 13,
+   "cpu_ms": 39,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 13,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 6,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 1,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1703,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 32945,
+   "outputTokens": 459,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0035240000000000007,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 434,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 6,
+  "outputTokens": 1251,
+  "cacheReadInputTokens": 67834,
+  "cacheCreationInputTokens": 1943,
+  "webSearchRequests": 0,
+  "costUSD": 0.0541548,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 626,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 1943,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 17579,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 15.3,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

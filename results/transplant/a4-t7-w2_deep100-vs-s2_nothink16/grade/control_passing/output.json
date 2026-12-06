@@ -1,0 +1,16 @@
+{
+  "tests": [
+    {
+      "name": "TestFullTable",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestHeadlessTable",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestTruncatedTable",
+      "status": "PASSED"
+    }
+  ]
+}

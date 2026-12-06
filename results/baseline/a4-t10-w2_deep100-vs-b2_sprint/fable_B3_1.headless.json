@@ -1,0 +1,328 @@
+{
+ "pair": "a4-t10-w2_deep100-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "pass_run": "w2_deep100",
+ "fail_run": "b2_sprint",
+ "model": "fable",
+ "model_id": "claude-fable-5-2",
+ "model_used": "claude-fable-5-2",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:07:47-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "1b3125cea41094e3",
+ "n_fail": 15,
+ "n_pass": 40,
+ "wall_s": 9.0,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 749,
+ "cache_creation_tokens": 6712,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.094816,
+ "cost_cli_usd": 0.13848560000000001,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 15,
+    "cause": "budget exhausted",
+    "reason": "Before making any edit, the run launches a cold `go test ./scanner/` with the default 120s timeout; it is killed with no output and the run then stops on time_limit with an empty patch. The passing run made its three map edits first and reran with `timeout 600`."
+   },
+   {
+    "step": 15,
+    "cause": "environment error",
+    "reason": "The go test command is killed by the sandbox's 120s timeout during the slow cold compile of the scanner package, and the run ends there with no edit written. The passing run hit the same timeout on its build but had time left to retry with a longer one."
+   },
+   {
+    "step": 14,
+    "cause": "budget exhausted",
+    "reason": "The run re-reads nearly the same test file range it had just read at step 13 instead of starting to edit `windowsReleases`. This extra exploration uses up remaining time, so no edit to scanner/windows.go is ever made."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 10245,
+  "stop_reason": "tool_use",
+  "session_id": "6c36d341-6489-4dc7-82a8-91cae5c473c9",
+  "total_cost_usd": 0.13848560000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6712,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 749,
+   "output_tokens_details": {
+    "thinking_tokens": 392
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6712,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 749,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 6712,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6712
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 6640,
+    "outputTokens": 350,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0008390000000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 325,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 749,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 6712,
+    "webSearchRequests": 0,
+    "costUSD": 0.1376466,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 392,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 6712,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":15,\"cause\":\"budget exhausted\",\"reason\":\"Before making any edit, the run launches a cold `go test ./scanner/` with the default 120s timeout; it is killed with no output and the run then stops on time_limit with an empty patch. The passing run made its three map edits first and reran with `timeout 600`.\"},{\"step\":15,\"cause\":\"environment error\",\"reason\":\"The go test command is killed by the sandbox's 120s timeout during the slow cold compile of the scanner package, and the run ends there with no edit written. The passing run hit the same timeout on its build but had time left to retry with a longer one.\"},{\"step\":14,\"cause\":\"budget exhausted\",\"reason\":\"The run re-reads nearly the same test file range it had just read at step 13 instead of starting to edit `windowsReleases`. This extra exploration uses up remaining time, so no edit to scanner/windows.go is ever made.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 15,
+     "cause": "budget exhausted",
+     "reason": "Before making any edit, the run launches a cold `go test ./scanner/` with the default 120s timeout; it is killed with no output and the run then stops on time_limit with an empty patch. The passing run made its three map edits first and reran with `timeout 600`."
+    },
+    {
+     "step": 15,
+     "cause": "environment error",
+     "reason": "The go test command is killed by the sandbox's 120s timeout during the slow cold compile of the scanner package, and the run ends there with no edit written. The passing run hit the same timeout on its build but had time left to retry with a longer one."
+    },
+    {
+     "step": 14,
+     "cause": "budget exhausted",
+     "reason": "The run re-reads nearly the same test file range it had just read at step 13 instead of starting to edit `windowsReleases`. This extra exploration uses up remaining time, so no edit to scanner/windows.go is ever made."
+    }
+   ]
+  },
+  "ttft_ms": 5293,
+  "type": "result",
+  "duration_ms": 8417,
+  "uuid": "075c8cf9-3651-4f6f-9243-99f5732a43c7",
+  "ttft_stream_ms": 1512,
+  "time_to_request_ms": 70,
+  "time_to_request_phases_ms": {
+   "other": 3,
+   "system_prompt": 19,
+   "resume_other": 0,
+   "process_user_input": 2,
+   "input_attachments": 8,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 2,
+   "engine_pickup": 0,
+   "loop_entry": 4,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 1,
+   "request_announcements": 3,
+   "query_setup": 0,
+   "model_gates": 4,
+   "tool_schema_build": 11,
+   "message_normalization": 1,
+   "client_creation": 2,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 8,
+  "time_to_request_cpu_ms": 117,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 5,
+   "cpu_ms": 14,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 4,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 7,
+   "placement_ms": 3,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 1,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1512,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-fable-5-2",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6640,
+   "outputTokens": 350,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008390000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 325,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 749,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 6712,
+  "webSearchRequests": 0,
+  "costUSD": 0.1376466,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 392,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 6712,
+  "canonicalModel": "claude-fable-5-2",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 10245,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 9.0,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-fable-5-2",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

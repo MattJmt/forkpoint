@@ -1,0 +1,294 @@
+{
+ "pair": "a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep",
+ "suite": "a4",
+ "task": 18,
+ "pass_run": "t2_nothink80_d29",
+ "fail_run": "s3_nothink24_rep",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 3,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:03:20-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "2e18a7170996451d",
+ "n_fail": 48,
+ "n_pass": 69,
+ "wall_s": 10.7,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 1704,
+ "cache_creation_tokens": 1011,
+ "cache_read_tokens": 16702,
+ "cost_usd": 0.002623,
+ "cost_cli_usd": 0.00298172,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 48,
+    "cause": "budget exhausted",
+    "reason": "The failing run made no edits in 48 steps, spending most of them reading files and running searches, and its last action was a grep that failed on an unrecognized option. It hit max_iterations with an empty patch, so the required data-testid changes were never made."
+   },
+   {
+    "step": 22,
+    "cause": "budget exhausted",
+    "reason": "Around here the run detours into eo/message components (ViewEOMessage, EO header and recipient files) that the required test IDs mostly do not depend on. It repeats broad listing and reading of files without moving to edits, and the budget runs out before any change is made."
+   },
+   {
+    "step": 48,
+    "cause": "tests misread or not run",
+    "reason": "The run never ran a test or a working search after the failed grep, so it never checked whether the required identifiers were in place. It kept exploring instead of verifying or editing, and the attempt ended with no patch."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 11680,
+  "stop_reason": "tool_use",
+  "session_id": "c52bf05d-1669-46e3-b2f8-373fed1f8e22",
+  "total_cost_usd": 0.00298172,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1011,
+   "cache_read_input_tokens": 16702,
+   "output_tokens": 1704,
+   "output_tokens_details": {
+    "thinking_tokens": 1351
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1011,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1704,
+     "cache_read_input_tokens": 16702,
+     "cache_creation_input_tokens": 1011,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1011
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 16225,
+    "outputTokens": 1980,
+    "cacheReadInputTokens": 16702,
+    "cacheCreationInputTokens": 1011,
+    "webSearchRequests": 0,
+    "costUSD": 0.00298172,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1611,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 1011,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":48,\"cause\":\"budget exhausted\",\"reason\":\"The failing run made no edits in 48 steps, spending most of them reading files and running searches, and its last action was a grep that failed on an unrecognized option. It hit max_iterations with an empty patch, so the required data-testid changes were never made.\"},{\"step\":22,\"cause\":\"budget exhausted\",\"reason\":\"Around here the run detours into eo/message components (ViewEOMessage, EO header and recipient files) that the required test IDs mostly do not depend on. It repeats broad listing and reading of files without moving to edits, and the budget runs out before any change is made.\"},{\"step\":48,\"cause\":\"tests misread or not run\",\"reason\":\"The run never ran a test or a working search after the failed grep, so it never checked whether the required identifiers were in place. It kept exploring instead of verifying or editing, and the attempt ended with no patch.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 48,
+     "cause": "budget exhausted",
+     "reason": "The failing run made no edits in 48 steps, spending most of them reading files and running searches, and its last action was a grep that failed on an unrecognized option. It hit max_iterations with an empty patch, so the required data-testid changes were never made."
+    },
+    {
+     "step": 22,
+     "cause": "budget exhausted",
+     "reason": "Around here the run detours into eo/message components (ViewEOMessage, EO header and recipient files) that the required test IDs mostly do not depend on. It repeats broad listing and reading of files without moving to edits, and the budget runs out before any change is made."
+    },
+    {
+     "step": 48,
+     "cause": "tests misread or not run",
+     "reason": "The run never ran a test or a working search after the failed grep, so it never checked whether the required identifiers were in place. It kept exploring instead of verifying or editing, and the attempt ended with no patch."
+    }
+   ]
+  },
+  "ttft_ms": 8151,
+  "type": "result",
+  "duration_ms": 9761,
+  "uuid": "c95dd623-3d04-48e9-83f6-222481267abd",
+  "ttft_stream_ms": 1061,
+  "time_to_request_ms": 173,
+  "time_to_request_phases_ms": {
+   "other": 6,
+   "system_prompt": 85,
+   "resume_other": 0,
+   "process_user_input": 5,
+   "input_attachments": 20,
+   "input_hooks": 3,
+   "conversation_append": 0,
+   "tool_pool_refresh": 2,
+   "init_message": 8,
+   "init_frame_send": 4,
+   "engine_pickup": 2,
+   "loop_entry": 10,
+   "message_prep": 2,
+   "model_config_wait": 2,
+   "autocompact": 4,
+   "request_announcements": 8,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 4,
+   "message_normalization": 1,
+   "client_creation": 1,
+   "request_build": 5
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 45,
+  "time_to_request_cpu_ms": 257,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 13,
+   "cpu_ms": 36,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 4,
+   "ambient_wait_ms": 12,
+   "render_ms": 1,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 1,
+   "render_ms": 1,
+   "after_ms": 1,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 1,
+   "headers_ms": 0,
+   "cache_break_record_ms": 1,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 2,
+   "record_attempt_ms": 0,
+   "other_ms": 1,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 1062,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 16225,
+  "outputTokens": 1980,
+  "cacheReadInputTokens": 16702,
+  "cacheCreationInputTokens": 1011,
+  "webSearchRequests": 0,
+  "costUSD": 0.00298172,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 1611,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 1011,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 11680,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 10.7,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

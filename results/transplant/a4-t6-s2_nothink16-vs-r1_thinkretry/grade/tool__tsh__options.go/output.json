@@ -1,0 +1,16 @@
+{
+  "tests": [
+    {
+      "name": "TestFetchDatabaseCreds",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestFailedLogin",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestOIDCLogin",
+      "status": "ERROR"
+    }
+  ]
+}

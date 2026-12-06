@@ -1,0 +1,49 @@
+{
+ "pair": "a4-t20-s3_nothink24_rep-vs-s1_nothink",
+ "suite": "a4",
+ "task": 20,
+ "instance": "instance_ansible__ansible-935528e22e5283ee3f63a8772830d3d01f55ed8c-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+ "pass_run": "s3_nothink24_rep",
+ "fail_run": "s1_nothink",
+ "created_at": "2026-12-05T22:04:03-05:00",
+ "repo_rev": "13ce65c",
+ "grade_timeout": 1800,
+ "files": [
+  {
+   "file": "lib/ansible/plugins/connection/ssh.py",
+   "kind": "both_differ",
+   "patch": "lib__ansible__plugins__connection__ssh.py.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 1,
+    "status": "graded",
+    "seconds": 21.9,
+    "note": "1",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t20-s3_nothink24_rep-vs-s1_nothink/grade/lib__ansible__plugins__connection__ssh.py"
+   }
+  }
+ ],
+ "both_same": [],
+ "controls": {
+  "passing": {
+   "resolved": 1,
+   "status": "graded",
+   "seconds": 21.7,
+   "note": "1",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t20-s3_nothink24_rep-vs-s1_nothink/grade/control_passing",
+   "expected": 1
+  },
+  "failing": {
+   "resolved": 0,
+   "status": "graded",
+   "seconds": 21.9,
+   "note": "0",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t20-s3_nothink24_rep-vs-s1_nothink/grade/control_failing",
+   "expected": 0
+  }
+ },
+ "controls_agree": true,
+ "note": "",
+ "seconds_total": 65.5
+}

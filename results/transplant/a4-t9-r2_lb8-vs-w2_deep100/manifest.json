@@ -1,0 +1,59 @@
+{
+ "pair": "a4-t9-r2_lb8-vs-w2_deep100",
+ "suite": "a4",
+ "task": 9,
+ "instance": "instance_future-architect__vuls-83bcca6e669ba2e4102f26c4a2b52f78c7861f1a",
+ "pass_run": "r2_lb8",
+ "fail_run": "w2_deep100",
+ "created_at": "2026-12-05T21:11:03-05:00",
+ "repo_rev": "13ce65c",
+ "files": {
+  "models/packages.go": {
+   "kind": "both_differ",
+   "patch": "models__packages.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "models/scanresults.go": {
+   "kind": "fail_only",
+   "patch": "models__scanresults.go.diff",
+   "donor": "removed",
+   "problems": []
+  },
+  "report/tui.go": {
+   "kind": "pass_only",
+   "patch": "report__tui.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "report/util.go": {
+   "kind": "pass_only",
+   "patch": "report__util.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "scan/base.go": {
+   "kind": "pass_only",
+   "patch": "scan__base.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "scan/debian.go": {
+   "kind": "both_differ",
+   "patch": "scan__debian.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  },
+  "scan/redhatbase.go": {
+   "kind": "both_differ",
+   "patch": "scan__redhatbase.go.diff",
+   "donor": "passing patch",
+   "problems": []
+  }
+ },
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

@@ -1,0 +1,12 @@
+pair a4-t4-r1_thinkretry-vs-s2_nothink16
+passing run r1_thinkretry: 43 steps    failing run s2_nothink16: 73 steps
+alignment (nw): 15 same, 16 similar, 42 failing steps without a counterpart, 12 passing steps without one
+final patches differ in: examples/bench/example.go, lib/benchmark/benchmark.go, lib/benchmark/linear.go
+
+Top 3 steps in the FAILING run (full step: python3 -m forkpoint show a4-t4-s2_nothink16 --step N)
+ 1. step 24   score 2.00  unmatched_first +patch  (also: edit_differs)
+    start of 10 steps (steps 24-33) with no counterpart in the passing run
+ 2. step 7    score 1.00  outcome_differs
+    `grep .` succeeds here; the same action fails with an error in the passing run (its step 10)
+ 3. step 44   score 1.00  unmatched_later +patch
+    start of 9 steps (steps 44-52) with no counterpart in the passing run

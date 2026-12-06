@@ -1,0 +1,2 @@
+# go.flipt.io/flipt/internal/storage/fs
+internal/storage/fs/snapshot.go:135:28: undefined: EtagInfo

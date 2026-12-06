@@ -1,0 +1,27 @@
+Running selected tests: TestSplitIntoBlocks Test_detectScanDest/asterisk Test_base_parseListenPorts/empty Test_base_parseLsProcExe/systemd Test_base_parseLsOf/lsof Test_updatePortStatus/nil_affected_procs Test_matchListenPorts Test_detectScanDest/dup-addr TestGetUpdatablePackNames Test_updatePortStatus/nil_listen_ports TestParseYumCheckUpdateLinesAmazon TestParseSystemctlStatus Test_detectScanDest Test_base_parseGrepProcMap Test_detectScanDest/single-addr TestParseChangelog/vlc TestParseDockerPs TestParseYumCheckUpdateLine Test_base_parseListenPorts/normal Test_debian_parseGetPkgName Test_debian_parseGetPkgName/success Test_base_parseLsProcExe TestParseIp Test_detectScanDest/empty Test_matchListenPorts/open_empty TestGetChangelogCache TestParseYumCheckUpdateLines TestDecorateCmd TestParseBlock Test_matchListenPorts/single_match Test_matchListenPorts/asterisk_match TestParsePkgInfo TestScanUpdatablePackages Test_updatePortStatus/update_multi_packages TestIsRunningKernelSUSE TestParseIfconfig TestParseInstalledPackagesLinesRedhat Test_updatePortStatus/update_match_single_address Test_updatePortStatus/update_match_asterisk Test_base_parseListenPorts TestParseChangelog/realvnc-vnc-server Test_updatePortStatus TestScanUpdatablePackage Test_base_parseLsOf Test_updatePortStatus/update_match_multi_address TestParseAptCachePolicy TestIsRunningKernelRedHatLikeLinux TestGetCveIDsFromChangelog TestSplitAptCachePolicy Test_base_parseListenPorts/ipv6_loopback TestIsAwsInstanceID TestParseLxdPs Test_detectScanDest/multi-addr Test_matchListenPorts/no_match_address Test_matchListenPorts/no_match_port TestParseScanedPackagesLineRedhat Test_matchListenPorts/port_empty TestParseChangelog TestParseNeedsRestarting Test_base_parseListenPorts/asterisk TestViaHTTP Test_base_parseGrepProcMap/systemd TestParseApkVersion TestParseOSRelease TestParseApkInfo TestParsePkgVersion TestParseCheckRestart TestPackage_HasPortScanSuccessOn TestPackage_HasPortScanSuccessOn/no_affected_procs TestPackage_HasPortScanSuccessOn/all_empty_port_scan_success_on TestPackage_HasPortScanSuccessOn/one_non_empty_port_scan_success_on
+=== RUN   TestPackage_HasPortScanSuccessOn
+=== RUN   TestPackage_HasPortScanSuccessOn/no_affected_procs
+=== RUN   TestPackage_HasPortScanSuccessOn/all_empty_port_scan_success_on
+=== RUN   TestPackage_HasPortScanSuccessOn/one_non_empty_port_scan_success_on
+--- PASS: TestPackage_HasPortScanSuccessOn (0.00s)
+    --- PASS: TestPackage_HasPortScanSuccessOn/no_affected_procs (0.00s)
+    --- PASS: TestPackage_HasPortScanSuccessOn/all_empty_port_scan_success_on (0.00s)
+    --- PASS: TestPackage_HasPortScanSuccessOn/one_non_empty_port_scan_success_on (0.00s)
+PASS
+ok  	github.com/future-architect/vuls/models	0.004s
+# github.com/mattn/go-sqlite3
+sqlite3-binding.c: In function 'sqlite3SelectNew':
+sqlite3-binding.c:128049:10: warning: function may return address of local variable [-Wreturn-local-addr]
+128049 |   return pNew;
+       |          ^~~~
+sqlite3-binding.c:128009:10: note: declared here
+128009 |   Select standin;
+       |          ^~~~~~~
+# github.com/future-architect/vuls/scan [github.com/future-architect/vuls/scan.test]
+scan/redhatbase.go:524:12: o.parseListenPorts undefined (type *redhatBase has no field or method parseListenPorts)
+scan/base_test.go:360:20: tt.args.detectScanDest undefined (type base has no field or method detectScanDest)
+scan/base_test.go:443:14: tt.args.l.updatePortStatus undefined (type base has no field or method updatePortStatus)
+scan/base_test.go:479:6: l.updatePortStatus undefined (type base has no field or method updatePortStatus)
+scan/base_test.go:529:23: l.parseListenPorts undefined (type base has no field or method parseListenPorts)
+FAIL	github.com/future-architect/vuls/scan [build failed]
+FAIL

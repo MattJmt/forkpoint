@@ -1,0 +1,3 @@
+ M models/packages.go
+ M scan/debian.go
+ M scan/redhatbase.go

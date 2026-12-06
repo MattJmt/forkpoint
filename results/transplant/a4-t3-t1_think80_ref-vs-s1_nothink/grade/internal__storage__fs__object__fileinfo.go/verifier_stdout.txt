@@ -1,0 +1,38 @@
+@@a3-apply-log-begin@@
+Checking patch go.work.sum...
+Checking patch internal/common/store_mock.go...
+Checking patch internal/storage/fs/object/fileinfo.go...
+Applied patch go.work.sum cleanly.
+Applied patch internal/common/store_mock.go cleanly.
+Applied patch internal/storage/fs/object/fileinfo.go cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M go.work.sum
+ M internal/common/store_mock.go
+ M internal/storage/fs/object/fileinfo.go
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch internal/storage/fs/object/file_test.go...
+Checking patch internal/storage/fs/object/fileinfo_test.go...
+Checking patch internal/storage/fs/snapshot_test.go...
+Checking patch internal/storage/fs/store_test.go...
+Applied patch internal/storage/fs/object/file_test.go cleanly.
+Applied patch internal/storage/fs/object/fileinfo_test.go cleanly.
+Applied patch internal/storage/fs/snapshot_test.go cleanly.
+Applied patch internal/storage/fs/store_test.go cleanly.
+Required tests: 0
+Passed tests: 0
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 4
+Passed tests: 0
+Required tests that passed: 0
+
+RESULT: FAILED
+Missing tests: ['TestFSWithoutIndex', 'TestFileInfo', 'TestGetVersion', 'TestNewFile']

@@ -9,12 +9,15 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import sys
 from collections import Counter
 
 from .runs import DEV_SUITE, HELDOUT_SUITE, all_pairs, find_pair, find_taskrun
 from .session import PAIR_A, PAIR_B, dev_plan, labels, run_session, sessions
 from .trace import read_trace, render, render_step
+
+FIT_CONFIG = Path(__file__).resolve().parent.parent / "results" / "fit" / "config.json"
 
 
 def cmd_pairs(args) -> None:
@@ -102,7 +105,8 @@ def main(argv=None) -> None:
     p.add_argument("--rule", choices=["max", "sum", "earliest"], help="ranking rule")
     p.add_argument("--without", metavar="GROUPS",
                    help="comma-separated signal groups to switch off: actions, outcomes, file_state, phase")
-    p.add_argument("--config", help="a JSON file with weights and k (see forkpoint/config.py)")
+    p.add_argument("--config", default=str(FIT_CONFIG) if FIT_CONFIG.exists() else None,
+                   help="weights and k as JSON (default: the frozen fit results/fit/config.json if it exists, else the proposal priors)")
     p.add_argument("--html", metavar="OUT.html", help="also write the side-by-side HTML view to this file")
     p.set_defaults(fn=cmd_diff)
     p = sub.add_parser("draw", help="seeded draw of the held-out accuracy and pilot pairs")
@@ -140,6 +144,9 @@ def main(argv=None) -> None:
     p = sub.add_parser("relabel", help="append a new label for a failing run that already has one (post hoc, kept on record)")
     p.add_argument("pair", help="pair id, as printed by `pairs`")
     p.set_defaults(fn=lambda a: __import__("forkpoint.relabel", fromlist=["run"]).run(a))
+    p = sub.add_parser("pilot", help="run the next timing-pilot session with its assigned condition and aids")
+    p.add_argument("--status", action="store_true", help="only list the pilot sessions and their progress")
+    p.set_defaults(fn=lambda a: __import__("forkpoint.pilot", fromlist=["run"]).run(a))
     args = ap.parse_args(argv)
     try:
         args.fn(args)

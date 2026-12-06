@@ -12,3 +12,9 @@ Applied patch test/voice-broadcast/utils/__snapshots__/setUpVoiceBroadcastPreRec
 Applied patch test/voice-broadcast/utils/__snapshots__/startNewVoiceBroadcastRecording-test.ts.snap cleanly.
 Applied patch test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts cleanly.
 Applied patch test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts cleanly.
+Required tests: 61
+Passed tests: 147
+Required tests that passed: 58
+
+RESULT: FAILED
+Missing tests: ['test/components/views/settings/tabs/user/SessionManagerTab-test.tsx | Sign out | removes account data events for devices after sign out', 'test/voice-broadcast/utils/setUpVoiceBroadcastPreRecording-test.ts | when trying to start a broadcast if there is no connection | should show an info dialog and not set up a pre-recording', 'test/voice-broadcast/utils/startNewVoiceBroadcastRecording-test.ts | when trying to start a broadcast if there is no connection | should show an info dialog and not start a recording']

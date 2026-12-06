@@ -1,0 +1,13 @@
+diff --git a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
+index f5fad17cf..87efc2dfb 100644
+--- a/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
++++ b/applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx
+@@ -39,7 +39,7 @@ describe('MailRecipientItemSingle trust public key item in dropdown', () => {
+         getByText: (text: Matcher) => HTMLElement
+     ) => {
+         // Open the dropdown
+-        const recipientItem = getByTestId('message-header:from');
++        const recipientItem = getByTestId(`recipient:details-dropdown-${senderAddress}`);
+         fireEvent.click(recipientItem);
+         await tick();
+ 

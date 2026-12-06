@@ -1,0 +1,16 @@
+{
+ "pair": "a4-t10-l9_lb1long-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "instance": "instance_future-architect__vuls-030b2e03525d68d74cb749959aac2d7f3fc0effa",
+ "pass_run": "l9_lb1long",
+ "fail_run": "b2_sprint",
+ "created_at": "2026-12-05T21:14:54-05:00",
+ "repo_rev": "13ce65c",
+ "files": {},
+ "both_same": [],
+ "source_problems": {
+  "fail.patch": [],
+  "pass.patch": []
+ }
+}

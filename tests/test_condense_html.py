@@ -125,8 +125,10 @@ class BaselinePrompts(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        import sys
         spec = importlib.util.spec_from_file_location("baseline", REPO / "scripts" / "baseline.py")
         cls.b = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = cls.b     # dataclasses resolve annotations through sys.modules
         spec.loader.exec_module(cls.b)
 
     def test_prompts_fill_and_differ_by_condition(self):

@@ -1,6 +1,6 @@
 # Fit on the development labels
 
-Run 2026-12-05T20:46:05-05:00 on commit 9b4b5c5+dirty; labels from `data/labels.csv` (7 failing runs, 17 pairs); unit = pair; 3.6 s.
+Run 2026-12-06T00:56:53-05:00 on commit 13ce65c+dirty; labels from `data/labels.csv` (7 failing runs, 17 pairs); unit = pair; 1.7 s.
 
 ## Result
 

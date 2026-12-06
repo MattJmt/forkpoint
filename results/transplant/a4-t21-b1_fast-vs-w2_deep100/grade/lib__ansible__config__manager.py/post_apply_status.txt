@@ -1,0 +1,2 @@
+ M lib/ansible/config/manager.py
+ M lib/ansible/errors/__init__.py

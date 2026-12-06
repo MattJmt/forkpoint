@@ -6,7 +6,7 @@
  "fail_run": "run2_v2",
  "model": "haiku",
  "model_id": "claude-haiku-5-5",
- "model_used": "claude-haiku-4-5-20251001",
+ "model_used": "claude-haiku-5-5",
  "condition": "B2",
  "sample": 1,
  "mode": "headless",
@@ -206,5 +206,36 @@
   "<prompts/system.txt>",
   "--effort",
   "high"
- ]
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 179285,
+   "outputTokens": 19,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.17938,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 3430,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 234080,
+  "webSearchRequests": 0,
+  "costUSD": 0.048545130000000006,
+  "contextWindow": 200000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 2957,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "model_ok": true
 }

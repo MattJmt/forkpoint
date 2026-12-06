@@ -1,0 +1,121 @@
+{
+ "pair": "a4-t6-s2_nothink16-vs-r1_thinkretry",
+ "suite": "a4",
+ "task": 6,
+ "instance": "instance_gravitational__teleport-769b4b5eec7286b7b14e179f2cc52e6b15d2d9f3-v626ec2a48416b10a88641359a169d99e935ff037",
+ "pass_run": "s2_nothink16",
+ "fail_run": "r1_thinkretry",
+ "created_at": "2026-12-05T21:03:35-05:00",
+ "repo_rev": "13ce65c",
+ "grade_timeout": 1800,
+ "files": [
+  {
+   "file": "integration/helpers.go",
+   "kind": "both_differ",
+   "patch": "integration__helpers.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 15.8,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/integration__helpers.go"
+   }
+  },
+  {
+   "file": "lib/client/api.go",
+   "kind": "both_differ",
+   "patch": "lib__client__api.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 8.6,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/lib__client__api.go"
+   }
+  },
+  {
+   "file": "lib/client/session.go",
+   "kind": "both_differ",
+   "patch": "lib__client__session.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 15.2,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/lib__client__session.go"
+   }
+  },
+  {
+   "file": "tool/tsh/options.go",
+   "kind": "both_differ",
+   "patch": "tool__tsh__options.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 309.9,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/tool__tsh__options.go"
+   }
+  },
+  {
+   "file": "tool/tsh/tsh.go",
+   "kind": "both_differ",
+   "patch": "tool__tsh__tsh.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 15.5,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/tool__tsh__tsh.go"
+   }
+  },
+  {
+   "file": "tool/tsh/tsh_test.go",
+   "kind": "both_differ",
+   "patch": "tool__tsh__tsh_test.go.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 16.3,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/tool__tsh__tsh_test.go"
+   }
+  }
+ ],
+ "both_same": [
+  "lib/web/terminal.go"
+ ],
+ "controls": {
+  "passing": {
+   "resolved": 1,
+   "status": "graded",
+   "seconds": 15.9,
+   "note": "1",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/control_passing",
+   "expected": 1
+  },
+  "failing": {
+   "resolved": 0,
+   "status": "graded",
+   "seconds": 15.5,
+   "note": "0",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t6-s2_nothink16-vs-r1_thinkretry/grade/control_failing",
+   "expected": 0
+  }
+ },
+ "controls_agree": true,
+ "note": "",
+ "seconds_total": 412.8
+}

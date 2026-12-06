@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t10-l9_lb1long-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "pass_run": "l9_lb1long",
+ "fail_run": "b2_sprint",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:04:14-05:00",
+ "repo_rev": "13ce65c",
+ "prompt_sha": "5973f51d4d69b204",
+ "n_fail": 15,
+ "n_pass": 22,
+ "wall_s": 15.4,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 1249,
+ "cache_creation_tokens": 66689,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.297316,
+ "cost_cli_usd": 0.6149706,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 15,
+    "cause": "budget exhausted",
+    "reason": "After reading the right spots in windows.go and the test file, the run never edited anything. Its last action was a go test call that timed out after 120s, and then the time limit ended the attempt with an empty patch."
+   },
+   {
+    "step": 14,
+    "cause": "budget exhausted",
+    "reason": "After a gap of several minutes (iterations 14 and 15 left no tool calls), the run re-read windows_test.go lines 700-793, which it had already read in step 13. This detour used time that should have gone to appending the KB entries for builds 19045, 22621 and 20348."
+   },
+   {
+    "step": 13,
+    "cause": "incomplete fix",
+    "reason": "By this step the run had found all three rollup lists and the detection logic, but it kept reading instead of adding the KB entries. That stall is why no fix was ever written, while the passing run made its edits soon after the same reads."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 15815,
+  "stop_reason": "tool_use",
+  "session_id": "4c528e47-94af-46f4-b270-4cb954621af0",
+  "total_cost_usd": 0.6149706,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 66689,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 1249,
+   "output_tokens_details": {
+    "thinking_tokens": 600
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 66689,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1249,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 66689,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 66689
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 56112,
+    "outputTokens": 16,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.056192,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 1249,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 66689,
+    "webSearchRequests": 0,
+    "costUSD": 0.5587786,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 600,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":15,\"cause\":\"budget exhausted\",\"reason\":\"After reading the right spots in windows.go and the test file, the run never edited anything. Its last action was a go test call that timed out after 120s, and then the time limit ended the attempt with an empty patch.\"},{\"step\":14,\"cause\":\"budget exhausted\",\"reason\":\"After a gap of several minutes (iterations 14 and 15 left no tool calls), the run re-read windows_test.go lines 700-793, which it had already read in step 13. This detour used time that should have gone to appending the KB entries for builds 19045, 22621 and 20348.\"},{\"step\":13,\"cause\":\"incomplete fix\",\"reason\":\"By this step the run had found all three rollup lists and the detection logic, but it kept reading instead of adding the KB entries. That stall is why no fix was ever written, while the passing run made its edits soon after the same reads.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 15,
+     "cause": "budget exhausted",
+     "reason": "After reading the right spots in windows.go and the test file, the run never edited anything. Its last action was a go test call that timed out after 120s, and then the time limit ended the attempt with an empty patch."
+    },
+    {
+     "step": 14,
+     "cause": "budget exhausted",
+     "reason": "After a gap of several minutes (iterations 14 and 15 left no tool calls), the run re-read windows_test.go lines 700-793, which it had already read in step 13. This detour used time that should have gone to appending the KB entries for builds 19045, 22621 and 20348."
+    },
+    {
+     "step": 13,
+     "cause": "incomplete fix",
+     "reason": "By this step the run had found all three rollup lists and the detection logic, but it kept reading instead of adding the KB entries. That stall is why no fix was ever written, while the passing run made its edits soon after the same reads."
+    }
+   ]
+  },
+  "ttft_ms": 9187,
+  "type": "result",
+  "duration_ms": 14586,
+  "uuid": "df60e157-f74b-4f16-a2f8-36dc8ec9223b",
+  "ttft_stream_ms": 2826,
+  "time_to_request_ms": 163,
+  "first_content_frame_ms": 2826,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 56112,
+   "outputTokens": 16,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.056192,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 1249,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 66689,
+  "webSearchRequests": 0,
+  "costUSD": 0.5587786,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 600,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 15815,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 15.4,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

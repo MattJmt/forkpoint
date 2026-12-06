@@ -1,0 +1,328 @@
+{
+ "pair": "a3-t1-run3_v2_expert_retry-vs-run2_v2",
+ "suite": "a3",
+ "task": 1,
+ "pass_run": "run3_v2_expert_retry",
+ "fail_run": "run2_v2",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B1",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:25:00-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "f1e036b84363ac1e",
+ "n_fail": 97,
+ "n_pass": 108,
+ "wall_s": 35.1,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 2591,
+ "cache_creation_tokens": 142252,
+ "cache_read_tokens": 142827,
+ "cost_usd": 1.19216,
+ "cost_cli_usd": 1.2884768999999998,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 61,
+    "cause": "tests misread or not run",
+    "reason": "TestLoad shows that Metrics defaults (enabled=true, exporter=prometheus, endpoint) are missing from config.Default(). The agent decides the failures are expected and never adds Metrics to Default(), so the hidden config test still fails. The passing run did add Metrics to Default()."
+   },
+   {
+    "step": 54,
+    "cause": "wrong fix",
+    "reason": "This rewrite of metrics.go is the GetExporter version that ships. Its OTLP shutdown calls reader.Shutdown and then exporter.Shutdown again. The periodic reader has probably already shut the exporter down, so the second call likely returns an error and a hidden test that checks shutdown would fail. The passing run shut down only the reader."
+   },
+   {
+    "step": 79,
+    "cause": "incomplete fix",
+    "reason": "This is the last edit to the fix. It only adds a no-op Prometheus shutdown. The Metrics entry in config.Default() is still missing, and so is the matching testdata, so the backward-compatible default the spec asks for never exists in the default config."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 35739,
+  "stop_reason": "tool_use",
+  "session_id": "c5d07ddd-f85b-4fc0-8caa-b48a4fbc2ffc",
+  "total_cost_usd": 1.2884768999999998,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 142252,
+   "cache_read_input_tokens": 142827,
+   "output_tokens": 2591,
+   "output_tokens_details": {
+    "thinking_tokens": 1755
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 142252,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 420,
+     "cache_read_input_tokens": 141434,
+     "cache_creation_input_tokens": 2211,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2211
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 139968,
+    "outputTokens": 27,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0700515,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 2591,
+    "cacheReadInputTokens": 142827,
+    "cacheCreationInputTokens": 142252,
+    "webSearchRequests": 0,
+    "costUSD": 1.2184253999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1755,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 142252,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":61,\"cause\":\"tests misread or not run\",\"reason\":\"TestLoad shows that Metrics defaults (enabled=true, exporter=prometheus, endpoint) are missing from config.Default(). The agent decides the failures are expected and never adds Metrics to Default(), so the hidden config test still fails. The passing run did add Metrics to Default().\"},{\"step\":54,\"cause\":\"wrong fix\",\"reason\":\"This rewrite of metrics.go is the GetExporter version that ships. Its OTLP shutdown calls reader.Shutdown and then exporter.Shutdown again. The periodic reader has probably already shut the exporter down, so the second call likely returns an error and a hidden test that checks shutdown would fail. The passing run shut down only the reader.\"},{\"step\":79,\"cause\":\"incomplete fix\",\"reason\":\"This is the last edit to the fix. It only adds a no-op Prometheus shutdown. The Metrics entry in config.Default() is still missing, and so is the matching testdata, so the backward-compatible default the spec asks for never exists in the default config.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 61,
+     "cause": "tests misread or not run",
+     "reason": "TestLoad shows that Metrics defaults (enabled=true, exporter=prometheus, endpoint) are missing from config.Default(). The agent decides the failures are expected and never adds Metrics to Default(), so the hidden config test still fails. The passing run did add Metrics to Default()."
+    },
+    {
+     "step": 54,
+     "cause": "wrong fix",
+     "reason": "This rewrite of metrics.go is the GetExporter version that ships. Its OTLP shutdown calls reader.Shutdown and then exporter.Shutdown again. The periodic reader has probably already shut the exporter down, so the second call likely returns an error and a hidden test that checks shutdown would fail. The passing run shut down only the reader."
+    },
+    {
+     "step": 79,
+     "cause": "incomplete fix",
+     "reason": "This is the last edit to the fix. It only adds a no-op Prometheus shutdown. The Metrics entry in config.Default() is still missing, and so is the matching testdata, so the backward-compatible default the spec asks for never exists in the default config."
+    }
+   ]
+  },
+  "ttft_ms": 22205,
+  "type": "result",
+  "duration_ms": 34637,
+  "uuid": "a923e2cc-d2b2-4d71-aa05-9bd23fe5d5b5",
+  "ttft_stream_ms": 5902,
+  "time_to_request_ms": 99,
+  "time_to_request_phases_ms": {
+   "other": 4,
+   "system_prompt": 19,
+   "resume_other": 0,
+   "process_user_input": 5,
+   "input_attachments": 9,
+   "input_hooks": 1,
+   "conversation_append": 1,
+   "tool_pool_refresh": 1,
+   "init_message": 5,
+   "init_frame_send": 3,
+   "engine_pickup": 0,
+   "loop_entry": 18,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 3,
+   "request_announcements": 5,
+   "query_setup": 0,
+   "model_gates": 4,
+   "tool_schema_build": 13,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 33,
+  "time_to_request_cpu_ms": 156,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 5,
+   "cpu_ms": 15,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 1,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 4,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 9,
+   "placement_ms": 3,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 5902,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 139968,
+   "outputTokens": 27,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0700515,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 6,
+  "outputTokens": 2591,
+  "cacheReadInputTokens": 142827,
+  "cacheCreationInputTokens": 142252,
+  "webSearchRequests": 0,
+  "costUSD": 1.2184253999999999,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 1755,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 142252,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 35739,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 35.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

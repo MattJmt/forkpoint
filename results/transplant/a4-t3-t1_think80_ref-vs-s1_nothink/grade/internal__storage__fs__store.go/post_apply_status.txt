@@ -1,0 +1,4 @@
+ M go.work.sum
+ M internal/common/store_mock.go
+ M internal/storage/fs/object/fileinfo.go
+ M internal/storage/fs/store.go

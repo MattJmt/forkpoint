@@ -1,0 +1,54 @@
+Running selected tests: TestUbuntuConvertToModel/gost_Ubuntu.ConvertToModel TestDebian_Supported/8_is_supported TestUbuntu_Supported/16.04_is_supported TestDebian_Supported/11_is_supported TestUbuntu_Supported/20.04_is_supported TestUbuntu_Supported Test_detect/linux-meta Test_detect TestUbuntu_Supported/14.04_is_supported TestDebian_Supported/9_is_supported Test_detect/linux-signed Test_detect/unfixed TestDebian_Supported/empty_string_is_not_supported_yet TestParseCwe TestUbuntuConvertToModel TestDebian_Supported Test_detect/fixed TestSetPackageStates TestUbuntu_Supported/empty_string_is_not_supported_yet TestDebian_Supported/10_is_supported TestUbuntu_Supported/20.10_is_supported TestUbuntu_Supported/21.04_is_supported TestUbuntu_Supported/18.04_is_supported TestDebian_Supported/12_is_not_supported_yet
+testing: warning: no tests to run
+PASS
+ok  	github.com/future-architect/vuls/config	0.004s [no tests to run]
+=== RUN   TestDebian_Supported
+=== RUN   TestDebian_Supported/8_is_supported
+=== RUN   TestDebian_Supported/9_is_supported
+=== RUN   TestDebian_Supported/10_is_supported
+=== RUN   TestDebian_Supported/11_is_supported
+=== RUN   TestDebian_Supported/12_is_not_supported_yet
+=== RUN   TestDebian_Supported/empty_string_is_not_supported_yet
+--- PASS: TestDebian_Supported (0.00s)
+    --- PASS: TestDebian_Supported/8_is_supported (0.00s)
+    --- PASS: TestDebian_Supported/9_is_supported (0.00s)
+    --- PASS: TestDebian_Supported/10_is_supported (0.00s)
+    --- PASS: TestDebian_Supported/11_is_supported (0.00s)
+    --- PASS: TestDebian_Supported/12_is_not_supported_yet (0.00s)
+    --- PASS: TestDebian_Supported/empty_string_is_not_supported_yet (0.00s)
+=== RUN   TestSetPackageStates
+--- PASS: TestSetPackageStates (0.00s)
+=== RUN   TestParseCwe
+--- PASS: TestParseCwe (0.00s)
+=== RUN   TestUbuntu_Supported
+=== RUN   TestUbuntu_Supported/14.04_is_supported
+=== RUN   TestUbuntu_Supported/16.04_is_supported
+=== RUN   TestUbuntu_Supported/18.04_is_supported
+=== RUN   TestUbuntu_Supported/20.04_is_supported
+=== RUN   TestUbuntu_Supported/20.10_is_supported
+=== RUN   TestUbuntu_Supported/21.04_is_supported
+=== RUN   TestUbuntu_Supported/empty_string_is_not_supported_yet
+--- PASS: TestUbuntu_Supported (0.00s)
+    --- PASS: TestUbuntu_Supported/14.04_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/16.04_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/18.04_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/20.04_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/20.10_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/21.04_is_supported (0.00s)
+    --- PASS: TestUbuntu_Supported/empty_string_is_not_supported_yet (0.00s)
+=== RUN   TestUbuntuConvertToModel
+=== RUN   TestUbuntuConvertToModel/gost_Ubuntu.ConvertToModel
+--- PASS: TestUbuntuConvertToModel (0.00s)
+    --- PASS: TestUbuntuConvertToModel/gost_Ubuntu.ConvertToModel (0.00s)
+=== RUN   Test_detect
+=== RUN   Test_detect/fixed
+=== RUN   Test_detect/unfixed
+=== RUN   Test_detect/linux-signed
+=== RUN   Test_detect/linux-meta
+--- PASS: Test_detect (0.00s)
+    --- PASS: Test_detect/fixed (0.00s)
+    --- PASS: Test_detect/unfixed (0.00s)
+    --- PASS: Test_detect/linux-signed (0.00s)
+    --- PASS: Test_detect/linux-meta (0.00s)
+PASS
+ok  	github.com/future-architect/vuls/gost	0.008s

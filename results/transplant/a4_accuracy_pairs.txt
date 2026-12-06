@@ -1,0 +1,12 @@
+a4-t3-t1_think80_ref-vs-s1_nothink
+a4-t4-r1_thinkretry-vs-s2_nothink16
+a4-t6-s2_nothink16-vs-r1_thinkretry
+a4-t7-w2_deep100-vs-s2_nothink16
+a4-t9-r2_lb8-vs-w2_deep100
+a4-t10-w2_deep100-vs-b2_sprint
+a4-t11-s1_nothink-vs-b1_fast
+a4-t14-t2_nothink80_d29-vs-b2_sprint
+a4-t17-s4_nothink32-vs-s2_nothink16
+a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep
+a4-t20-s3_nothink24_rep-vs-s1_nothink
+a4-t21-b1_fast-vs-w2_deep100

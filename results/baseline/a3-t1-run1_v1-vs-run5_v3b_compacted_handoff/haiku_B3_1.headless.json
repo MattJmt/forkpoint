@@ -1,0 +1,294 @@
+{
+ "pair": "a3-t1-run1_v1-vs-run5_v3b_compacted_handoff",
+ "suite": "a3",
+ "task": 1,
+ "pass_run": "run1_v1",
+ "fail_run": "run5_v3b_compacted_handoff",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:36:21-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "38f3647808a7db96",
+ "n_fail": 114,
+ "n_pass": 113,
+ "wall_s": 23.1,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 4753,
+ "cache_creation_tokens": 34946,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.006011,
+ "cost_cli_usd": 0.012994430000000001,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 49,
+    "cause": "wrong fix",
+    "reason": "This config.go edit adds an OTLP sub-block (endpoint localhost:4317, headers map) to Default(), which the spec does not ask for. The default config then marshals differently from the expected default.yml, so TestMarshalYAML fails. The passing run's Default() only sets enabled and exporter."
+   },
+   {
+    "step": 99,
+    "cause": "tests misread or not run",
+    "reason": "The full config test run shows TestMarshalYAML failing, the same failure the passing run saw and fixed by updating testdata/marshal/yaml/default.yml. The failing run reads it as acceptable and moves on, and its final verification only reruns the metrics package, so the config failure is never addressed."
+   },
+   {
+    "step": 50,
+    "cause": "incomplete fix",
+    "reason": "This is the last config edit, and the run never adds the metrics section to testdata/marshal/yaml/default.yml. The expected default serialization therefore stays out of sync with the config defaults, and the hidden config tests keep failing."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 24300,
+  "stop_reason": "tool_use",
+  "session_id": "6b7ec708-7809-4e05-9d76-d66f2909d08c",
+  "total_cost_usd": 0.012994430000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 34946,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 4753,
+   "output_tokens_details": {
+    "thinking_tokens": 4354
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 34946,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4753,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 34946,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 34946
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 34853,
+    "outputTokens": 5012,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 34946,
+    "webSearchRequests": 0,
+    "costUSD": 0.012994430000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4590,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 34946,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":49,\"cause\":\"wrong fix\",\"reason\":\"This config.go edit adds an OTLP sub-block (endpoint localhost:4317, headers map) to Default(), which the spec does not ask for. The default config then marshals differently from the expected default.yml, so TestMarshalYAML fails. The passing run's Default() only sets enabled and exporter.\"},{\"step\":99,\"cause\":\"tests misread or not run\",\"reason\":\"The full config test run shows TestMarshalYAML failing, the same failure the passing run saw and fixed by updating testdata/marshal/yaml/default.yml. The failing run reads it as acceptable and moves on, and its final verification only reruns the metrics package, so the config failure is never addressed.\"},{\"step\":50,\"cause\":\"incomplete fix\",\"reason\":\"This is the last config edit, and the run never adds the metrics section to testdata/marshal/yaml/default.yml. The expected default serialization therefore stays out of sync with the config defaults, and the hidden config tests keep failing.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 49,
+     "cause": "wrong fix",
+     "reason": "This config.go edit adds an OTLP sub-block (endpoint localhost:4317, headers map) to Default(), which the spec does not ask for. The default config then marshals differently from the expected default.yml, so TestMarshalYAML fails. The passing run's Default() only sets enabled and exporter."
+    },
+    {
+     "step": 99,
+     "cause": "tests misread or not run",
+     "reason": "The full config test run shows TestMarshalYAML failing, the same failure the passing run saw and fixed by updating testdata/marshal/yaml/default.yml. The failing run reads it as acceptable and moves on, and its final verification only reruns the metrics package, so the config failure is never addressed."
+    },
+    {
+     "step": 50,
+     "cause": "incomplete fix",
+     "reason": "This is the last config edit, and the run never adds the metrics section to testdata/marshal/yaml/default.yml. The expected default serialization therefore stays out of sync with the config defaults, and the hidden config tests keep failing."
+    }
+   ]
+  },
+  "ttft_ms": 21200,
+  "type": "result",
+  "duration_ms": 22629,
+  "uuid": "01943882-ade0-470d-a335-1204c8cd8ea4",
+  "ttft_stream_ms": 1067,
+  "time_to_request_ms": 79,
+  "time_to_request_phases_ms": {
+   "other": 3,
+   "system_prompt": 19,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 9,
+   "input_hooks": 2,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 2,
+   "engine_pickup": 0,
+   "loop_entry": 7,
+   "message_prep": 1,
+   "model_config_wait": 0,
+   "autocompact": 3,
+   "request_announcements": 3,
+   "query_setup": 1,
+   "model_gates": 4,
+   "tool_schema_build": 12,
+   "message_normalization": 0,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 16,
+  "time_to_request_cpu_ms": 132,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 5,
+   "cpu_ms": 18,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 5,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 8,
+   "placement_ms": 3,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1067,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 34853,
+  "outputTokens": 5012,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 34946,
+  "webSearchRequests": 0,
+  "costUSD": 0.012994430000000001,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 4590,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 34946,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 24300,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 23.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

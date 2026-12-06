@@ -1,0 +1,22 @@
+diff --git a/applications/mail/src/app/components/attachment/AttachmentList.tsx b/applications/mail/src/app/components/attachment/AttachmentList.tsx
+index 6661b5abd..112f26527 100644
+--- a/applications/mail/src/app/components/attachment/AttachmentList.tsx
++++ b/applications/mail/src/app/components/attachment/AttachmentList.tsx
+@@ -180,7 +180,7 @@ const AttachmentList = ({
+             />
+             <div
+                 className="flex flex-row w100 pt0-5 flex-justify-space-between composer-attachment-list-wrapper"
+-                data-testid="attachments-header"
++                data-testid="attachment-list:header"
+             >
+                 <TagButton
+                     type="button"
+@@ -208,7 +208,7 @@ const AttachmentList = ({
+                         </span>
+                     )}
+                     {showCollapseButton && (
+-                        <span className="link align-baseline text-left mr0-5" data-testid="attachment-list-toggle">
++                        <span className="link align-baseline text-left mr0-5" data-testid="attachment-list:toggle">
+                             {expanded ? c('Action').t`Hide` : c('Action').t`Show`}
+                         </span>
+                     )}

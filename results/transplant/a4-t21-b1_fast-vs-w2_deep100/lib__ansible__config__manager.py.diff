@@ -1,0 +1,109 @@
+diff --git a/lib/ansible/config/manager.py b/lib/ansible/config/manager.py
+index b8dada4ba4..a36ab7372b 100644
+--- a/lib/ansible/config/manager.py
++++ b/lib/ansible/config/manager.py
+@@ -10,14 +10,15 @@ import os.path
+ import sys
+ import stat
+ import tempfile
++import functools
+ 
+ from collections import namedtuple
+ from collections.abc import Mapping, Sequence
+ from jinja2.nativetypes import NativeEnvironment
+ 
+-from ansible.errors import AnsibleOptionsError, AnsibleError
++from ansible.errors import AnsibleOptionsError, AnsibleError, AnsibleRequiredOptionError
+ from ansible.module_utils.common.text.converters import to_text, to_bytes, to_native
+-from ansible.module_utils.common.yaml import yaml_load
++from ansible.module_utils.common.yaml import yaml_dump, yaml_load
+ from ansible.module_utils.six import string_types
+ from ansible.module_utils.parsing.convert_bool import boolean
+ from ansible.parsing.quoting import unquote
+@@ -29,6 +30,27 @@ Setting = namedtuple('Setting', 'name value origin type')
+ 
+ INTERNAL_DEFS = {'lookup': ('_terms',)}
+ 
++# Galaxy server configuration definitions
++GALAXY_SERVER_DEF = [
++    ('url', True, 'str'),
++    ('username', False, 'str'),
++    ('password', False, 'str'),
++    ('token', False, 'str'),
++    ('auth_url', False, 'str'),
++    ('api_version', False, 'int'),
++    ('validate_certs', False, 'bool'),
++    ('client_id', False, 'str'),
++    ('timeout', False, 'int'),
++]
++
++# Galaxy server additional config definition fields
++GALAXY_SERVER_ADDITIONAL = {
++    'api_version': {'default': None, 'choices': [None, 2, 3]},
++    'validate_certs': {'cli': [{'name': 'validate_certs'}]},
++    'timeout': {'default': None, 'cli': [{'name': 'timeout'}]},
++    'token': {'default': None},
++}
++
+ 
+ def _get_entry(plugin_type, plugin_name, config):
+     ''' construct entry for requested config '''
+@@ -562,7 +584,7 @@ class ConfigManager(object):
+             if value is None:
+                 if defs[config].get('required', False):
+                     if not plugin_type or config not in INTERNAL_DEFS.get(plugin_type, {}):
+-                        raise AnsibleError("No setting was provided for required configuration %s" %
++                        raise AnsibleRequiredOptionError("No setting was provided for required configuration %s" %
+                                            to_native(_get_entry(plugin_type, plugin_name, config)))
+                 else:
+                     origin = 'default'
+@@ -617,3 +639,33 @@ class ConfigManager(object):
+             self._plugins[plugin_type] = {}
+ 
+         self._plugins[plugin_type][name] = defs
++
++    def load_galaxy_server_defs(self, server_list):
++        """Dynamically registers configuration definitions for each Galaxy server in the server_list."""
++        for server_key in server_list:
++            if not server_key:
++                continue
++
++            def server_config_def(section, key, required, option_type):
++                config_def = {
++                    'description': 'The %s of the %s Galaxy server' % (key, section),
++                    'ini': [
++                        {
++                            'section': 'galaxy_server.%s' % section,
++                            'key': key,
++                        }
++                    ],
++                    'env': [
++                        {'name': 'ANSIBLE_GALAXY_SERVER_%s_%s' % (section.upper(), key.upper())},
++                    ],
++                    'required': required,
++                    'type': option_type,
++                }
++                if key in GALAXY_SERVER_ADDITIONAL:
++                    config_def.update(GALAXY_SERVER_ADDITIONAL[key])
++
++                return config_def
++
++            config_dict = dict((k, server_config_def(server_key, k, req, ensure_type)) for k, req, ensure_type in GALAXY_SERVER_DEF)
++            defs = yaml_load(yaml_dump(config_dict))
++            self.initialize_plugin_configuration_definitions('galaxy_server', server_key, defs)
+diff --git a/lib/ansible/errors/__init__.py b/lib/ansible/errors/__init__.py
+index 8e33bef120..7434a140fc 100644
+--- a/lib/ansible/errors/__init__.py
++++ b/lib/ansible/errors/__init__.py
+@@ -227,6 +227,11 @@ class AnsibleOptionsError(AnsibleError):
+     pass
+ 
+ 
++class AnsibleRequiredOptionError(AnsibleOptionsError):
++    '''A required option is missing'''
++    pass
++
++
+ class AnsibleParserError(AnsibleError):
+     ''' something was detected early that is wrong about a playbook or data file '''
+     pass

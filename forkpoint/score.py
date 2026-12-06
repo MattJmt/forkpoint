@@ -49,7 +49,9 @@ FIT_CONFIG = REPO / "results" / "fit" / "config.json"
 CAP_S = 600.0                      # the 10-minute cap on manual sessions (protocol, 2026-12-05)
 TOP = 3
 
-_MODEL_FILE = re.compile(r"^(opus|fable|haiku)_(B[123])_(\d+)\.json$")
+# <model>_<condition>_<sample>.json, with an optional transport infix written by scripts/baseline.py
+# since the headless runs (opus_B2_1.headless.json); the infix does not change the scoring.
+_MODEL_FILE = re.compile(r"^(opus|fable|haiku)_(B[123])_(\d+)(?:\.(?:direct|batch|headless))?\.json$")
 
 PER_PAIR_FIELDS = ["suite", "role", "pair", "task", "fail_run", "pass_run", "method", "family", "model",
                    "condition", "sample", "aggregation", "steps", "files", "cand_files", "label_step", "label_lo",
@@ -196,6 +198,12 @@ def _agg(samples: list[dict], how: str) -> dict:
     return base
 
 
+def billed_input(rec: dict) -> int:
+    """Prompt tokens billed for a call: uncached input plus cache writes and cache reads (the headless
+    CLI records most of the prompt under the cache fields)."""
+    return sum(int(rec.get(k) or 0) for k in ("input_tokens", "cache_creation_tokens", "cache_read_tokens"))
+
+
 def score_models(pre: Prepared, recs: list[dict], tstatus: str, causal: list[str], primary: str) -> list[dict]:
     rows = []
     targets = pre.targets
@@ -206,7 +214,7 @@ def score_models(pre: Prepared, recs: list[dict], tstatus: str, causal: list[str
         files = [targets.get(s, ()) for s in steps]
         row = _row(pre.case, f"{rec['model']}:{rec['condition']}", rec["model"], steps if ok else [], files if ok else [],
                    [], tstatus, causal, model=rec["model"], condition=rec["condition"], sample=rec["sample"],
-                   aggregation="sample", input_tokens=rec.get("input_tokens") or 0, output_tokens=rec.get("output_tokens") or 0,
+                   aggregation="sample", input_tokens=billed_input(rec), output_tokens=rec.get("output_tokens") or 0,
                    cost_usd=rec.get("cost_usd") or 0.0, wall_s=rec.get("wall_s") or "", parsed_ok=ok,
                    error=rec.get("error") or rec.get("parse_problem") or "")
         if not ok and pre.case.window is not None:

@@ -1,0 +1,132 @@
+{
+  "tests": [
+    {
+      "name": "src/app/components/message/tests/Message.modes.test.tsx | loading mode",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.modes.test.tsx | encrypted mode",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.modes.test.tsx | source mode on processing error",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx | should show EO attachments with their correct icon",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx | should show global size and counters",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx | should open preview when clicking",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/eo/reply/tests/EOReply.attachments.test.tsx | should add attachments to a EO message and be able to preview them",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/eo/reply/tests/EOReply.attachments.test.tsx | should not be possible to add 10+ attachments",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.attachments.test.tsx | should show attachments with their correct icon",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.attachments.test.tsx | should show global size and counters",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.attachments.test.tsx | should open preview when clicking",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.attachments.test.tsx | should have the correct NumAttachments",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.attachments.test.tsx | should update NumAttachments",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should not contain the trust key action in the dropdown",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should contain the trust key action in the dropdown if signing key",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should contain the trust key action in the dropdown if attached key",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.banners.test.tsx | should show expiration banner",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.banners.test.tsx | should show the decrypted subject banner",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.banners.test.tsx | should show the spam banner",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.banners.test.tsx | should show error banner for network error",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/tests/Message.banners.test.tsx | should show the unsubscribe banner with one click method",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is the user",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is a secondary address of the user",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is already blocked",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if item is a recipient and not a sender",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender if already flagged as spam",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender if already flagged as inbox",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender already in incoming defaults",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender and apply do not ask",
+      "status": "PASSED"
+    },
+    {
+      "name": "src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender and not open the modal",
+      "status": "PASSED"
+    }
+  ]
+}

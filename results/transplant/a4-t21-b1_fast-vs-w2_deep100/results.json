@@ -1,0 +1,77 @@
+{
+ "pair": "a4-t21-b1_fast-vs-w2_deep100",
+ "suite": "a4",
+ "task": 21,
+ "instance": "instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59",
+ "pass_run": "b1_fast",
+ "fail_run": "w2_deep100",
+ "created_at": "2026-12-05T21:56:22-05:00",
+ "repo_rev": "13ce65c",
+ "grade_timeout": 1800,
+ "files": [
+  {
+   "file": "lib/ansible/cli/galaxy.py",
+   "kind": "pass_only",
+   "patch": "lib__ansible__cli__galaxy.py.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 27.3,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t21-b1_fast-vs-w2_deep100/grade/lib__ansible__cli__galaxy.py"
+   }
+  },
+  {
+   "file": "lib/ansible/config/manager.py",
+   "kind": "both_differ",
+   "patch": "lib__ansible__config__manager.py.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 27.4,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t21-b1_fast-vs-w2_deep100/grade/lib__ansible__config__manager.py"
+   }
+  },
+  {
+   "file": "lib/ansible/errors/__init__.py",
+   "kind": "both_differ",
+   "patch": "lib__ansible__errors____init__.py.diff",
+   "donor": "passing patch",
+   "problems": [],
+   "grade": {
+    "resolved": 0,
+    "status": "graded",
+    "seconds": 27.5,
+    "note": "0",
+    "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t21-b1_fast-vs-w2_deep100/grade/lib__ansible__errors____init__.py"
+   }
+  }
+ ],
+ "both_same": [],
+ "controls": {
+  "passing": {
+   "resolved": 1,
+   "status": "graded",
+   "seconds": 27.7,
+   "note": "1",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t21-b1_fast-vs-w2_deep100/grade/control_passing",
+   "expected": 1
+  },
+  "failing": {
+   "resolved": 0,
+   "status": "graded",
+   "seconds": 27.4,
+   "note": "0",
+   "out_dir": "/home/mj-seas/forkpoint/results/transplant/a4-t21-b1_fast-vs-w2_deep100/grade/control_failing",
+   "expected": 0
+  }
+ },
+ "controls_agree": true,
+ "note": "",
+ "seconds_total": 137.3
+}

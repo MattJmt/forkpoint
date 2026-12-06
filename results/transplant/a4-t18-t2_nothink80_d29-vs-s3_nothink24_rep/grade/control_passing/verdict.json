@@ -1,0 +1,8 @@
+{
+ "resolved": 1,
+ "required": 32,
+ "passed": 32,
+ "passed_required": 32,
+ "logs": true,
+ "note": ""
+}

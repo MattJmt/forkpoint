@@ -1,0 +1,13 @@
+diff --git a/applications/mail/src/app/components/message/MessageView.tsx b/applications/mail/src/app/components/message/MessageView.tsx
+index e4841b6b9..713b3f2f0 100644
+--- a/applications/mail/src/app/components/message/MessageView.tsx
++++ b/applications/mail/src/app/components/message/MessageView.tsx
+@@ -355,7 +355,7 @@ const MessageView = (
+                 unread && 'is-unread',
+             ])}
+             style={{ '--index': conversationIndex * 2 }}
+-            data-testid="message-view"
++            data-testid={`message-view-${conversationIndex}`}
+             tabIndex={0}
+             data-message-id={message.data?.ID}
+             data-shortcut-target="message-container"

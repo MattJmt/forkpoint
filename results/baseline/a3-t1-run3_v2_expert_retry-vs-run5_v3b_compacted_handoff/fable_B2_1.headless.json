@@ -1,0 +1,328 @@
+{
+ "pair": "a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff",
+ "suite": "a3",
+ "task": 1,
+ "pass_run": "run3_v2_expert_retry",
+ "fail_run": "run5_v3b_compacted_handoff",
+ "model": "fable",
+ "model_id": "claude-fable-5-2",
+ "model_used": "claude-fable-5-2",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:43:03-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "17ede429fb2ea643",
+ "n_fail": 114,
+ "n_pass": 108,
+ "wall_s": 240.1,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 24990,
+ "cache_creation_tokens": 232845,
+ "cache_read_tokens": 1393,
+ "cost_usd": 2.87352,
+ "cost_cli_usd": 4.841862099999999,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 56,
+    "cause": "wrong fix",
+    "reason": "First successful rewrite of internal/metrics/metrics.go: GetExporter keeps reader, shutdown and error in local variables instead of package-level cached state, and builds and registers a MeterProvider inside the exporter builders. This design stays in the final patch, whereas the passing run caches in package vars and returns an unregistered reader whose shutdown is clean."
+   },
+   {
+    "step": 88,
+    "cause": "wrong fix",
+    "reason": "The OTLP exporters are wrapped in a PeriodicReader and reader.Shutdown is returned as the shutdown function, while the reader is already registered with a MeterProvider. Shutdown therefore flushes to an unreachable endpoint and returns an error, so a hidden test asserting a clean shutdown would fail; the run's own tests never call shutdown."
+   },
+   {
+    "step": 45,
+    "cause": "wrong fix",
+    "reason": "internal/config/metrics.go is created with an empty `headers` map as a viper default (mirrored in Default() at step 50), unlike the passing run. That leaf default can overwrite env-bound header keys during unmarshal, which would make the loaded metrics OTLP config differ from the expected one in TestLoad."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 240043,
+  "stop_reason": "tool_use",
+  "session_id": "6cbd8a33-fde3-4dcf-8515-853b0f3d2fa7",
+  "total_cost_usd": 4.841862099999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 232845,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 24990,
+   "output_tokens_details": {
+    "thinking_tokens": 24532
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 232845,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 24990,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 232845,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 232845
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 232775,
+    "outputTokens": 24,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.11644750000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 24990,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 232845,
+    "webSearchRequests": 0,
+    "costUSD": 4.7254146,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24532,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 232845,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":56,\"cause\":\"wrong fix\",\"reason\":\"First successful rewrite of internal/metrics/metrics.go: GetExporter keeps reader, shutdown and error in local variables instead of package-level cached state, and builds and registers a MeterProvider inside the exporter builders. This design stays in the final patch, whereas the passing run caches in package vars and returns an unregistered reader whose shutdown is clean.\"},{\"step\":88,\"cause\":\"wrong fix\",\"reason\":\"The OTLP exporters are wrapped in a PeriodicReader and reader.Shutdown is returned as the shutdown function, while the reader is already registered with a MeterProvider. Shutdown therefore flushes to an unreachable endpoint and returns an error, so a hidden test asserting a clean shutdown would fail; the run's own tests never call shutdown.\"},{\"step\":45,\"cause\":\"wrong fix\",\"reason\":\"internal/config/metrics.go is created with an empty `headers` map as a viper default (mirrored in Default() at step 50), unlike the passing run. That leaf default can overwrite env-bound header keys during unmarshal, which would make the loaded metrics OTLP config differ from the expected one in TestLoad.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 56,
+     "cause": "wrong fix",
+     "reason": "First successful rewrite of internal/metrics/metrics.go: GetExporter keeps reader, shutdown and error in local variables instead of package-level cached state, and builds and registers a MeterProvider inside the exporter builders. This design stays in the final patch, whereas the passing run caches in package vars and returns an unregistered reader whose shutdown is clean."
+    },
+    {
+     "step": 88,
+     "cause": "wrong fix",
+     "reason": "The OTLP exporters are wrapped in a PeriodicReader and reader.Shutdown is returned as the shutdown function, while the reader is already registered with a MeterProvider. Shutdown therefore flushes to an unreachable endpoint and returns an error, so a hidden test asserting a clean shutdown would fail; the run's own tests never call shutdown."
+    },
+    {
+     "step": 45,
+     "cause": "wrong fix",
+     "reason": "internal/config/metrics.go is created with an empty `headers` map as a viper default (mirrored in Default() at step 50), unlike the passing run. That leaf default can overwrite env-bound header keys during unmarshal, which would make the loaded metrics OTLP config differ from the expected one in TestLoad."
+    }
+   ]
+  },
+  "ttft_ms": 235717,
+  "type": "result",
+  "duration_ms": 239529,
+  "uuid": "b89bebe7-dc54-4d0f-b76e-9c0927855518",
+  "ttft_stream_ms": 1836,
+  "time_to_request_ms": 143,
+  "time_to_request_phases_ms": {
+   "other": 6,
+   "system_prompt": 38,
+   "resume_other": 0,
+   "process_user_input": 5,
+   "input_attachments": 19,
+   "input_hooks": 1,
+   "conversation_append": 1,
+   "tool_pool_refresh": 1,
+   "init_message": 5,
+   "init_frame_send": 3,
+   "engine_pickup": 1,
+   "loop_entry": 27,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 8,
+   "request_announcements": 5,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 14,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 76,
+  "time_to_request_cpu_ms": 255,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 15,
+   "cpu_ms": 37,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 14,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 9,
+   "placement_ms": 4,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1837,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-fable-5-2",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 232775,
+   "outputTokens": 24,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.11644750000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 24990,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 232845,
+  "webSearchRequests": 0,
+  "costUSD": 4.7254146,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 24532,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 232845,
+  "canonicalModel": "claude-fable-5-2",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 240043,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 240.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-fable-5-2",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

@@ -1,0 +1,10 @@
+=== redraw: transplant + model cells for the 2 new accuracy pairs, start 22:03:03
+--- transplant a4-t10-w2_deep100-vs-b2_sprint 22:03:03
+controls: agree with the recorded outcomes
+  CAUSAL      pass_only   scanner/windows.go
+--- transplant a4-t20-s3_nothink24_rep-vs-s1_nothink 22:04:03
+controls: agree with the recorded outcomes
+  CAUSAL      both_differ lib/ansible/plugins/connection/ssh.py
+--- models a4-t10-w2_deep100-vs-b2_sprint 22:05:09
+--- models a4-t20-s3_nothink24_rep-vs-s1_nothink 22:09:13
+=== REDRAW DONE 22:13:39

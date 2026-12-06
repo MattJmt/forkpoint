@@ -1,0 +1,38 @@
+@@a3-apply-log-begin@@
+Checking patch applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx...
+Applied patch applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx...
+Checking patch applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx...
+Checking patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx...
+Checking patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx...
+Checking patch applications/mail/src/app/components/message/tests/Message.attachments.test.tsx...
+Checking patch applications/mail/src/app/components/message/tests/Message.banners.test.tsx...
+Checking patch applications/mail/src/app/components/message/tests/Message.modes.test.tsx...
+Applied patch applications/mail/src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/eo/reply/tests/EOReply.attachments.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/message/tests/Message.attachments.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/message/tests/Message.banners.test.tsx cleanly.
+Applied patch applications/mail/src/app/components/message/tests/Message.modes.test.tsx cleanly.
+Required tests: 0
+Passed tests: 11
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 32
+Passed tests: 11
+Required tests that passed: 11
+
+RESULT: FAILED
+Missing tests: ['src/app/components/eo/message/tests/ViewEOMessage.attachments.test.tsx | should show global size and counters', 'src/app/components/eo/reply/tests/EOReply.attachments.test.tsx | should add attachments to a EO message and be able to preview them', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender if already flagged as inbox', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should be possible to block sender if already flagged as spam', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender already in incoming defaults', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender and apply do not ask', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should block a sender and not open the modal', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if item is a recipient and not a sender', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is a secondary address of the user', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is already blocked', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.blockSender.test.tsx | should not be possible to block sender if sender is the user', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should contain the trust key action in the dropdown if attached key', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should contain the trust key action in the dropdown if signing key', 'src/app/components/message/recipients/tests/MailRecipientItemSingle.test.tsx | should not contain the trust key action in the dropdown', 'src/app/components/message/tests/Message.attachments.test.tsx | should show global size and counters', 'src/app/components/message/tests/Message.banners.test.tsx | should show the spam banner', 'src/app/components/message/tests/Message.modes.test.tsx | encrypted mode', 'src/app/components/message/tests/Message.modes.test.tsx | loading mode', 'src/app/components/message/tests/Message.modes.test.tsx | source mode on processing error']

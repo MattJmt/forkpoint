@@ -1,0 +1,28 @@
+@@a3-apply-log-begin@@
+Checking patch gost/ubuntu.go...
+Applied patch gost/ubuntu.go cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M gost/ubuntu.go
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch config/os_test.go...
+Checking patch gost/ubuntu_test.go...
+Applied patch config/os_test.go cleanly.
+Applied patch gost/ubuntu_test.go cleanly.
+Required tests: 0
+Passed tests: 0
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 7
+Passed tests: 0
+Required tests that passed: 0
+
+RESULT: FAILED
+Missing tests: ['TestUbuntuConvertToModel', 'TestUbuntuConvertToModel/gost_Ubuntu.ConvertToModel', 'Test_detect', 'Test_detect/fixed', 'Test_detect/linux-meta', 'Test_detect/linux-signed', 'Test_detect/unfixed']

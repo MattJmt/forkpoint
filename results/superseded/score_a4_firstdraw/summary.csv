@@ -1,0 +1,11 @@
+role,method,family,model,condition,aggregation,headline,n_pairs,n_rows,top1_hits,top1_n,top1_rate,top1_lo,top1_hi,top3_hits,top3_n,top3_rate,top3_lo,top3_hi,file_top1_hits,file_top1_n,file_top1_rate,file_top1_lo,file_top1_hi,file_top3_hits,file_top3_n,file_top3_rate,file_top3_lo,file_top3_hi,cand_file_top3_hits,cand_file_top3_n,cand_file_top3_rate,cand_file_top3_lo,cand_file_top3_hi,median_cost_usd,median_input_tokens,median_wall_s,n_unparsed
+accuracy,forkpoint,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:priors,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:rule-earliest,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:rule-sum,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:strict,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:textdiff,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:without-actions,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:without-file_state,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:without-outcomes,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0
+accuracy,forkpoint:without-phase,forkpoint,,,deterministic,1,12,12,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0,0,,,,0.0,0,0.0,0

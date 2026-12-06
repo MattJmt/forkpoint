@@ -1,0 +1,328 @@
+{
+ "pair": "a3-t2-run3_v2_expert_retry-vs-run1_v1",
+ "suite": "a3",
+ "task": 2,
+ "pass_run": "run3_v2_expert_retry",
+ "fail_run": "run1_v1",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B1",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:52:27-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "cb61aed0f979311d",
+ "n_fail": 74,
+ "n_pass": 87,
+ "wall_s": 17.7,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 1565,
+ "cache_creation_tokens": 127994,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.548856,
+ "cost_cli_usd": 1.1195636,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 20,
+    "cause": "wrong fix",
+    "reason": "Step 20 wrote the new isRunningKernel and kernel-package check that ended up in the final patch. It matches only the exact names `kernel-modules` and `kernel-uek`, so `kernel-modules-extra`, `kernel-modules-core` and `kernel-uek-*` are not filtered. It also runs `strconv.Atoi` on the whole release string, which fails on releases like \"5.11\" or \"8.9\", and it detects a debug kernel only by the \"+debug\" suffix, so legacy releases are handled wrongly. The passing run checks name prefixes and parses the major version instead."
+   },
+   {
+    "step": 36,
+    "cause": "wrong fix",
+    "reason": "Step 36 rewrote the format selection and made a failed parse default to the modern format (`major = 99`) instead of extracting the major version. A legacy release such as RHEL 5.x therefore never gets the `<Version>-<Release>` format, and this version stays in the final patch."
+   },
+   {
+    "step": 74,
+    "cause": "tests misread or not run",
+    "reason": "The run finished after passing only the existing tests. It never wrote tests for debug variants, `kernel-modules-extra` or legacy release formats, so the two cases the hidden tests caught went unnoticed."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 18382,
+  "stop_reason": "tool_use",
+  "session_id": "63e68628-56ed-487f-8d79-98e8df067737",
+  "total_cost_usd": 1.1195636,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 127994,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 1565,
+   "output_tokens_details": {
+    "thinking_tokens": 649
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 127994,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1565,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 127994,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 127994
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 127925,
+    "outputTokens": 25,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.064025,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 1565,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 127994,
+    "webSearchRequests": 0,
+    "costUSD": 1.0555386,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 649,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 127994,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":20,\"cause\":\"wrong fix\",\"reason\":\"Step 20 wrote the new isRunningKernel and kernel-package check that ended up in the final patch. It matches only the exact names `kernel-modules` and `kernel-uek`, so `kernel-modules-extra`, `kernel-modules-core` and `kernel-uek-*` are not filtered. It also runs `strconv.Atoi` on the whole release string, which fails on releases like \\\"5.11\\\" or \\\"8.9\\\", and it detects a debug kernel only by the \\\"+debug\\\" suffix, so legacy releases are handled wrongly. The passing run checks name prefixes and parses the major version instead.\"},{\"step\":36,\"cause\":\"wrong fix\",\"reason\":\"Step 36 rewrote the format selection and made a failed parse default to the modern format (`major = 99`) instead of extracting the major version. A legacy release such as RHEL 5.x therefore never gets the `<Version>-<Release>` format, and this version stays in the final patch.\"},{\"step\":74,\"cause\":\"tests misread or not run\",\"reason\":\"The run finished after passing only the existing tests. It never wrote tests for debug variants, `kernel-modules-extra` or legacy release formats, so the two cases the hidden tests caught went unnoticed.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 20,
+     "cause": "wrong fix",
+     "reason": "Step 20 wrote the new isRunningKernel and kernel-package check that ended up in the final patch. It matches only the exact names `kernel-modules` and `kernel-uek`, so `kernel-modules-extra`, `kernel-modules-core` and `kernel-uek-*` are not filtered. It also runs `strconv.Atoi` on the whole release string, which fails on releases like \"5.11\" or \"8.9\", and it detects a debug kernel only by the \"+debug\" suffix, so legacy releases are handled wrongly. The passing run checks name prefixes and parses the major version instead."
+    },
+    {
+     "step": 36,
+     "cause": "wrong fix",
+     "reason": "Step 36 rewrote the format selection and made a failed parse default to the modern format (`major = 99`) instead of extracting the major version. A legacy release such as RHEL 5.x therefore never gets the `<Version>-<Release>` format, and this version stays in the final patch."
+    },
+    {
+     "step": 74,
+     "cause": "tests misread or not run",
+     "reason": "The run finished after passing only the existing tests. It never wrote tests for debug variants, `kernel-modules-extra` or legacy release formats, so the two cases the hidden tests caught went unnoticed."
+    }
+   ]
+  },
+  "ttft_ms": 10054,
+  "type": "result",
+  "duration_ms": 17183,
+  "uuid": "dc06e96a-0017-46ff-8606-e43914b03285",
+  "ttft_stream_ms": 4103,
+  "time_to_request_ms": 115,
+  "time_to_request_phases_ms": {
+   "other": 5,
+   "system_prompt": 22,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 32,
+   "input_hooks": 2,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 3,
+   "init_frame_send": 2,
+   "engine_pickup": 1,
+   "loop_entry": 12,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 4,
+   "request_announcements": 7,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 13,
+   "message_normalization": 0,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 49,
+  "time_to_request_cpu_ms": 195,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 16,
+   "cpu_ms": 62,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 16,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 11,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 8,
+   "placement_ms": 4,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 4103,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 127925,
+   "outputTokens": 25,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.064025,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 1565,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 127994,
+  "webSearchRequests": 0,
+  "costUSD": 1.0555386,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 649,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 127994,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 18382,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 17.7,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

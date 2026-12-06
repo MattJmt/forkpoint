@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t11-s1_nothink-vs-b1_fast",
+ "suite": "a4",
+ "task": 11,
+ "pass_run": "s1_nothink",
+ "fail_run": "b1_fast",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:12:02-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "08997b2225ac3e62",
+ "n_fail": 70,
+ "n_pass": 73,
+ "wall_s": 8.9,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 1635,
+ "cache_creation_tokens": 21179,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.003075,
+ "cost_cli_usd": 0.022241430000000003,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 44,
+    "cause": "wrong fix",
+    "reason": "The run rewrites gost/ubuntu.go with fixed-mode logic that reads rp.PatchedVersion, a field that does not exist on gost's UbuntuReleasePatch (the passing run used the Note field). The incorrect field reference stays in the final patch, so the package cannot compile and the hidden tests fail."
+   },
+   {
+    "step": 45,
+    "cause": "tests misread or not run",
+    "reason": "After the rewrite, the run runs gofmt and go build with output truncated to 40 lines, then never rebuilds or runs the Ubuntu tests again. It moves to exploring the module cache and ends with the build-breaking code unfixed, whereas the passing run ran go test and fixed the compile errors."
+   },
+   {
+    "step": 26,
+    "cause": "wrong fix",
+    "reason": "The run overwrites gost/ubuntu.go with a 390-line version without first checking the gost UbuntuReleasePatch struct or running the build, which sets up the faulty approach that is later repeated. The run never tests this version before moving on."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 8975,
+  "stop_reason": "tool_use",
+  "session_id": "0aaa6e93-ef31-4382-a2b3-3110fdf09396",
+  "total_cost_usd": 0.022241430000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 21179,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 1635,
+   "output_tokens_details": {
+    "thinking_tokens": 1222
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21179,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1635,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 21179,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 21179
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 17114,
+    "outputTokens": 12,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.017174000000000002,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 1635,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 21179,
+    "webSearchRequests": 0,
+    "costUSD": 0.00506743,
+    "contextWindow": 200000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 1222,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":44,\"cause\":\"wrong fix\",\"reason\":\"The run rewrites gost/ubuntu.go with fixed-mode logic that reads rp.PatchedVersion, a field that does not exist on gost's UbuntuReleasePatch (the passing run used the Note field). The incorrect field reference stays in the final patch, so the package cannot compile and the hidden tests fail.\"},{\"step\":45,\"cause\":\"tests misread or not run\",\"reason\":\"After the rewrite, the run runs gofmt and go build with output truncated to 40 lines, then never rebuilds or runs the Ubuntu tests again. It moves to exploring the module cache and ends with the build-breaking code unfixed, whereas the passing run ran go test and fixed the compile errors.\"},{\"step\":26,\"cause\":\"wrong fix\",\"reason\":\"The run overwrites gost/ubuntu.go with a 390-line version without first checking the gost UbuntuReleasePatch struct or running the build, which sets up the faulty approach that is later repeated. The run never tests this version before moving on.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 44,
+     "cause": "wrong fix",
+     "reason": "The run rewrites gost/ubuntu.go with fixed-mode logic that reads rp.PatchedVersion, a field that does not exist on gost's UbuntuReleasePatch (the passing run used the Note field). The incorrect field reference stays in the final patch, so the package cannot compile and the hidden tests fail."
+    },
+    {
+     "step": 45,
+     "cause": "tests misread or not run",
+     "reason": "After the rewrite, the run runs gofmt and go build with output truncated to 40 lines, then never rebuilds or runs the Ubuntu tests again. It moves to exploring the module cache and ends with the build-breaking code unfixed, whereas the passing run ran go test and fixed the compile errors."
+    },
+    {
+     "step": 26,
+     "cause": "wrong fix",
+     "reason": "The run overwrites gost/ubuntu.go with a 390-line version without first checking the gost UbuntuReleasePatch struct or running the build, which sets up the faulty approach that is later repeated. The run never tests this version before moving on."
+    }
+   ]
+  },
+  "ttft_ms": 6591,
+  "type": "result",
+  "duration_ms": 8171,
+  "uuid": "40588f24-5960-4814-b7bc-f6c3caa56a62",
+  "ttft_stream_ms": 934,
+  "time_to_request_ms": 62,
+  "first_content_frame_ms": 934,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "[claude-code:unrecognized_model] {\"model\":\"claude-haiku-5-5\",\"query_source\":\"sdk\"}",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 17114,
+   "outputTokens": 12,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.017174000000000002,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 1635,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 21179,
+  "webSearchRequests": 0,
+  "costUSD": 0.00506743,
+  "contextWindow": 200000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 1222,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 8975,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 8.9,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

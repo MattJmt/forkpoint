@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t10-l9_lb1long-vs-b2_sprint",
+ "suite": "a4",
+ "task": 10,
+ "pass_run": "l9_lb1long",
+ "fail_run": "b2_sprint",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:06:44-05:00",
+ "repo_rev": "13ce65c",
+ "prompt_sha": "838e6f45e6ae6102",
+ "n_fail": 15,
+ "n_pass": 22,
+ "wall_s": 10.1,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 708,
+ "cache_creation_tokens": 4574,
+ "cache_read_tokens": 6902,
+ "cost_usd": 0.060088,
+ "cost_cli_usd": 0.055610400000000004,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 15,
+    "cause": "budget exhausted",
+    "reason": "The run had made no edit yet when it started a slow `go test` of the scanner package. The command errored with no output, and the run hit its time limit right after, so windows.go was never changed and the patch is empty."
+   },
+   {
+    "step": 8,
+    "cause": "budget exhausted",
+    "reason": "From this step the run spent its remaining steps reading windows.go and windows_test.go and searching type definitions, without editing the windowsReleases map. The passing run moved on to edits in the same stretch."
+   },
+   {
+    "step": 15,
+    "cause": "environment error",
+    "reason": "The `go test` call failed with no output, likely a compile or tool timeout in the sandbox. That used up the time left before any fix could be written."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 10156,
+  "stop_reason": "tool_use",
+  "session_id": "0f8c1219-f436-43b5-a337-a1ed2467298d",
+  "total_cost_usd": 0.055610400000000004,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 4574,
+   "cache_read_input_tokens": 6902,
+   "output_tokens": 708,
+   "output_tokens_details": {
+    "thinking_tokens": 171
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4574,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 290,
+     "cache_read_input_tokens": 5509,
+     "cache_creation_input_tokens": 458,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 458
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 3374,
+    "outputTokens": 16,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0034539999999999996,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 708,
+    "cacheReadInputTokens": 6902,
+    "cacheCreationInputTokens": 4574,
+    "webSearchRequests": 0,
+    "costUSD": 0.052156400000000006,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 171,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":15,\"cause\":\"budget exhausted\",\"reason\":\"The run had made no edit yet when it started a slow `go test` of the scanner package. The command errored with no output, and the run hit its time limit right after, so windows.go was never changed and the patch is empty.\"},{\"step\":8,\"cause\":\"budget exhausted\",\"reason\":\"From this step the run spent its remaining steps reading windows.go and windows_test.go and searching type definitions, without editing the windowsReleases map. The passing run moved on to edits in the same stretch.\"},{\"step\":15,\"cause\":\"environment error\",\"reason\":\"The `go test` call failed with no output, likely a compile or tool timeout in the sandbox. That used up the time left before any fix could be written.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 15,
+     "cause": "budget exhausted",
+     "reason": "The run had made no edit yet when it started a slow `go test` of the scanner package. The command errored with no output, and the run hit its time limit right after, so windows.go was never changed and the patch is empty."
+    },
+    {
+     "step": 8,
+     "cause": "budget exhausted",
+     "reason": "From this step the run spent its remaining steps reading windows.go and windows_test.go and searching type definitions, without editing the windowsReleases map. The passing run moved on to edits in the same stretch."
+    },
+    {
+     "step": 15,
+     "cause": "environment error",
+     "reason": "The `go test` call failed with no output, likely a compile or tool timeout in the sandbox. That used up the time left before any fix could be written."
+    }
+   ]
+  },
+  "ttft_ms": 3705,
+  "type": "result",
+  "duration_ms": 9420,
+  "uuid": "3ce21fd0-e169-4264-8de0-9e41682b4382",
+  "ttft_stream_ms": 1879,
+  "time_to_request_ms": 90,
+  "first_content_frame_ms": 1879,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 3374,
+   "outputTokens": 16,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0034539999999999996,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 6,
+  "outputTokens": 708,
+  "cacheReadInputTokens": 6902,
+  "cacheCreationInputTokens": 4574,
+  "webSearchRequests": 0,
+  "costUSD": 0.052156400000000006,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 171,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 10156,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 10.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

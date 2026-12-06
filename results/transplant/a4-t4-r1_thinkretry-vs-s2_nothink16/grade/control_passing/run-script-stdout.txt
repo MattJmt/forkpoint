@@ -1,0 +1,9 @@
+Running selected tests: TestGetBenchmarkNotEvenMultiple TestGetBenchmark TestValidateConfig
+=== RUN   TestGetBenchmark
+--- PASS: TestGetBenchmark (0.00s)
+=== RUN   TestGetBenchmarkNotEvenMultiple
+--- PASS: TestGetBenchmarkNotEvenMultiple (0.00s)
+=== RUN   TestValidateConfig
+--- PASS: TestValidateConfig (0.00s)
+PASS
+ok  	github.com/gravitational/teleport/lib/benchmark	0.011s

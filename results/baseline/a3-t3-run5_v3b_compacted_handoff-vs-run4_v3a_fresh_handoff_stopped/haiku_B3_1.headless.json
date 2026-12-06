@@ -1,0 +1,294 @@
+{
+ "pair": "a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped",
+ "suite": "a3",
+ "task": 3,
+ "pass_run": "run5_v3b_compacted_handoff",
+ "fail_run": "run4_v3a_fresh_handoff_stopped",
+ "model": "haiku",
+ "model_id": "claude-haiku-5-5",
+ "model_used": "claude-haiku-5-5",
+ "condition": "B3",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T23:11:44-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "0872b8440148af5f",
+ "n_fail": 89,
+ "n_pass": 80,
+ "wall_s": 29.9,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 6368,
+ "cache_creation_tokens": 30656,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.006389,
+ "cost_cli_usd": 0.01253863,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 13,
+    "cause": "wrong fix",
+    "reason": "The SearchEvents rewrite declares `results` once outside the per-day loop and never resets it, so each later day re-appends earlier days' results into `values`. Multi-day and month-spanning searches return duplicated events, which the hidden search tests would catch. This incorrect change stays in the final patch."
+   },
+   {
+    "step": 37,
+    "cause": "incomplete fix",
+    "reason": "This is the last edit to the migration logic. It does a single ScanWithContext call with no ExclusiveStartKey loop, so only the first page of items is migrated and later items never get CreatedAtDate. The run also never adds the indexTimeSearchV2 creation for existing tables (the passing run's ensureIndexTimeSearchV2 path), and it never returns to either gap."
+   },
+   {
+    "step": 79,
+    "cause": "budget exhausted",
+    "reason": "In the fresh-handoff attempt, the run spends its remaining iterations (steps 79-89) on a hand-written mock DynamoDB test file and its compile errors. It hits max_iterations without addressing the missing existing-table index path or the migration pagination, so the run ends at 2/5 failing."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 31041,
+  "stop_reason": "tool_use",
+  "session_id": "a03c39e8-c717-4806-afd4-967fdf96e50a",
+  "total_cost_usd": 0.01253863,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 30656,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 6368,
+   "output_tokens_details": {
+    "thinking_tokens": 5920
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30656,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6368,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 30656,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 30656
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 30560,
+    "outputTokens": 6675,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 30656,
+    "webSearchRequests": 0,
+    "costUSD": 0.01253863,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 6198,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 30656,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":13,\"cause\":\"wrong fix\",\"reason\":\"The SearchEvents rewrite declares `results` once outside the per-day loop and never resets it, so each later day re-appends earlier days' results into `values`. Multi-day and month-spanning searches return duplicated events, which the hidden search tests would catch. This incorrect change stays in the final patch.\"},{\"step\":37,\"cause\":\"incomplete fix\",\"reason\":\"This is the last edit to the migration logic. It does a single ScanWithContext call with no ExclusiveStartKey loop, so only the first page of items is migrated and later items never get CreatedAtDate. The run also never adds the indexTimeSearchV2 creation for existing tables (the passing run's ensureIndexTimeSearchV2 path), and it never returns to either gap.\"},{\"step\":79,\"cause\":\"budget exhausted\",\"reason\":\"In the fresh-handoff attempt, the run spends its remaining iterations (steps 79-89) on a hand-written mock DynamoDB test file and its compile errors. It hits max_iterations without addressing the missing existing-table index path or the migration pagination, so the run ends at 2/5 failing.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 13,
+     "cause": "wrong fix",
+     "reason": "The SearchEvents rewrite declares `results` once outside the per-day loop and never resets it, so each later day re-appends earlier days' results into `values`. Multi-day and month-spanning searches return duplicated events, which the hidden search tests would catch. This incorrect change stays in the final patch."
+    },
+    {
+     "step": 37,
+     "cause": "incomplete fix",
+     "reason": "This is the last edit to the migration logic. It does a single ScanWithContext call with no ExclusiveStartKey loop, so only the first page of items is migrated and later items never get CreatedAtDate. The run also never adds the indexTimeSearchV2 creation for existing tables (the passing run's ensureIndexTimeSearchV2 path), and it never returns to either gap."
+    },
+    {
+     "step": 79,
+     "cause": "budget exhausted",
+     "reason": "In the fresh-handoff attempt, the run spends its remaining iterations (steps 79-89) on a hand-written mock DynamoDB test file and its compile errors. It hits max_iterations without addressing the missing existing-table index path or the migration pagination, so the run ends at 2/5 failing."
+    }
+   ]
+  },
+  "ttft_ms": 27768,
+  "type": "result",
+  "duration_ms": 29357,
+  "uuid": "f604f45c-b177-4589-bff0-dc3522e90582",
+  "ttft_stream_ms": 1111,
+  "time_to_request_ms": 94,
+  "time_to_request_phases_ms": {
+   "other": 5,
+   "system_prompt": 23,
+   "resume_other": 1,
+   "process_user_input": 2,
+   "input_attachments": 17,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 3,
+   "engine_pickup": 1,
+   "loop_entry": 6,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 2,
+   "request_announcements": 3,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 16,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 27,
+  "time_to_request_cpu_ms": 152,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 12,
+   "cpu_ms": 33,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 12,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 10,
+   "placement_ms": 4,
+   "render_ms": 2,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1111,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5"
+ ],
+ "side_calls": {},
+ "model_usage": {
+  "inputTokens": 30560,
+  "outputTokens": 6675,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 30656,
+  "webSearchRequests": 0,
+  "costUSD": 0.01253863,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 6198,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 30656,
+  "canonicalModel": "claude-haiku-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 31041,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 29.9,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

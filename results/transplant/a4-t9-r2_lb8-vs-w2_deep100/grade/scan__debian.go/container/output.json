@@ -1,0 +1,20 @@
+{
+  "tests": [
+    {
+      "name": "TestPackage_HasPortScanSuccessOn",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestPackage_HasPortScanSuccessOn/no_affected_procs",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestPackage_HasPortScanSuccessOn/all_empty_port_scan_success_on",
+      "status": "PASSED"
+    },
+    {
+      "name": "TestPackage_HasPortScanSuccessOn/one_non_empty_port_scan_success_on",
+      "status": "PASSED"
+    }
+  ]
+}

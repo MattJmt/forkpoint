@@ -1,0 +1,241 @@
+{
+ "pair": "a4-t18-w2_deep100-vs-b2_sprint",
+ "suite": "a4",
+ "task": 18,
+ "pass_run": "w2_deep100",
+ "fail_run": "b2_sprint",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T21:13:33-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "3b9a28e7afcfd8fc",
+ "n_fail": 48,
+ "n_pass": 100,
+ "wall_s": 16.0,
+ "error": "",
+ "input_tokens": 2,
+ "output_tokens": 1123,
+ "cache_creation_tokens": 210503,
+ "cache_read_tokens": 1393,
+ "cost_usd": 0.870052,
+ "cost_cli_usd": 1.8721796,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 48,
+    "cause": "incomplete fix",
+    "reason": "This edit makes the recipient span's data-testid depend on a new `recipientEmail` prop, but RecipientItemSingle never passes that prop. The element therefore renders with no test ID, so all 14 hidden recipient tests (11 block-sender and 3 trust-key) cannot find `recipient:details-dropdown-<email>`."
+   },
+   {
+    "step": 48,
+    "cause": "budget exhausted",
+    "reason": "The run hits max_iterations straight after this edit. It never gets to wire `recipientEmail={recipient.Address}` into RecipientItemSingle or to run any tests, whereas the passing run had enough steps to do both."
+   },
+   {
+    "step": 24,
+    "cause": "budget exhausted",
+    "reason": "From here to step 40 the run reads EO message, EO reply, ConversationView test and other files it did not need, and re-reads MessageView. That uses up the small iteration budget before it starts editing at step 41, leaving too few steps to finish the recipient change."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 17671,
+  "stop_reason": "tool_use",
+  "session_id": "a907b636-94c0-4cad-af9d-9f58f75c6526",
+  "total_cost_usd": 1.8721796,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 210503,
+   "cache_read_input_tokens": 1393,
+   "output_tokens": 1123,
+   "output_tokens_details": {
+    "thinking_tokens": 344
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 210503,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1123,
+     "cache_read_input_tokens": 1393,
+     "cache_creation_input_tokens": 210503,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 210503
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard"
+  },
+  "modelUsage": {
+   "claude-haiku-4-5-20251001": {
+    "inputTokens": 165329,
+    "outputTokens": 16,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.165409,
+    "contextWindow": 200000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "canonicalModel": "claude-haiku-4-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 1123,
+    "cacheReadInputTokens": 1393,
+    "cacheCreationInputTokens": 210503,
+    "webSearchRequests": 0,
+    "costUSD": 1.7067706,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 344,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":48,\"cause\":\"incomplete fix\",\"reason\":\"This edit makes the recipient span's data-testid depend on a new `recipientEmail` prop, but RecipientItemSingle never passes that prop. The element therefore renders with no test ID, so all 14 hidden recipient tests (11 block-sender and 3 trust-key) cannot find `recipient:details-dropdown-<email>`.\"},{\"step\":48,\"cause\":\"budget exhausted\",\"reason\":\"The run hits max_iterations straight after this edit. It never gets to wire `recipientEmail={recipient.Address}` into RecipientItemSingle or to run any tests, whereas the passing run had enough steps to do both.\"},{\"step\":24,\"cause\":\"budget exhausted\",\"reason\":\"From here to step 40 the run reads EO message, EO reply, ConversationView test and other files it did not need, and re-reads MessageView. That uses up the small iteration budget before it starts editing at step 41, leaving too few steps to finish the recipient change.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 48,
+     "cause": "incomplete fix",
+     "reason": "This edit makes the recipient span's data-testid depend on a new `recipientEmail` prop, but RecipientItemSingle never passes that prop. The element therefore renders with no test ID, so all 14 hidden recipient tests (11 block-sender and 3 trust-key) cannot find `recipient:details-dropdown-<email>`."
+    },
+    {
+     "step": 48,
+     "cause": "budget exhausted",
+     "reason": "The run hits max_iterations straight after this edit. It never gets to wire `recipientEmail={recipient.Address}` into RecipientItemSingle or to run any tests, whereas the passing run had enough steps to do both."
+    },
+    {
+     "step": 24,
+     "cause": "budget exhausted",
+     "reason": "From here to step 40 the run reads EO message, EO reply, ConversationView test and other files it did not need, and re-reads MessageView. That uses up the small iteration budget before it starts editing at step 41, leaving too few steps to finish the recipient change."
+    }
+   ]
+  },
+  "ttft_ms": 9144,
+  "type": "result",
+  "duration_ms": 15122,
+  "uuid": "58dc4514-6b50-4b29-a40c-d41bb1cf2873",
+  "ttft_stream_ms": 6104,
+  "time_to_request_ms": 179,
+  "first_content_frame_ms": 6104,
+  "queued_turn_count": 0,
+  "result_index": 0
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-4-5-20251001",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 165329,
+   "outputTokens": 16,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.165409,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 0,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 2,
+  "outputTokens": 1123,
+  "cacheReadInputTokens": 1393,
+  "cacheCreationInputTokens": 210503,
+  "webSearchRequests": 0,
+  "costUSD": 1.7067706,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 344,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 17671,
+ "num_turns": 2,
+ "rate_limited": false,
+ "cli_version": "2.1.281 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 16.0,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

@@ -1,0 +1,12 @@
+diff --git a/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx b/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
+index 363cad7df..402b741eb 100644
+--- a/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
++++ b/applications/mail/src/app/components/message/recipients/RecipientItemSingle.tsx
+@@ -70,6 +70,7 @@ const RecipientItemSingle = ({
+             labelHasIcon={!!isActionLabel}
+             showAddress={showAddress}
+             address={`<${recipient.Address}>`}
++            email={recipient.Address}
+             title={recipient.Address}
+             ariaLabelTitle={`${label} <${recipient.Address}>`}
+             icon={

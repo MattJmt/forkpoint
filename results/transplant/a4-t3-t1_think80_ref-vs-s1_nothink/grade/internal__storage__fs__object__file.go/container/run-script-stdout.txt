@@ -1,0 +1,154 @@
+Running selected tests: TestNewFile TestRemapScheme TestFSWithoutIndex TestSupportedSchemes TestFileInfoIsDir TestFileInfo TestGetVersion
+=== RUN   TestFSWithoutIndex
+    logger.go:146: 2026-12-06T02:01:52.713Z	DEBUG	using default index	{"file": ".flipt.yml", "error": "open .flipt.yml: file does not exist"}
+    logger.go:146: 2026-12-06T02:01:52.713Z	DEBUG	opening state files	{"paths": ["prod/features.yml", "prod/prod.features.yaml", "staging/features.yml", "staging/sandbox/features.yaml", "staging/sandbox/sandbox.features.yml", "staging/staging.features.yaml"]}
+    logger.go:146: 2026-12-06T02:01:52.713Z	DEBUG	opening state file	{"path": "features.yml"}
+    logger.go:146: 2026-12-06T02:01:52.715Z	DEBUG	opening state file	{"path": "prod.features.yaml"}
+    logger.go:146: 2026-12-06T02:01:52.723Z	DEBUG	opening state file	{"path": "features.yml"}
+    logger.go:146: 2026-12-06T02:01:52.724Z	DEBUG	opening state file	{"path": "features.yaml"}
+    logger.go:146: 2026-12-06T02:01:52.726Z	DEBUG	opening state file	{"path": "sandbox.features.yml"}
+    logger.go:146: 2026-12-06T02:01:52.732Z	DEBUG	opening state file	{"path": "staging.features.yaml"}
+=== RUN   TestFSWithoutIndex/TestCountFlag
+=== RUN   TestFSWithoutIndex/TestCountNamespaces
+=== RUN   TestFSWithoutIndex/TestCountRollouts
+=== RUN   TestFSWithoutIndex/TestCountSegment
+=== RUN   TestFSWithoutIndex/TestGetEvaluationDistributions
+=== RUN   TestFSWithoutIndex/TestGetEvaluationDistributions/Production
+=== RUN   TestFSWithoutIndex/TestGetEvaluationDistributions/Sandbox
+=== RUN   TestFSWithoutIndex/TestGetEvaluationDistributions/Staging
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRollouts
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRollouts/Production
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRollouts/Sandbox
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRollouts/Staging
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRules
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRules/Production
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRules/Sandbox
+=== RUN   TestFSWithoutIndex/TestGetEvaluationRules/Staging
+=== RUN   TestFSWithoutIndex/TestGetFlag
+=== RUN   TestFSWithoutIndex/TestGetFlag/Production
+=== RUN   TestFSWithoutIndex/TestGetFlag/Production_One
+=== RUN   TestFSWithoutIndex/TestGetFlag/Sandbox
+=== RUN   TestFSWithoutIndex/TestGetFlag/Sandbox_One
+=== RUN   TestFSWithoutIndex/TestGetFlag/Staging
+=== RUN   TestFSWithoutIndex/TestGetFlag/Staging_One
+=== RUN   TestFSWithoutIndex/TestGetNamespace
+=== RUN   TestFSWithoutIndex/TestGetNamespace/production
+=== RUN   TestFSWithoutIndex/TestGetNamespace/sandbox
+=== RUN   TestFSWithoutIndex/TestGetNamespace/staging
+=== RUN   TestFSWithoutIndex/TestGetSegment
+=== RUN   TestFSWithoutIndex/TestGetSegment/Production
+=== RUN   TestFSWithoutIndex/TestGetSegment/Production_One
+=== RUN   TestFSWithoutIndex/TestGetSegment/Sandbox
+=== RUN   TestFSWithoutIndex/TestGetSegment/Sandbox_One
+=== RUN   TestFSWithoutIndex/TestGetSegment/Staging
+=== RUN   TestFSWithoutIndex/TestGetSegment/Staging_One
+=== RUN   TestFSWithoutIndex/TestGetVersion
+    snapshot_test.go:1747: 
+        	Error Trace:	/app/internal/storage/fs/snapshot_test.go:1747
+        	Error:      	Should NOT be empty, but was 
+        	Test:       	TestFSWithoutIndex/TestGetVersion
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts/Production
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts/Sandbox
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts/Staging
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts/Page_Token_Invalid
+=== RUN   TestFSWithoutIndex/TestListAndGetRollouts/Invalid_Offset
+=== RUN   TestFSWithoutIndex/TestListAndGetRules
+=== RUN   TestFSWithoutIndex/TestListAndGetRules/Production
+=== RUN   TestFSWithoutIndex/TestListAndGetRules/Sandbox
+=== RUN   TestFSWithoutIndex/TestListAndGetRules/Staging
+=== RUN   TestFSWithoutIndex/TestListAndGetRules/Page_Token_Invalid
+=== RUN   TestFSWithoutIndex/TestListAndGetRules/Invalid_Offset
+=== RUN   TestFSWithoutIndex/TestListFlags
+=== RUN   TestFSWithoutIndex/TestListFlags/Production
+=== RUN   TestFSWithoutIndex/TestListFlags/Sandbox
+=== RUN   TestFSWithoutIndex/TestListFlags/Staging
+=== RUN   TestFSWithoutIndex/TestListFlags/Page_Token_Invalid
+=== RUN   TestFSWithoutIndex/TestListFlags/Invalid_Offset
+=== RUN   TestFSWithoutIndex/TestListNamespaces
+=== RUN   TestFSWithoutIndex/TestListSegments
+=== RUN   TestFSWithoutIndex/TestListSegments/Production
+=== RUN   TestFSWithoutIndex/TestListSegments/Sandbox
+=== RUN   TestFSWithoutIndex/TestListSegments/Staging
+=== RUN   TestFSWithoutIndex/TestListSegments/Page_Token_Invalid
+=== RUN   TestFSWithoutIndex/TestListSegments/Invalid_Offset
+--- FAIL: TestFSWithoutIndex (0.03s)
+    --- PASS: TestFSWithoutIndex/TestCountFlag (0.00s)
+    --- PASS: TestFSWithoutIndex/TestCountNamespaces (0.00s)
+    --- PASS: TestFSWithoutIndex/TestCountRollouts (0.00s)
+    --- PASS: TestFSWithoutIndex/TestCountSegment (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetEvaluationDistributions (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationDistributions/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationDistributions/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationDistributions/Staging (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetEvaluationRollouts (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRollouts/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRollouts/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRollouts/Staging (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetEvaluationRules (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRules/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRules/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetEvaluationRules/Staging (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetFlag (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Production_One (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Sandbox_One (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetFlag/Staging_One (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetNamespace (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetNamespace/production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetNamespace/sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetNamespace/staging (0.00s)
+    --- PASS: TestFSWithoutIndex/TestGetSegment (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Production_One (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Sandbox_One (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestGetSegment/Staging_One (0.00s)
+    --- FAIL: TestFSWithoutIndex/TestGetVersion (0.00s)
+    --- PASS: TestFSWithoutIndex/TestListAndGetRollouts (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRollouts/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRollouts/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRollouts/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRollouts/Page_Token_Invalid (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRollouts/Invalid_Offset (0.00s)
+    --- PASS: TestFSWithoutIndex/TestListAndGetRules (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRules/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRules/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRules/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRules/Page_Token_Invalid (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListAndGetRules/Invalid_Offset (0.00s)
+    --- PASS: TestFSWithoutIndex/TestListFlags (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListFlags/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListFlags/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListFlags/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListFlags/Page_Token_Invalid (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListFlags/Invalid_Offset (0.00s)
+    --- PASS: TestFSWithoutIndex/TestListNamespaces (0.00s)
+    --- PASS: TestFSWithoutIndex/TestListSegments (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListSegments/Production (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListSegments/Sandbox (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListSegments/Staging (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListSegments/Page_Token_Invalid (0.00s)
+        --- PASS: TestFSWithoutIndex/TestListSegments/Invalid_Offset (0.00s)
+=== RUN   TestGetVersion
+    store_test.go:230: 
+        	Error Trace:	/app/internal/storage/fs/store_test.go:230
+        	Error:      	Not equal: 
+        	            	expected: "x0-y1"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-x0-y1
+        	            	+
+        	Test:       	TestGetVersion
+--- FAIL: TestGetVersion (0.00s)
+FAIL
+FAIL	go.flipt.io/flipt/internal/storage/fs	0.033s
+FAIL	go.flipt.io/flipt/internal/storage/fs/object [build failed]
+FAIL

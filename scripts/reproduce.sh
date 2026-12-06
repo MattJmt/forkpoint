@@ -72,10 +72,20 @@ else
 fi
 
 echo "== fit"
+# The frozen fit allows at most 3 parameters to move; the cap was chosen by leave-one-run-out
+# cross-validation before the freeze (docs/protocol.md, change log 2026-12-05).
 set +e
-$PY -m forkpoint fit; rc=$?
+$PY -m forkpoint fit --max-moves 3; rc=$?
 set -e
 if [ "$rc" = 3 ]; then SKIPPED+=("fit: development labels incomplete (see message above)"); elif [ "$rc" != 0 ]; then exit "$rc"; fi
+if [ "$rc" = 0 ] && git rev-parse -q --verify frozen >/dev/null 2>&1; then
+  if diff -q <(git show frozen:results/fit/config.json) results/fit/config.json >/dev/null; then
+    echo "fit: the regenerated results/fit/config.json is identical to the frozen one (tag frozen)"
+  else
+    echo "ERROR: the regenerated results/fit/config.json differs from the frozen one (tag frozen)" >&2
+    exit 4
+  fi
+fi
 
 echo "== score ($SUITE)"
 set +e
@@ -85,7 +95,8 @@ if [ "$rc" = 3 ]; then SKIPPED+=("score: blinding guard or no pairs (see message
 
 echo "== figures"
 if [ -x "$VENV_PY" ] && $VENV_PY -c "import matplotlib" 2>/dev/null; then
-  $VENV_PY scripts/figures.py --score-dir "results/score/$SUITE"
+  FIG_OUT=results/figures; [ "$SUITE" = a3 ] && FIG_OUT=results/figures/a3   # a3 figures never overwrite the held-out ones
+  $VENV_PY scripts/figures.py --score-dir "results/score/$SUITE" --out "$FIG_OUT"
 else
   SKIPPED+=("figures: matplotlib not installed in .venv (pip install -r scripts/requirements.txt)")
 fi

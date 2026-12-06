@@ -1,0 +1,36 @@
+@@a3-apply-log-begin@@
+Checking patch lib/ansible/config/manager.py...
+Checking patch lib/ansible/errors/__init__.py...
+Checking patch lib/ansible/cli/galaxy.py...
+Applied patch lib/ansible/config/manager.py cleanly.
+Applied patch lib/ansible/errors/__init__.py cleanly.
+Applied patch lib/ansible/cli/galaxy.py cleanly.
+apply_rc=0
+@@a3-apply-log-end@@
+@@a3-status-begin@@
+ M lib/ansible/cli/galaxy.py
+ M lib/ansible/config/manager.py
+ M lib/ansible/errors/__init__.py
+@@a3-status-end@@
+Resetting test-space to base state (full test-code surface)...
+Applying test patch...
+Checking patch test/integration/targets/ansible-config/tasks/main.yml...
+Checking patch test/units/galaxy/test_collection.py...
+Checking patch test/units/galaxy/test_token.py...
+Applied patch test/integration/targets/ansible-config/tasks/main.yml cleanly.
+Applied patch test/units/galaxy/test_collection.py cleanly.
+Applied patch test/units/galaxy/test_token.py cleanly.
+Required tests: 0
+Passed tests: 70
+Required tests that passed: 0
+
+RESULT: PASSED
+
+=== host verdict (evaluate_one.sh / verdict.py). Everything above comes from inside the grading
+=== container and decides nothing; the container never saw the lists of required tests.
+Required tests: 74
+Passed tests: 70
+Required tests that passed: 70
+
+RESULT: FAILED
+Missing tests: ['test/units/galaxy/test_collection.py::test_timeout_server_config[30-20-10-30]', 'test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-False-False-False]', 'test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-None-False-False]', 'test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-True-False-False]']

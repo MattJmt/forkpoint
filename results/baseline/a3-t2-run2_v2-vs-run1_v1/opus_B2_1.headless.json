@@ -1,0 +1,328 @@
+{
+ "pair": "a3-t2-run2_v2-vs-run1_v1",
+ "suite": "a3",
+ "task": 2,
+ "pass_run": "run2_v2",
+ "fail_run": "run1_v1",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-05T22:49:10-05:00",
+ "repo_rev": "13ce65c+dirty",
+ "prompt_sha": "2cc7d165709adffc",
+ "n_fail": 74,
+ "n_pass": 107,
+ "wall_s": 24.1,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 1448,
+ "cache_creation_tokens": 258915,
+ "cache_read_tokens": 260671,
+ "cost_usd": 2.107328,
+ "cost_cli_usd": 2.2813956999999996,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 20,
+    "cause": "wrong fix",
+    "reason": "This edit rewrote isRunningKernel to read the major version with strconv.Atoi(release) instead of util.Major, so dotted releases such as \"5.11\" fail to parse. It also detects a debug kernel only by the \"+debug\" suffix, so legacy releases that end in plain \"debug\" are missed. Both mistakes stay in the final patch and break legacy RHEL/CentOS<6 and Fedora<9 matching, which the passing run handles correctly."
+   },
+   {
+    "step": 36,
+    "cause": "wrong fix",
+    "reason": "This edit makes a release that fails to parse default to major=99 (modern format). Combined with Atoi on the full release string, every dotted release such as \"5.10\" or \"8.9\" is now treated as modern, so the legacy <Version>-<Release>/debug format is never chosen for old releases."
+   },
+   {
+    "step": 74,
+    "cause": "tests misread or not run",
+    "reason": "The run finished after only the existing tests passed. It never added or ran tests for debug variants or legacy-format releases, so the broken legacy and debug handling went unnoticed. The passing run caught the same kind of bug with its own debug-variant and legacy tests."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 25464,
+  "stop_reason": "tool_use",
+  "session_id": "e42cfddb-e013-48a6-86cc-f9978b9cdbd4",
+  "total_cost_usd": 2.2813956999999996,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 258915,
+   "cache_read_input_tokens": 260671,
+   "output_tokens": 1448,
+   "output_tokens_details": {
+    "thinking_tokens": 570
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 258915,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 458,
+     "cache_read_input_tokens": 259278,
+     "cache_creation_input_tokens": 1030,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1030
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 257815,
+    "outputTokens": 20,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.1289575,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 1448,
+    "cacheReadInputTokens": 260671,
+    "cacheCreationInputTokens": 258915,
+    "webSearchRequests": 0,
+    "costUSD": 2.1524381999999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 570,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 258915,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":20,\"cause\":\"wrong fix\",\"reason\":\"This edit rewrote isRunningKernel to read the major version with strconv.Atoi(release) instead of util.Major, so dotted releases such as \\\"5.11\\\" fail to parse. It also detects a debug kernel only by the \\\"+debug\\\" suffix, so legacy releases that end in plain \\\"debug\\\" are missed. Both mistakes stay in the final patch and break legacy RHEL/CentOS<6 and Fedora<9 matching, which the passing run handles correctly.\"},{\"step\":36,\"cause\":\"wrong fix\",\"reason\":\"This edit makes a release that fails to parse default to major=99 (modern format). Combined with Atoi on the full release string, every dotted release such as \\\"5.10\\\" or \\\"8.9\\\" is now treated as modern, so the legacy <Version>-<Release>/debug format is never chosen for old releases.\"},{\"step\":74,\"cause\":\"tests misread or not run\",\"reason\":\"The run finished after only the existing tests passed. It never added or ran tests for debug variants or legacy-format releases, so the broken legacy and debug handling went unnoticed. The passing run caught the same kind of bug with its own debug-variant and legacy tests.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 20,
+     "cause": "wrong fix",
+     "reason": "This edit rewrote isRunningKernel to read the major version with strconv.Atoi(release) instead of util.Major, so dotted releases such as \"5.11\" fail to parse. It also detects a debug kernel only by the \"+debug\" suffix, so legacy releases that end in plain \"debug\" are missed. Both mistakes stay in the final patch and break legacy RHEL/CentOS<6 and Fedora<9 matching, which the passing run handles correctly."
+    },
+    {
+     "step": 36,
+     "cause": "wrong fix",
+     "reason": "This edit makes a release that fails to parse default to major=99 (modern format). Combined with Atoi on the full release string, every dotted release such as \"5.10\" or \"8.9\" is now treated as modern, so the legacy <Version>-<Release>/debug format is never chosen for old releases."
+    },
+    {
+     "step": 74,
+     "cause": "tests misread or not run",
+     "reason": "The run finished after only the existing tests passed. It never added or ran tests for debug variants or legacy-format releases, so the broken legacy and debug handling went unnoticed. The passing run caught the same kind of bug with its own debug-variant and legacy tests."
+    }
+   ]
+  },
+  "ttft_ms": 14368,
+  "type": "result",
+  "duration_ms": 23610,
+  "uuid": "2dcf7ebb-ff69-43c7-8937-74906daa87c3",
+  "ttft_stream_ms": 8898,
+  "time_to_request_ms": 158,
+  "time_to_request_phases_ms": {
+   "other": 7,
+   "system_prompt": 22,
+   "resume_other": 0,
+   "process_user_input": 8,
+   "input_attachments": 44,
+   "input_hooks": 1,
+   "conversation_append": 1,
+   "tool_pool_refresh": 1,
+   "init_message": 4,
+   "init_frame_send": 2,
+   "engine_pickup": 1,
+   "loop_entry": 29,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 6,
+   "request_announcements": 7,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 16,
+   "message_normalization": 0,
+   "client_creation": 5,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 21,
+  "time_to_request_cpu_ms": 242,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 23,
+   "cpu_ms": 77,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 27,
+   "ambient_start_ms": 2,
+   "ambient_wait_ms": 11,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 10,
+   "placement_ms": 4,
+   "render_ms": 1,
+   "after_ms": 1,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 8898,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 257815,
+   "outputTokens": 20,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.1289575,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 6,
+  "outputTokens": 1448,
+  "cacheReadInputTokens": 260671,
+  "cacheCreationInputTokens": 258915,
+  "webSearchRequests": 0,
+  "costUSD": 2.1524381999999997,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 570,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 258915,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 25464,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 24.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

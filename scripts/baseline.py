@@ -73,7 +73,16 @@ from forkpoint.session import CAUSES, _grading_lines, repo_rev  # noqa: E402
 from forkpoint.signature import load_trace                     # noqa: E402
 
 PROMPTS = REPO / "prompts"
-RESULTS = REPO / "results" / "baseline"
+# FORKPOINT_BASELINE_DIR redirects the output, e.g. to a holding folder while the labeller is still blind
+def _rel(p: Path) -> str:
+    """Repo-relative path when inside the repo, else absolute (the results folder may be redirected)."""
+    try:
+        return str(p.relative_to(REPO))
+    except ValueError:
+        return str(p)
+
+
+RESULTS = Path(__import__("os").environ.get("FORKPOINT_BASELINE_DIR") or REPO / "results" / "baseline")
 TASKS = DATA / "tasks.json"
 
 MODELS = {"opus": "claude-opus-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5"}
@@ -189,10 +198,14 @@ def build_prompts(pair: Pair, condition: str, context: int = 3, cfg: Config | No
         info.update(stretches=len(c.stretches), shown_fail=c.shown_fail, shown_pass=c.shown_pass)
     else:
         raise SystemExit(f"unknown condition {condition}")
-    user = _template(f"user_{condition}.txt").substitute(values)
+    tpl = _template(f"user_{condition}.txt")
+    # Check the template's own placeholders, not the finished text: traces and patches may contain
+    # literal shell variables such as ${VAR}, which are content, not placeholders.
+    missing = sorted(set(tpl.get_identifiers()) - set(values))
+    if missing:
+        raise SystemExit(f"unfilled placeholder(s) in prompts/user_{condition}.txt: {', '.join(missing)}")
+    user = tpl.substitute(values)
     system = (PROMPTS / "system.txt").read_text(encoding="utf-8").strip()
-    if "${" in user:
-        raise SystemExit(f"unfilled placeholder in prompts/user_{condition}.txt")
     info["prompt_sha"] = hashlib.sha256((system + "\n\n" + user).encode("utf-8")).hexdigest()[:16]
     return system, user, info
 
@@ -276,7 +289,7 @@ def record(pair: Pair, model: str, cond: str, sample: int, mode: str, info: dict
     row = {k: rec.get(k, "") for k in CSV_FIELDS}
     row.update(steps=";".join(str(c.get("step")) for c in cands if isinstance(c, dict)),
                causes=";".join(str(c.get("cause")) for c in cands if isinstance(c, dict)),
-               file=str(path.relative_to(REPO)), error=r.error or rec["parse_problem"],
+               file=_rel(path), error=r.error or rec["parse_problem"],
                cli_version=r.extra.get("cli_version", ""))
     with _CSV_LOCK:
         new = not (RESULTS / "calls.csv").exists()
@@ -435,8 +448,14 @@ def parse_cli_output(stdout: str, stderr: str, returncode: int) -> CallResult:
     r.stop_reason = data.get("stop_reason")
     mu = data.get("modelUsage") or {}
     if isinstance(mu, dict) and mu:
-        r.model_used = max(mu, key=lambda k: (mu[k] or {}).get("inputTokens", 0) if isinstance(mu[k], dict) else 0)
+        # The CLI makes side calls of its own (a few output tokens, the prompt as input) with its default
+        # small model. The model that answered is the one that produced the output tokens.
+        def out_tokens(k):
+            return (mu[k] or {}).get("outputTokens", 0) if isinstance(mu[k], dict) else 0
+        r.model_used = max(mu, key=out_tokens)
         r.extra["models_in_usage"] = sorted(mu)
+        r.extra["side_calls"] = {k: mu[k] for k in mu if k != r.model_used}
+        r.extra["model_usage"] = mu.get(r.model_used)
     r.extra["duration_api_ms"] = data.get("duration_api_ms")
     r.extra["num_turns"] = data.get("num_turns")
     message = str(data.get("result") or "")
@@ -476,8 +495,33 @@ def call_headless(pair: Pair, model: str, cond: str, sample: int, system: str, u
         time.sleep(RETRY_WAITS[i])
     r.extra.update(cli_version=version, system_prompt="replaced: --system-prompt (Claude Code's default not sent)",
                    effort=f"{EFFORT} (--effort)", retries=attempts, wall_total_s=round(time.monotonic() - t_all, 1),
-                   command=[a if a != system else "<prompts/system.txt>" for a in headless_command(model_id, system)])
+                   command=[a if a != system else "<prompts/system.txt>" for a in headless_command(model_id, system)],
+                   model_ok=(r.model_used or "").startswith(model_id))
+    if r.model_used and not r.extra["model_ok"] and not r.error:
+        r.error = f"answered by {r.model_used}, not {model_id}: recorded as a failed sample"
     _report(pair, model, cond, sample, record(pair, model, cond, sample, "headless", info, r))
+
+
+def rebuild_csv() -> int:
+    """Regenerate results/baseline/calls.csv from the per-call JSON files (the files are the record)."""
+    rows = []
+    for path in sorted(RESULTS.glob("*/*.json")):
+        rec = json.loads(path.read_text())
+        if "transport" not in rec:
+            continue
+        cands = (rec.get("answer") or {}).get("candidates") or []
+        row = {k: rec.get(k, "") for k in CSV_FIELDS}
+        row.update(steps=";".join(str(c.get("step")) for c in cands if isinstance(c, dict)),
+                   causes=";".join(str(c.get("cause")) for c in cands if isinstance(c, dict)),
+                   file=_rel(path), error=rec.get("error") or rec.get("parse_problem", ""),
+                   cli_version=rec.get("cli_version", ""))
+        rows.append(row)
+    rows.sort(key=lambda r: (r["timestamp"], r["file"]))
+    with open(RESULTS / "calls.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows)
 
 
 # --------------------------------------------------------------------------- main
@@ -503,7 +547,7 @@ def dry_run(pair: Pair, jobs_for_pair: list[tuple[str, str]], context: int, coun
         extra = f", {info['stretches']} stretches, {info['shown_fail']}/{info['n_fail']} failing steps shown" \
             if cond == "B3" else ""
         print(f"  {model:<5} {cond}: {chars:>8} chars, {est}{extra}")
-    print(f"  prompts written to {pdir.relative_to(REPO)}/")
+    print(f"  prompts written to {_rel(pdir)}/")
 
 
 def main() -> None:
@@ -519,8 +563,12 @@ def main() -> None:
     ap.add_argument("--redo", action="store_true", help="rerun calls whose result file exists")
     ap.add_argument("--collect", metavar="BATCH_ID", help="fetch the results of a submitted batch")
     ap.add_argument("--wait", action="store_true", help="with --collect: poll until the batch has ended")
+    ap.add_argument("--rebuild-csv", action="store_true", help="regenerate calls.csv from the per-call JSON files")
     args = ap.parse_args()
 
+    if args.rebuild_csv:
+        print(f"{rebuild_csv()} rows written to {RESULTS / 'calls.csv'}")
+        return
     check_prompts_frozen()
     if args.collect:
         collect_batch(client(), args.collect, args.wait)

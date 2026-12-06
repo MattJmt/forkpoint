@@ -1,0 +1,1037 @@
+Running selected tests: TestMakeClient TestReadClusterFlag TestOptions/Incomplete_option TestReadClusterFlag/nothing_set TestFormatConnectCommand/no_default_user/database_are_specified TestOptions/Forward_Agent_Local TestFormatConnectCommand/unsupported_database_protocol TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_and_CLI_flag_is_set _prefer_CLI TestFetchDatabaseCreds TestFormatConnectCommand/default_user_is_specified TestOptions/Forward_Agent_No TestOptions/Forward_Agent_InvalidValue TestFormatConnectCommand/default_database_is_specified TestReadClusterFlag/TELEPORT_SITE_set TestOIDCLogin TestRelogin TestOptions/AddKeysToAgent_Invalid_Value TestFormatConnectCommand/default_user/database_are_specified TestOptions/Forward_Agent_Yes TestFormatConnectCommand TestOptions/Equals_Sign_Delimited TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_set _prefer_TELEPORT_CLUSTER TestOptions/Invalid_key TestIdentityRead TestOptions/Space_Delimited TestReadClusterFlag/TELEPORT_CLUSTER_set TestFailedLogin TestOptions
+=== RUN   TestFetchDatabaseCreds
+2026-12-06T02:10:05Z INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+2026-12-06T02:10:05Z INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+2026-12-06T02:10:05Z DEBU [CLIENT]    Skipping connection to the local ssh-agent. client/keyagent.go:138
+2026-12-06T02:10:05Z DEBU [CLIENT]    open /root/.tsh/37c156f4-8934-43d2-aee1-d7a534da3fd1.yaml: no such file or directory client/api.go:730
+--- PASS: TestFetchDatabaseCreds (0.00s)
+=== RUN   TestFailedLogin
+INFO             Generating new host UUID: 455a99e2-f480-488a-84ca-1bef9a66c015. service/service.go:617
+2026-12-06T02:10:05Z DEBU [SQLITE]    Connected to: file:/tmp/TestFailedLogin301818886/001/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+2026-12-06T02:10:05Z DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+2026-12-06T02:10:05Z DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+2026-12-06T02:10:05Z DEBU [SQLITE]    Connected to: file:/tmp/TestFailedLogin301818886/001/backend/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+2026-12-06T02:10:05Z DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+2026-12-06T02:10:05Z INFO [AUTH]      Applying 1 bootstrap resources (first initialization) auth/init.go:192
+2026-12-06T02:10:05Z DEBU [AUTH]      Cluster configuration: ClusterName(localhost). auth/init.go:280
+2026-12-06T02:10:05Z INFO [AUTH]      Updating cluster configuration: StaticTokens([ProvisionToken(Roles=[Proxy], Expires=2026-12-06 02:11:05.292249209 +0000 UTC m=+60.016959649)]). auth/init.go:286
+2026-12-06T02:10:05Z INFO [AUTH]      Updating auth preference: AuthPreference(Type="local",SecondFactor="otp"). auth/init.go:502
+2026-12-06T02:10:05Z INFO [AUTH]      Created namespace: "default". auth/init.go:298
+2026-12-06T02:10:05Z INFO [AUTH]      Created default admin role: "admin". auth/init.go:307
+2026-12-06T02:10:05Z INFO [AUTH]      First start: generating user certificate authority. auth/init.go:317
+2026-12-06T02:10:05Z INFO [AUTH]      First start: generating host certificate authority. auth/init.go:377
+2026-12-06T02:10:05Z INFO [AUTH]      Migrate: Adding JWT key to existing cluster "localhost". auth/init.go:446
+2026-12-06T02:10:05Z INFO [AUTH]      Enabling RBAC in OSS Teleport. Migrating users, roles and trusted clusters. auth/init.go:608
+2026-12-06T02:10:05Z INFO [AUTH]      Migration completed. Created 1 roles, updated 0 users, 0 trusted clusters and 0 Github connectors. auth/init.go:626
+2026-12-06T02:10:05Z DEBU [AUTH]      Migrations: skipping local cluster cert authority "localhost". auth/init.go:1185
+2026-12-06T02:10:05Z INFO [AUTH]      Auth server is running periodic operations. auth/init.go:477
+2026-12-06T02:10:05Z DEBU [AUTH]      Ticking with period: 16s. auth/auth.go:301
+2026-12-06T02:10:05Z DEBU [KEYGEN]    Generated SSH host certificate for role Admin with principals: [455a99e2-f480-488a-84ca-1bef9a66c015 localhost]. native/native.go:232
+2026-12-06T02:10:05Z INFO [CA]        Generating TLS certificate {0x45102f0 0xc0008dc030 1.3.9999.1.7=#13096c6f63616c686f7374,CN=455a99e2-f480-488a-84ca-1bef9a66c015.localhost,O=Admin,POSTALCODE=null,STREET= 2036-12-03 02:10:05.820869295 +0000 UTC [localhost *.teleport.cluster.local teleport.cluster.local]}. common_name:455a99e2-f480-488a-84ca-1bef9a66c015.localhost dns_names:[localhost *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:05.820869295 +0000 UTC org:[Admin] org_unit:[] tlsca/ca.go:600
+INFO [PROC:1]    Admin has obtained credentials to connect to cluster. service/connect.go:385
+INFO [PROC:1]    The process has successfully wrote credentials and state of Admin to disk. service/connect.go:426
+INFO [PROC:1]    Service auth is creating new listener on 127.0.0.1:0. service/signals.go:213
+2026-12-06T02:10:05Z DEBU [AUTH]      GRPC(SERVER): keep alive 1m0s count: 3. auth/grpcserver.go:2492
+WARN [AUTH:1]    Configuration setting auth_service/advertise_ip is not set. guessing 127.0.0.1:36851. service/service.go:1339
+2026-12-06T02:10:05Z DEBU [AUTH:BEAT] Starting Auth heartbeat with announce period: 1m0s, keep-alive period 5m11.072986115s, poll period: 5s srv/heartbeat.go:143
+INFO [AUTH:1]    Auth service 7.0.0-dev: is starting on 127.0.0.1:36851. utils/cli.go:235
+[AUTH]         Auth service 7.0.0-dev: is starting on 127.0.0.1:36851.
+INFO [PROC:1]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO             Generating new host UUID: 6f3cf503-cf0d-4229-8348-c593a223920a. service/service.go:617
+2026-12-06T02:10:05Z DEBU [SQLITE]    Connected to: file:/tmp/TestFailedLogin301818886/002/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+2026-12-06T02:10:05Z DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+2026-12-06T02:10:05Z DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+WARN             No TLS Keys provided, using self signed certificate. service/service.go:3306
+WARN             Generating self signed key and cert to /tmp/TestFailedLogin301818886/002/webproxy_key.pem /tmp/TestFailedLogin301818886/002/webproxy_cert.pem. service/service.go:3324
+INFO [PROC:2]    Joining the cluster with a secure token. service/connect.go:356
+2026-12-06T02:10:06Z DEBU [AUTH]      Registering node to the cluster. auth-servers:[{127.0.0.1:36851 tcp }] auth/register.go:125
+2026-12-06T02:10:06Z INFO [AUTH]      Attempting registration with auth server. auth/register.go:145
+2026-12-06T02:10:06Z WARN [AUTH]      Joining cluster without validating the identity of the Auth Server. This may open you up to a Man-In-The-Middle (MITM) attack if an attacker can gain privileged network access. To remedy this, use the CA pin value provided when join token was generated to validate the identity of the Auth Server. auth/register.go:250
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Client "127.0.0.1:54076" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Client "127.0.0.1:54060" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+2026-12-06T02:10:06Z INFO [AUTH]      Node "localhost" [6f3cf503-cf0d-4229-8348-c593a223920a] is trying to join with role: Proxy. auth/auth.go:1539
+2026-12-06T02:10:06Z DEBU [KEYGEN]    Generated SSH host certificate for role Proxy with principals: [6f3cf503-cf0d-4229-8348-c593a223920a.localhost 6f3cf503-cf0d-4229-8348-c593a223920a localhost.localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local]. native/native.go:232
+2026-12-06T02:10:06Z INFO [CA]        Generating TLS certificate {0x45102f0 0xc0008dcc10 1.3.9999.1.7=#13096c6f63616c686f7374,CN=6f3cf503-cf0d-4229-8348-c593a223920a.localhost,O=Proxy,POSTALCODE=null,STREET= 2036-12-03 02:10:06.021786407 +0000 UTC [localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local]}. common_name:6f3cf503-cf0d-4229-8348-c593a223920a.localhost dns_names:[localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:06.021786407 +0000 UTC org:[Proxy] org_unit:[] tlsca/ca.go:600
+2026-12-06T02:10:06Z INFO [AUTH]      Node "localhost" [6f3cf503-cf0d-4229-8348-c593a223920a] has joined the cluster. auth/auth.go:1573
+2026-12-06T02:10:06Z INFO [AUTH]      Successfully registered with auth server. auth/register.go:152
+INFO [PROC:2]    Proxy has obtained credentials to connect to cluster. service/connect.go:385
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+INFO [PROC:2]    The process has successfully wrote credentials and state of Proxy to disk. service/connect.go:426
+INFO [PROC:2]    Proxy: features loaded from auth server: Kubernetes:true App:true DB:true  service/connect.go:61
+INFO [PROC:2]    Service proxy:ssh is creating new listener on 127.0.0.1:0. service/signals.go:213
+INFO [PROC:2]    Service proxy:tunnel:web is creating new listener on 127.0.0.1:0. service/signals.go:213
+2026-12-06T02:10:06Z DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+2026-12-06T02:10:06Z DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+2026-12-06T02:10:06Z DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+INFO [PROXY:SER] Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Starting 7.0.0-dev: on 127.0.0.1:0 using no cache policy service/service.go:2495
+2026-12-06T02:10:06Z DEBU [SSH:PROXY] Listening on 127.0.0.1:36101. sshutils/server.go:370
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+2026-12-06T02:10:06Z DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+INFO [PROXY:SER] Loading TLS certificate /tmp/TestFailedLogin301818886/002/webproxy_cert.pem and key /tmp/TestFailedLogin301818886/002/webproxy_key.pem. service/service.go:2611
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. service/service.go:2655
+DEBU [CLIENT]    Failed to stat file: stat /root/.tsh: no such file or directory. client/api.go:699
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+ERRO [CLIENT]    [KEY AGENT] Unable to connect to SSH agent on socket: "". client/api.go:2723
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:36101 client/api.go:2691
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+DEBU [PROXY:BEA] Starting Proxy heartbeat with announce period: 1m0s, keep-alive period 5m18.12502583s, poll period: 5s srv/heartbeat.go:143
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:37971. utils/cli.go:235
+[PROXY]        SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:37971.
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on {127.0.0.1:37971 tcp } service/service.go:2700
+INFO [DB:SERVIC] Starting Database proxy server on 127.0.0.1:0. service/service.go:2818
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log. service/service.go:1926
+DEBU [DB:PROXY]  Started database proxy. db/proxyserver.go:115
+DEBU [SSH:PROXY] Listening on 127.0.0.1:37971. sshutils/server.go:370
+INFO [PROXY:AGE] Starting reverse tunnel agent pool. service/service.go:2725
+INFO [PROC:2]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload/sessions. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload/sessions/default. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload/streaming. service/service.go:1926
+INFO [AUDIT:2]   Creating directory /tmp/TestFailedLogin301818886/002/log/upload/streaming/default. service/service.go:1926
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+DEBU [AUTH:1]    Server certificate cert(455a99e2-f480-488a-84ca-1bef9a66c015.localhost issued by localhost:81328157356889241759248318500395224065). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:81328157356889241759248318500395224065) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:99277916073551488507312207139137281141) auth/middleware.go:592
+DEBU             Closing. reversetunnel/rc_manager.go:147
+INFO [PROXY:SER] Shutting down immediately. service/service.go:2852
+INFO [AUDIT:2]   File uploader is shutting down. service/service.go:1992
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [PROXY:2]   Closing. reversetunnel/srv.go:376
+DEBU [PROXY:BEA] Heartbeat exited. srv/heartbeat.go:269
+DEBU [SESSION:P] Closing Session Registry. srv/sess.go:121
+DEBU [AUTH:BEAT] Heartbeat exited. srv/heartbeat.go:269
+WARN [PROXY:2]   Re-init the watcher on error: context is closing. services/proxywatcher.go:189
+DEBU [SSH:PROXY] Server 127.0.0.1:36101 has closed. sshutils/server.go:375
+INFO [AUDIT:2]   File uploader has shut down. service/service.go:1994
+INFO [AUDIT:2]   Shutting down. service/service.go:1966
+DEBU [PROXY:2]   Reloading Linear(attempt=0, duration=0s). services/proxywatcher.go:191
+INFO [AUDIT:2]   Exited. service/service.go:1968
+INFO [PROXY:SER] Exited. service/service.go:2661
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [AUDIT]     Uploader is exiting. events/uploader.go:158
+WARN [PROXY:2]   Re-init the watcher on error: rpc error: code = Canceled desc = context canceled. services/proxywatcher.go:189
+DEBU [PROXY:2]   Reloading Linear(attempt=1, duration=1s). services/proxywatcher.go:191
+DEBU [SSH:PROXY] Server 127.0.0.1:37971 has closed. sshutils/server.go:375
+WARN [PROC:1]    Sync rotation state cycle failed: context is closing, going to retry after ~10s. service/connect.go:455
+DEBU [PROXY:2]   Closed, returning from update loop. services/proxywatcher.go:200
+INFO [AUTH:1]    Shutting down immediately. service/service.go:1402
+INFO [PROXY:SER] Exited. service/service.go:2888
+INFO [AUTH:1]    Exited. service/service.go:1412
+DEBU [DB:PROXY]  Database proxy exited. db/proxyserver.go:123
+WARN [AUTH:1]    TLS server exited with error: http: Server closed. service/service.go:1294
+--- PASS: TestFailedLogin (0.89s)
+=== RUN   TestOIDCLogin
+INFO             Generating new host UUID: a40d2ee6-6a06-4436-be03-82b5a3fc06f0. service/service.go:617
+DEBU [SQLITE]    Connected to: file:/tmp/TestOIDCLogin3911797216/001/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+DEBU [SQLITE]    Connected to: file:/tmp/TestOIDCLogin3911797216/001/backend/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+INFO [AUTH]      Applying 4 bootstrap resources (first initialization) auth/init.go:192
+DEBU [AUTH]      Cluster configuration: ClusterName(localhost). auth/init.go:280
+INFO [AUTH]      Updating cluster configuration: StaticTokens([ProvisionToken(Roles=[Proxy], Expires=2026-12-06 02:11:06.184044317 +0000 UTC m=+60.908754774)]). auth/init.go:286
+INFO [AUTH]      Updating auth preference: AuthPreference(Type="local",SecondFactor="otp"). auth/init.go:502
+INFO [AUTH]      Created namespace: "default". auth/init.go:298
+INFO [AUTH]      Created default admin role: "admin". auth/init.go:307
+INFO [AUTH]      First start: generating user certificate authority. auth/init.go:317
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+INFO [AUTH]      First start: generating host certificate authority. auth/init.go:377
+INFO [AUTH]      Migrate: Adding JWT key to existing cluster "localhost". auth/init.go:446
+DEBU [AUTH]      Migrations: skipping local cluster cert authority "localhost". auth/init.go:1185
+INFO [AUTH]      Auth server is running periodic operations. auth/init.go:477
+DEBU [AUTH]      Ticking with period: 19s. auth/auth.go:301
+DEBU [KEYGEN]    Generated SSH host certificate for role Admin with principals: [a40d2ee6-6a06-4436-be03-82b5a3fc06f0 localhost]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000ac8060 1.3.9999.1.7=#13096c6f63616c686f7374,CN=a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost,O=Admin,POSTALCODE=null,STREET= 2036-12-03 02:10:07.033268318 +0000 UTC [localhost *.teleport.cluster.local teleport.cluster.local]}. common_name:a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost dns_names:[localhost *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:07.033268318 +0000 UTC org:[Admin] org_unit:[] tlsca/ca.go:600
+INFO [PROC:3]    Admin has obtained credentials to connect to cluster. service/connect.go:385
+INFO [PROC:3]    The process has successfully wrote credentials and state of Admin to disk. service/connect.go:426
+INFO [PROC:3]    Service auth is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [AUTH]      GRPC(SERVER): keep alive 1m0s count: 3. auth/grpcserver.go:2492
+WARN [AUTH:3]    Configuration setting auth_service/advertise_ip is not set. guessing 127.0.0.1:46069. service/service.go:1339
+DEBU [AUTH:BEAT] Starting Auth heartbeat with announce period: 1m0s, keep-alive period 5m33.520030327s, poll period: 5s srv/heartbeat.go:143
+INFO [AUTH:3]    Auth service 7.0.0-dev: is starting on 127.0.0.1:46069. utils/cli.go:235
+[AUTH]         Auth service 7.0.0-dev: is starting on 127.0.0.1:46069.
+INFO             Generating new host UUID: e3617837-502e-426f-8664-8c12011eae83. service/service.go:617
+INFO [PROC:3]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+DEBU [SQLITE]    Connected to: file:/tmp/TestOIDCLogin3911797216/002/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+WARN             No TLS Keys provided, using self signed certificate. service/service.go:3306
+WARN             Generating self signed key and cert to /tmp/TestOIDCLogin3911797216/002/webproxy_key.pem /tmp/TestOIDCLogin3911797216/002/webproxy_cert.pem. service/service.go:3324
+INFO [PROC:4]    Joining the cluster with a secure token. service/connect.go:356
+DEBU [SQLITE]    Initialized event ID iterator to 18 lite/periodic.go:144
+DEBU [BUFFER]    Add Watcher(name=, prefixes=/authorities, capacity=1024, size=0). backend/buffer.go:233
+DEBU [AUTH]      Registering node to the cluster. auth-servers:[{127.0.0.1:46069 tcp }] auth/register.go:125
+INFO [AUTH]      Attempting registration with auth server. auth/register.go:145
+WARN [AUTH]      Joining cluster without validating the identity of the Auth Server. This may open you up to a Man-In-The-Middle (MITM) attack if an attacker can gain privileged network access. To remedy this, use the CA pin value provided when join token was generated to validate the identity of the Auth Server. auth/register.go:250
+DEBU [AUTH:3]    Client "127.0.0.1:46420" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH:3]    Client "127.0.0.1:46432" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+INFO [AUTH]      Node "localhost" [e3617837-502e-426f-8664-8c12011eae83] is trying to join with role: Proxy. auth/auth.go:1539
+DEBU [KEYGEN]    Generated SSH host certificate for role Proxy with principals: [e3617837-502e-426f-8664-8c12011eae83.localhost e3617837-502e-426f-8664-8c12011eae83 localhost.localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000862620 1.3.9999.1.7=#13096c6f63616c686f7374,CN=e3617837-502e-426f-8664-8c12011eae83.localhost,O=Proxy,POSTALCODE=null,STREET= 2036-12-03 02:10:07.236564871 +0000 UTC [localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local]}. common_name:e3617837-502e-426f-8664-8c12011eae83.localhost dns_names:[localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:07.236564871 +0000 UTC org:[Proxy] org_unit:[] tlsca/ca.go:600
+INFO [AUTH]      Node "localhost" [e3617837-502e-426f-8664-8c12011eae83] has joined the cluster. auth/auth.go:1573
+INFO [AUTH]      Successfully registered with auth server. auth/register.go:152
+INFO [PROC:4]    Proxy has obtained credentials to connect to cluster. service/connect.go:385
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+INFO [PROC:4]    The process has successfully wrote credentials and state of Proxy to disk. service/connect.go:426
+INFO [PROC:4]    Proxy: features loaded from auth server: Kubernetes:true App:true DB:true AccessControls:true AdvancedAccessWorkflows:true  service/connect.go:61
+INFO [PROC:4]    Service proxy:ssh is creating new listener on 127.0.0.1:0. service/signals.go:213
+INFO [PROC:4]    Service proxy:tunnel:web is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+INFO [PROXY:SER] Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Starting 7.0.0-dev: on 127.0.0.1:0 using no cache policy service/service.go:2495
+DEBU [SSH:PROXY] Listening on 127.0.0.1:43257. sshutils/server.go:370
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+DEBU [BUFFER]    Add Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:233
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+WARN [PROXY:4]   Re-init the watcher on error: empty proxy list. services/proxywatcher.go:189
+DEBU [PROXY:4]   Reloading Linear(attempt=0, duration=0s). services/proxywatcher.go:191
+DEBU [BUFFER]    Removed watcher 0xc000301650 via external close. backend/buffer.go:254
+INFO [PROXY:SER] Loading TLS certificate /tmp/TestOIDCLogin3911797216/002/webproxy_cert.pem and key /tmp/TestOIDCLogin3911797216/002/webproxy_key.pem. service/service.go:2611
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. service/service.go:2655
+DEBU [CLIENT]    Failed to stat file: stat /root/.tsh: no such file or directory. client/api.go:699
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+DEBU [BUFFER]    Add Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:233
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+ERRO [CLIENT]    [KEY AGENT] Unable to connect to SSH agent on socket: "". client/api.go:2723
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:43257 client/api.go:2691
+DEBU [PROXY:BEA] Starting Proxy heartbeat with announce period: 1m0s, keep-alive period 5m53.575070246s, poll period: 5s srv/heartbeat.go:143
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:42791. utils/cli.go:235
+[PROXY]        SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:42791.
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on {127.0.0.1:42791 tcp } service/service.go:2700
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log. service/service.go:1926
+INFO [PROXY:AGE] Starting reverse tunnel agent pool. service/service.go:2725
+DEBU [SSH:PROXY] Listening on 127.0.0.1:42791. sshutils/server.go:370
+INFO [DB:SERVIC] Starting Database proxy server on 127.0.0.1:0. service/service.go:2818
+INFO [PROC:4]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+DEBU [DB:PROXY]  Started database proxy. db/proxyserver.go:115
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload/sessions. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload/sessions/default. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload/streaming. service/service.go:1926
+INFO [AUDIT:4]   Creating directory /tmp/TestOIDCLogin3911797216/002/log/upload/streaming/default. service/service.go:1926
+WARN [PROXY:4]   Re-init the watcher on error: empty proxy list. services/proxywatcher.go:189
+DEBU [PROXY:4]   Reloading Linear(attempt=1, duration=1s). services/proxywatcher.go:191
+DEBU [BUFFER]    Removed watcher 0xc00095ae00 via external close. backend/buffer.go:254
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [BUFFER]    Add Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/authorities, capacity=8192, size=0). backend/buffer.go:233
+DEBU [KEYGEN]    generated user key for [-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04] with expiry on (1796526607) 2026-12-06 03:10:07.378249016 +0000 UTC native/native.go:257
+DEBU [AUTH]      Failed setting default kubernetes cluster for user login (user did not provide a cluster); leaving KubernetesCluster extension in the TLS certificate empty auth/auth.go:781
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000a71c60 1.3.9999.1.7=#13096c6f63616c686f7374,CN=alice@example.com,O=populist,POSTALCODE=null,STREET=localhost,L=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 2026-12-06 03:10:07.379529256 +0000 UTC []}. common_name:alice@example.com dns_names:[] locality:[-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04] not_after:2026-12-06 03:10:07.379529256 +0000 UTC org:[populist] org_unit:[] tlsca/ca.go:600
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:eiOsT98QpoE3CdRsaONeh9VKMefpjalVZKgbva4IxGc client/keystore.go:537
+ERRO [KEYSTORE]  open /root/.tsh/keys/127.0.0.1/alice@example.com: no such file or directory client/keystore.go:281
+INFO [KEYAGENT]  Loading SSH key for user "alice@example.com" and cluster "localhost". client/keyagent.go:167
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42791 login="-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42791. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:37950->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37950 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:37950->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ, &ssh.Certificate{Nonce:[]uint8{0x97, 0x74, 0x78, 0x3e, 0x38, 0xde, 0x36, 0xe9, 0xf5, 0x23, 0x5, 0x68, 0xc, 0xc3, 0x4d, 0x3, 0x16, 0x6b, 0x50, 0x37, 0x77, 0xfb, 0xb5, 0xcf, 0xa0, 0x32, 0xd8, 0xcf, 0x5b, 0xbb, 0xef, 0x72}, Key:(*ssh.rsaPublicKey)(0xc000a8a150), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04"}, ValidAfter:0x6b14c3c3, ValidBefore:0x6b14d20f, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"populist\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc000a8a4d0), Signature:(*ssh.Signature)(0xc0005d0000)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37950 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37950 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:252
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42791. client/api.go:2033
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:37950 -> 127.0.0.1:42791 version: SSH-2.0-Go. sshutils/server.go:459
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:1 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:1 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37950] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:46069 trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37950] regular/proxy.go:264
+DEBU [PROXY]     Handling request subsystem, want reply true. id:2 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:2 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37950] regular/proxy.go:208
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:46069 trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37950] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:37950. sshutils/server.go:464
+DEBU [PROXY]     Client 127.0.0.1:37950 disconnected. id:2 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:46482->127.0.0.1:46069: use of closed network connection. regular/sshserver.go:1412
+DEBU [PROXY]     Client 127.0.0.1:37950 disconnected. id:1 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37950 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:eiOsT98QpoE3CdRsaONeh9VKMefpjalVZKgbva4IxGc client/keystore.go:537
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:46494->127.0.0.1:46069: use of closed network connection. regular/sshserver.go:1412
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42791 login="-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42791. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:37958->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37958 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:37958->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ, &ssh.Certificate{Nonce:[]uint8{0x97, 0x74, 0x78, 0x3e, 0x38, 0xde, 0x36, 0xe9, 0xf5, 0x23, 0x5, 0x68, 0xc, 0xc3, 0x4d, 0x3, 0x16, 0x6b, 0x50, 0x37, 0x77, 0xfb, 0xb5, 0xcf, 0xa0, 0x32, 0xd8, 0xcf, 0x5b, 0xbb, 0xef, 0x72}, Key:(*ssh.rsaPublicKey)(0xc000dbd730), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04"}, ValidAfter:0x6b14c3c3, ValidBefore:0x6b14d20f, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"populist\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc000dbd770), Signature:(*ssh.Signature)(0xc000797600)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37958 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37958 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:37958 -> 127.0.0.1:42791 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42791. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:3 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37958 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:3 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37958 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37958] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:46069 trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37958] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+
+Seeking request approval... (id: 6d4c94b7-a3e4-46f1-99aa-4b211c6cb4c4)
+DEBU [PROXY]     Client 127.0.0.1:37958 disconnected. id:3 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37958 teleportUser:alice@example.com regular/sshserver.go:1254
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42791 login="-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04" client/api.go:2025
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:37958. sshutils/server.go:464
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:46504->127.0.0.1:46069: use of closed network connection. regular/sshserver.go:1412
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42791. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:37974->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37974 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:37974->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ, &ssh.Certificate{Nonce:[]uint8{0x97, 0x74, 0x78, 0x3e, 0x38, 0xde, 0x36, 0xe9, 0xf5, 0x23, 0x5, 0x68, 0xc, 0xc3, 0x4d, 0x3, 0x16, 0x6b, 0x50, 0x37, 0x77, 0xfb, 0xb5, 0xcf, 0xa0, 0x32, 0xd8, 0xcf, 0x5b, 0xbb, 0xef, 0x72}, Key:(*ssh.rsaPublicKey)(0xc0010f2890), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04"}, ValidAfter:0x6b14c3c3, ValidBefore:0x6b14d20f, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"populist\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc0010f28f0), Signature:(*ssh.Signature)(0xc000a207c0)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37974 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37974 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:252
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42791. client/api.go:2033
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:37974 -> 127.0.0.1:42791 version: SSH-2.0-Go. sshutils/server.go:459
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:4 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37974 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:4 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37974 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37974] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:46069 trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37974] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [BUFFER]    Add Watcher(name=alice@example.com, prefixes=/access_requests, capacity=1024, size=0). backend/buffer.go:233
+INFO [AUDIT]     access_request.create cluster_name:localhost code:T5000I ei:0 event:access_request.create expires:2026-12-06T03:10:07Z id:6d4c94b7-a3e4-46f1-99aa-4b211c6cb4c4 roles:[dictator] state:PENDING time:2026-12-06T02:10:07.471Z uid:16895807-7fb4-4e46-98f5-49dbb21c8ac9 user:alice@example.com events/emitter.go:323
+INFO [TSH]       Access-request watcher initialized... tsh/tsh.go:1994
+DEBU [TSH]       Skipping put event id=6d4c94b7-a3e4-46f1-99aa-4b211c6cb4c4,state=PENDING. tsh/tsh.go:2002
+INFO [AUDIT]     access_request.update cluster_name:localhost code:T5001I ei:0 event:access_request.update expires:0001-01-01T00:00:00Z id:6d4c94b7-a3e4-46f1-99aa-4b211c6cb4c4 state:APPROVED time:2026-12-06T02:10:08.188Z uid:35085210-5525-4c5a-9cab-88dd0bd783b5 updated_by:system events/emitter.go:323
+DEBU [BUFFER]    Add Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:233
+DEBU [PROXY:4]   List of known proxies updated: ["e3617837-502e-426f-8664-8c12011eae83"]. services/proxywatcher.go:149
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+
+Approval received, getting updated certificates...
+
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:37974. sshutils/server.go:464
+DEBU [PROXY]     Client 127.0.0.1:37974 disconnected. id:4 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37974 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:46518->127.0.0.1:46069: use of closed network connection. regular/sshserver.go:1412
+DEBU [BUFFER]    Removed watcher 0xc0002e9f10 via external close. backend/buffer.go:254
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42791 login="-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42791. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:37978->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37978 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:37978->127.0.0.1:42791, user=-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ, &ssh.Certificate{Nonce:[]uint8{0x97, 0x74, 0x78, 0x3e, 0x38, 0xde, 0x36, 0xe9, 0xf5, 0x23, 0x5, 0x68, 0xc, 0xc3, 0x4d, 0x3, 0x16, 0x6b, 0x50, 0x37, 0x77, 0xfb, 0xb5, 0xcf, 0xa0, 0x32, 0xd8, 0xcf, 0x5b, 0xbb, 0xef, 0x72}, Key:(*ssh.rsaPublicKey)(0xc00131d4d0), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04"}, ValidAfter:0x6b14c3c3, ValidBefore:0x6b14d20f, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"populist\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc00131d510), Signature:(*ssh.Signature)(0xc000c16d00)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37978 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:1az5K2PbaeqLo15rWG5Og2TeHmU7AZm/iwiswLM6aBQ local:127.0.0.1:42791 remote:127.0.0.1:37978 user:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:37978 -> 127.0.0.1:42791 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42791. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:5 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37978 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:5 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37978 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37978] regular/proxy.go:208
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:46069 trace.fields:map[dst:127.0.0.1:42791 src:127.0.0.1:37978] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:268880788056498113712816385197435233636) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:275448879343684982303217500560804252963) auth/middleware.go:592
+DEBU [AUTH:3]    Server certificate cert(a40d2ee6-6a06-4436-be03-82b5a3fc06f0.localhost issued by localhost:268880788056498113712816385197435233636). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [KEYGEN]    generated user key for [-teleport-nologin-c82051f2-1e9b-4ec6-beb3-34ef6fe8b532] with expiry on (1796526607) 2026-12-06 03:10:07.000722712 +0000 UTC native/native.go:257
+DEBU [AUTH]      Failed setting default kubernetes cluster for user login (user did not provide a cluster); leaving KubernetesCluster extension in the TLS certificate empty auth/auth.go:781
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000c7d940 1.3.9999.1.7=#13096c6f63616c686f7374,CN=alice@example.com,O=populist+O=dictator,POSTALCODE=null,STREET=localhost,L=-teleport-nologin-c82051f2-1e9b-4ec6-beb3-34ef6fe8b532 2026-12-06 03:10:07.003236921 +0000 UTC []}. common_name:alice@example.com dns_names:[] locality:[-teleport-nologin-c82051f2-1e9b-4ec6-beb3-34ef6fe8b532] not_after:2026-12-06 03:10:07.003236921 +0000 UTC org:[populist dictator] org_unit:[] tlsca/ca.go:600
+DEBU [PROXY]     Client 127.0.0.1:37978 disconnected. id:5 local:127.0.0.1:42791 login:-teleport-nologin-87de24a2-ff8a-4420-a928-412077073c04 remote:127.0.0.1:37978 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: EOF. regular/sshserver.go:1412
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+INFO [KEYAGENT]  Loading SSH key for user "alice@example.com" and cluster "localhost". client/keyagent.go:167
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:37978. sshutils/server.go:464
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:07 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+> Profile URL:        https://127.0.0.1:43257
+  Logged in as:       alice@example.com
+  Cluster:            localhost
+  Roles:              dictator, populist
+  Logins:             -teleport-nologin-c82051f2-1e9b-4ec6-beb3-34ef6fe8b532
+  Kubernetes:         disabled
+  Valid until:        2026-12-06 03:10:07 +0000 UTC [valid for 1h0m0s]
+  Extensions:         permit-port-forwarding, permit-pty
+
+DEBU             Closing. reversetunnel/rc_manager.go:147
+INFO [AUDIT:4]   Shutting down. service/service.go:1966
+INFO [AUDIT:4]   Exited. service/service.go:1968
+INFO [AUDIT:4]   File uploader is shutting down. service/service.go:1992
+INFO [PROXY:SER] Shutting down immediately. service/service.go:2852
+DEBU [AUDIT]     Uploader is exiting. events/uploader.go:158
+DEBU [BUFFER]    Removed watcher 0xc0003f4070 via external close. backend/buffer.go:254
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [BUFFER]    Could not find watcher Watcher(name=, prefixes=/authorities, capacity=1024, size=0). backend/buffer.go:257
+INFO [PROXY:SER] Exited. service/service.go:2661
+INFO [AUDIT:4]   File uploader has shut down. service/service.go:1994
+DEBU [SESSION:P] Closing Session Registry. srv/sess.go:121
+WARN [PROXY:4]   Re-init the watcher on error: context is closing. services/proxywatcher.go:189
+INFO [AUTH:3]    Shutting down immediately. service/service.go:1402
+DEBU [PROXY:4]   Reloading Linear(attempt=0, duration=0s). services/proxywatcher.go:191
+DEBU [PROXY:4]   Closed, returning from update loop. services/proxywatcher.go:200
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [PROXY:BEA] Heartbeat exited. srv/heartbeat.go:269
+INFO [PROXY:SER] Exited. service/service.go:2888
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+DEBU [BUFFER]    Removed watcher 0xc0002e8e00 via external close. backend/buffer.go:254
+DEBU [BUFFER]    Could not find watcher Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/authorities, capacity=8192, size=0). backend/buffer.go:257
+DEBU [BUFFER]    Removed watcher 0xc000508000 via external close. backend/buffer.go:254
+DEBU [AUTH:BEAT] Heartbeat exited. srv/heartbeat.go:269
+DEBU [BUFFER]    Could not find watcher Watcher(name=e3617837-502e-426f-8664-8c12011eae83.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:257
+DEBU [PROXY:4]   Closing. reversetunnel/srv.go:376
+DEBU [DB:PROXY]  Database proxy exited. db/proxyserver.go:123
+DEBU [SSH:PROXY] Server 127.0.0.1:43257 has closed. sshutils/server.go:375
+DEBU [SSH:PROXY] Server 127.0.0.1:42791 has closed. sshutils/server.go:375
+WARN [AUTH:3]    TLS server exited with error: http: Server closed. service/service.go:1294
+INFO [AUTH:3]    Exited. service/service.go:1412
+--- PASS: TestOIDCLogin (3.05s)
+=== RUN   TestRelogin
+INFO             Generating new host UUID: 83488680-4d12-4795-aa62-9b16700c0b54. service/service.go:617
+DEBU [SQLITE]    Connected to: file:/tmp/TestRelogin3401581664/001/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+DEBU [SQLITE]    Connected to: file:/tmp/TestRelogin3401581664/001/backend/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+INFO [AUTH]      Applying 2 bootstrap resources (first initialization) auth/init.go:192
+DEBU [AUTH]      Cluster configuration: ClusterName(localhost). auth/init.go:280
+INFO [AUTH]      Updating cluster configuration: StaticTokens([ProvisionToken(Roles=[Proxy], Expires=2026-12-06 02:11:09.230825822 +0000 UTC m=+63.955536266)]). auth/init.go:286
+INFO [AUTH]      Updating auth preference: AuthPreference(Type="local",SecondFactor="otp"). auth/init.go:502
+INFO [AUTH]      Created namespace: "default". auth/init.go:298
+INFO [AUTH]      Created default admin role: "admin". auth/init.go:307
+INFO [AUTH]      First start: generating user certificate authority. auth/init.go:317
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+INFO [AUTH]      First start: generating host certificate authority. auth/init.go:377
+INFO [AUTH]      Migrate: Adding JWT key to existing cluster "localhost". auth/init.go:446
+DEBU [AUTH]      Migrations: skipping local cluster cert authority "localhost". auth/init.go:1185
+INFO [AUTH]      Auth server is running periodic operations. auth/init.go:477
+DEBU [AUTH]      Ticking with period: 11s. auth/auth.go:301
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [KEYGEN]    Generated SSH host certificate for role Admin with principals: [83488680-4d12-4795-aa62-9b16700c0b54 localhost]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000f5a030 1.3.9999.1.7=#13096c6f63616c686f7374,CN=83488680-4d12-4795-aa62-9b16700c0b54.localhost,O=Admin,POSTALCODE=null,STREET= 2036-12-03 02:10:09.85507531 +0000 UTC [localhost *.teleport.cluster.local teleport.cluster.local]}. common_name:83488680-4d12-4795-aa62-9b16700c0b54.localhost dns_names:[localhost *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:09.85507531 +0000 UTC org:[Admin] org_unit:[] tlsca/ca.go:600
+INFO [PROC:5]    Admin has obtained credentials to connect to cluster. service/connect.go:385
+INFO [PROC:5]    The process has successfully wrote credentials and state of Admin to disk. service/connect.go:426
+INFO [PROC:5]    Service auth is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [AUTH]      GRPC(SERVER): keep alive 1m0s count: 3. auth/grpcserver.go:2492
+WARN [AUTH:5]    Configuration setting auth_service/advertise_ip is not set. guessing 127.0.0.1:45689. service/service.go:1339
+DEBU [AUTH:BEAT] Starting Auth heartbeat with announce period: 1m0s, keep-alive period 5m45.421449002s, poll period: 5s srv/heartbeat.go:143
+INFO [AUTH:5]    Auth service 7.0.0-dev: is starting on 127.0.0.1:45689. utils/cli.go:235
+[AUTH]         Auth service 7.0.0-dev: is starting on 127.0.0.1:45689.
+INFO [PROC:5]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO             Generating new host UUID: 2ea5cac1-f150-4cc3-9b3a-832e91d9dbde. service/service.go:617
+DEBU [SQLITE]    Connected to: file:/tmp/TestRelogin3401581664/002/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+WARN             No TLS Keys provided, using self signed certificate. service/service.go:3306
+WARN             Generating self signed key and cert to /tmp/TestRelogin3401581664/002/webproxy_key.pem /tmp/TestRelogin3401581664/002/webproxy_cert.pem. service/service.go:3324
+INFO [PROC:6]    Joining the cluster with a secure token. service/connect.go:356
+DEBU [AUTH]      Registering node to the cluster. auth-servers:[{127.0.0.1:45689 tcp }] auth/register.go:125
+INFO [AUTH]      Attempting registration with auth server. auth/register.go:145
+WARN [AUTH]      Joining cluster without validating the identity of the Auth Server. This may open you up to a Man-In-The-Middle (MITM) attack if an attacker can gain privileged network access. To remedy this, use the CA pin value provided when join token was generated to validate the identity of the Auth Server. auth/register.go:250
+DEBU [AUTH:5]    Client "127.0.0.1:49862" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH:5]    Client "127.0.0.1:49870" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+INFO [AUTH]      Node "localhost" [2ea5cac1-f150-4cc3-9b3a-832e91d9dbde] is trying to join with role: Proxy. auth/auth.go:1539
+DEBU [KEYGEN]    Generated SSH host certificate for role Proxy with principals: [2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost 2ea5cac1-f150-4cc3-9b3a-832e91d9dbde localhost.localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000d8c620 1.3.9999.1.7=#13096c6f63616c686f7374,CN=2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost,O=Proxy,POSTALCODE=null,STREET= 2036-12-03 02:10:10.060580927 +0000 UTC [localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local]}. common_name:2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost dns_names:[localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:10.060580927 +0000 UTC org:[Proxy] org_unit:[] tlsca/ca.go:600
+INFO [AUTH]      Node "localhost" [2ea5cac1-f150-4cc3-9b3a-832e91d9dbde] has joined the cluster. auth/auth.go:1573
+INFO [AUTH]      Successfully registered with auth server. auth/register.go:152
+INFO [PROC:6]    Proxy has obtained credentials to connect to cluster. service/connect.go:385
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+INFO [PROC:6]    The process has successfully wrote credentials and state of Proxy to disk. service/connect.go:426
+INFO [PROC:6]    Proxy: features loaded from auth server: Kubernetes:true App:true DB:true AccessControls:true AdvancedAccessWorkflows:true  service/connect.go:61
+INFO [PROC:6]    Service proxy:ssh is creating new listener on 127.0.0.1:0. service/signals.go:213
+INFO [PROC:6]    Service proxy:tunnel:web is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+INFO [PROXY:SER] Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Starting 7.0.0-dev: on 127.0.0.1:0 using no cache policy service/service.go:2495
+DEBU [SSH:PROXY] Listening on 127.0.0.1:38245. sshutils/server.go:370
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+INFO [PROXY:SER] Loading TLS certificate /tmp/TestRelogin3401581664/002/webproxy_cert.pem and key /tmp/TestRelogin3401581664/002/webproxy_key.pem. service/service.go:2611
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. service/service.go:2655
+DEBU [CLIENT]    Failed to stat file: stat /root/.tsh: no such file or directory. client/api.go:699
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+ERRO [CLIENT]    [KEY AGENT] Unable to connect to SSH agent on socket: "". client/api.go:2723
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:38245 client/api.go:2691
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+DEBU [PROXY:BEA] Starting Proxy heartbeat with announce period: 1m0s, keep-alive period 5m15.957379099s, poll period: 5s srv/heartbeat.go:143
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:42845. utils/cli.go:235
+[PROXY]        SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:42845.
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on {127.0.0.1:42845 tcp } service/service.go:2700
+INFO [PROC:6]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log. service/service.go:1926
+DEBU [SSH:PROXY] Listening on 127.0.0.1:42845. sshutils/server.go:370
+INFO [DB:SERVIC] Starting Database proxy server on 127.0.0.1:0. service/service.go:2818
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload. service/service.go:1926
+INFO [PROXY:AGE] Starting reverse tunnel agent pool. service/service.go:2725
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload/sessions. service/service.go:1926
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload/sessions/default. service/service.go:1926
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log. service/service.go:1926
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload. service/service.go:1926
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload/streaming. service/service.go:1926
+INFO [AUDIT:6]   Creating directory /tmp/TestRelogin3401581664/002/log/upload/streaming/default. service/service.go:1926
+DEBU [DB:PROXY]  Started database proxy. db/proxyserver.go:115
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [KEYGEN]    generated user key for [root] with expiry on (1796526610) 2026-12-06 03:10:10.127037715 +0000 UTC native/native.go:257
+DEBU [AUTH]      Failed setting default kubernetes cluster for user login (user did not provide a cluster); leaving KubernetesCluster extension in the TLS certificate empty auth/auth.go:781
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000f56ec0 1.3.9999.1.7=#13096c6f63616c686f7374,CN=alice@example.com,O=admin,POSTALCODE=null,STREET=localhost,L=root 2026-12-06 03:10:10.129600157 +0000 UTC []}. common_name:alice@example.com dns_names:[] locality:[root] not_after:2026-12-06 03:10:10.129600157 +0000 UTC org:[admin] org_unit:[] tlsca/ca.go:600
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:/kJ460h40VpTtrhxnajQOh/1/+M30Rydgcye6aOj55k client/keystore.go:537
+ERRO [KEYSTORE]  open /root/.tsh/keys/127.0.0.1/alice@example.com: no such file or directory client/keystore.go:281
+INFO [KEYAGENT]  Loading SSH key for user "alice@example.com" and cluster "localhost". client/keyagent.go:167
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42845 login="root" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42845. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:35464->127.0.0.1:42845, user=root) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35464 user:root srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:35464->127.0.0.1:42845, user=root) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE, &ssh.Certificate{Nonce:[]uint8{0xdd, 0x71, 0xa4, 0x7c, 0xbe, 0x57, 0x31, 0xf, 0xd2, 0xa0, 0x10, 0xad, 0xde, 0xe4, 0x6a, 0xae, 0x40, 0xd4, 0x61, 0xbb, 0xfa, 0xd0, 0x16, 0x35, 0xe4, 0x2a, 0x3a, 0x61, 0x4c, 0x27, 0x91, 0xb5}, Key:(*ssh.rsaPublicKey)(0xc000ee06e0), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"root"}, ValidAfter:0x6b14c3c6, ValidBefore:0x6b14d212, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-agent-forwarding":"", "permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"admin\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc000ee0720), Signature:(*ssh.Signature)(0xc000c16380)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35464 user:root srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35464 user:root srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:35464 -> 127.0.0.1:42845 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42845. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:6 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:6 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35464] regular/proxy.go:208
+DEBU [PROXY]     Handling request subsystem, want reply true. id:7 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:7 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35464] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35464] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35464] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:35464. sshutils/server.go:464
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49924->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+DEBU [PROXY]     Client 127.0.0.1:35464 disconnected. id:6 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [PROXY]     Client 127.0.0.1:35464 disconnected. id:7 local:127.0.0.1:42845 login:root remote:127.0.0.1:35464 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49920->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:/kJ460h40VpTtrhxnajQOh/1/+M30Rydgcye6aOj55k client/keystore.go:537
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42845 login="root" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42845. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:35478->127.0.0.1:42845, user=root) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35478 user:root srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:35478->127.0.0.1:42845, user=root) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE, &ssh.Certificate{Nonce:[]uint8{0xdd, 0x71, 0xa4, 0x7c, 0xbe, 0x57, 0x31, 0xf, 0xd2, 0xa0, 0x10, 0xad, 0xde, 0xe4, 0x6a, 0xae, 0x40, 0xd4, 0x61, 0xbb, 0xfa, 0xd0, 0x16, 0x35, 0xe4, 0x2a, 0x3a, 0x61, 0x4c, 0x27, 0x91, 0xb5}, Key:(*ssh.rsaPublicKey)(0xc000e7e7f0), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"root"}, ValidAfter:0x6b14c3c6, ValidBefore:0x6b14d212, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-agent-forwarding":"", "permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"admin\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc000e7e830), Signature:(*ssh.Signature)(0xc001088580)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35478 user:root srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:hoDrOEVddcfaEt5ZH+zGKo9fslw4ZVdTHW6B59z8gbE local:127.0.0.1:42845 remote:127.0.0.1:35478 user:root srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:35478 -> 127.0.0.1:42845 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42845. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:8 local:127.0.0.1:42845 login:root remote:127.0.0.1:35478 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:8 local:127.0.0.1:42845 login:root remote:127.0.0.1:35478 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35478] regular/proxy.go:208
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35478] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:35478. sshutils/server.go:464
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49936->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+DEBU [PROXY]     Client 127.0.0.1:35478 disconnected. id:8 local:127.0.0.1:42845 login:root remote:127.0.0.1:35478 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+> Profile URL:        https://127.0.0.1:38245
+  Logged in as:       alice@example.com
+  Cluster:            localhost
+  Roles:              admin
+  Logins:             root
+  Kubernetes:         disabled
+  Valid until:        2026-12-06 03:10:10 +0000 UTC [valid for 1h0m0s]
+  Extensions:         permit-agent-forwarding, permit-port-forwarding, permit-pty
+
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+ERRO [CLIENT]    [KEY AGENT] Unable to connect to SSH agent on socket: "". client/api.go:2723
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+INFO [KEYAGENT]  Loading SSH key for user "alice@example.com" and cluster "localhost". client/keyagent.go:167
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:38245 client/api.go:2691
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+> Profile URL:        https://127.0.0.1:38245
+  Logged in as:       alice@example.com
+  Cluster:            localhost
+  Roles:              admin
+  Logins:             root
+  Kubernetes:         disabled
+  Valid until:        2026-12-06 03:10:10 +0000 UTC [valid for 1h0m0s]
+  Extensions:         permit-agent-forwarding, permit-port-forwarding, permit-pty
+
+Logged out all users from all proxies.
+DEBU [CLIENT]    "no session keys for {ProxyHost:127.0.0.1 Username:alice@example.com ClusterName:localhost}\n\topen /root/.tsh/keys: no such file or directory" client/api.go:730
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+ERRO [CLIENT]    [KEY AGENT] Unable to connect to SSH agent on socket: "". client/api.go:2723
+DEBU [TSH]       "no session keys for {ProxyHost:127.0.0.1 Username:alice@example.com ClusterName:localhost}\n\topen /root/.tsh/keys: no such file or directory" tsh/tsh.go:1772
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:38245 client/api.go:2691
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [SQLITE]    Initialized event ID iterator to 17 lite/periodic.go:144
+DEBU [BUFFER]    Add Watcher(name=2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:233
+DEBU [BUFFER]    Add Watcher(name=2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost, prefixes=/authorities, capacity=8192, size=0). backend/buffer.go:233
+DEBU [BUFFER]    Add Watcher(name=, prefixes=/authorities, capacity=1024, size=0). backend/buffer.go:233
+DEBU [PROXY:6]   List of known proxies updated: ["2ea5cac1-f150-4cc3-9b3a-832e91d9dbde"]. services/proxywatcher.go:149
+DEBU [KEYGEN]    generated user key for [root] with expiry on (1796526610) 2026-12-06 03:10:10.308478144 +0000 UTC native/native.go:257
+DEBU [AUTH]      Failed setting default kubernetes cluster for user login (user did not provide a cluster); leaving KubernetesCluster extension in the TLS certificate empty auth/auth.go:781
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc00108d540 1.3.9999.1.7=#13096c6f63616c686f7374,CN=alice@example.com,O=admin,POSTALCODE=null,STREET=localhost,L=root 2026-12-06 03:10:10.309737016 +0000 UTC []}. common_name:alice@example.com dns_names:[] locality:[root] not_after:2026-12-06 03:10:10.309737016 +0000 UTC org:[admin] org_unit:[] tlsca/ca.go:600
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:/kJ460h40VpTtrhxnajQOh/1/+M30Rydgcye6aOj55k client/keystore.go:537
+ERRO [KEYSTORE]  open /root/.tsh/keys/127.0.0.1/alice@example.com: no such file or directory client/keystore.go:281
+INFO [KEYAGENT]  Loading SSH key for user "alice@example.com" and cluster "localhost". client/keyagent.go:167
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42845 login="root" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42845. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:35488->127.0.0.1:42845, user=root) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35488 user:root srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:35488->127.0.0.1:42845, user=root) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34, &ssh.Certificate{Nonce:[]uint8{0x5d, 0x38, 0xd7, 0x5a, 0x25, 0x46, 0xdf, 0xa4, 0xd4, 0xdc, 0x10, 0x49, 0x73, 0x76, 0xc, 0xb, 0xef, 0x7f, 0xb8, 0xf1, 0x95, 0x28, 0xcb, 0x2, 0xd7, 0x8a, 0xf, 0xf3, 0xc6, 0xe3, 0xe0, 0xed}, Key:(*ssh.rsaPublicKey)(0xc0011ae3d0), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"root"}, ValidAfter:0x6b14c3c6, ValidBefore:0x6b14d212, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-agent-forwarding":"", "permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"admin\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc0011ae410), Signature:(*ssh.Signature)(0xc000e862c0)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35488 user:root srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35488 user:root srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:35488 -> 127.0.0.1:42845 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42845. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:10 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:10 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35488] regular/proxy.go:208
+DEBU [PROXY]     Handling request subsystem, want reply true. id:9 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:9 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35488] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35488] regular/proxy.go:264
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35488] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [KEYAGENT]  Adding CA key for localhost client/keyagent.go:289
+DEBU [PROXY]     Client 127.0.0.1:35488 disconnected. id:9 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [PROXY]     Client 127.0.0.1:35488 disconnected. id:10 local:127.0.0.1:42845 login:root remote:127.0.0.1:35488 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:35488. sshutils/server.go:464
+DEBU [KEYSTORE]  Adding known host localhost with key: SHA256:/kJ460h40VpTtrhxnajQOh/1/+M30Rydgcye6aOj55k client/keystore.go:537
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49956->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49940->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+INFO [CLIENT]    Connecting proxy=127.0.0.1:42845 login="root" client/api.go:2025
+DEBU [KEYAGENT]  Validated host 127.0.0.1:42845. client/keyagent.go:330
+DEBU [PROXY]     conn(127.0.0.1:35496->127.0.0.1:42845, user=root) auth attempt fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35496 user:root srv/authhandlers.go:189
+DEBU [PROXY]     conn(127.0.0.1:35496->127.0.0.1:42845, user=root) auth attempt with key ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34, &ssh.Certificate{Nonce:[]uint8{0x5d, 0x38, 0xd7, 0x5a, 0x25, 0x46, 0xdf, 0xa4, 0xd4, 0xdc, 0x10, 0x49, 0x73, 0x76, 0xc, 0xb, 0xef, 0x7f, 0xb8, 0xf1, 0x95, 0x28, 0xcb, 0x2, 0xd7, 0x8a, 0xf, 0xf3, 0xc6, 0xe3, 0xe0, 0xed}, Key:(*ssh.rsaPublicKey)(0xc00131c3f0), Serial:0x0, CertType:0x1, KeyId:"alice@example.com", ValidPrincipals:[]string{"root"}, ValidAfter:0x6b14c3c6, ValidBefore:0x6b14d212, Permissions:ssh.Permissions{CriticalOptions:map[string]string{}, Extensions:map[string]string{"permit-agent-forwarding":"", "permit-port-forwarding":"", "permit-pty":"", "teleport-roles":"{\"version\":\"v1\",\"roles\":[\"admin\"]}", "teleport-route-to-cluster":"localhost", "teleport-traits":"null"}}, Reserved:[]uint8{}, SignatureKey:(*ssh.rsaPublicKey)(0xc00131c430), Signature:(*ssh.Signature)(0xc000c16340)} fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35496 user:root srv/authhandlers.go:192
+DEBU [PROXY]     Successfully authenticated fingerprint:ssh-rsa-cert-v01@openssh.com SHA256:IgWpDvrQn/cUCmp9gX7VIb+pxPI3Y6YhoIonSTi9h34 local:127.0.0.1:42845 remote:127.0.0.1:35496 user:root srv/authhandlers.go:252
+DEBU [SSH:PROXY] Incoming connection 127.0.0.1:35496 -> 127.0.0.1:42845 version: SSH-2.0-Go. sshutils/server.go:459
+INFO [CLIENT]    Successful auth with proxy 127.0.0.1:42845. client/api.go:2033
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [CLIENT]    Client  is connecting to auth server on cluster "localhost". client/client.go:754
+DEBU [PROXY]     Handling request subsystem, want reply true. id:11 local:127.0.0.1:42845 login:root remote:127.0.0.1:35496 teleportUser:alice@example.com regular/sshserver.go:1287
+DEBU [NODE]      parse_proxy_subsys("proxy:@localhost") regular/proxy.go:77
+DEBU [NODE]      newProxySubsys({default   localhost}). regular/proxy.go:179
+DEBU [KEEPALIVE] Starting keep-alive loop with with interval 5m0s and max count 3. srv/keepalive.go:65
+DEBU [PROXY]     Subsystem request: proxySubsys(cluster=default/localhost, host=, port=). id:11 local:127.0.0.1:42845 login:root remote:127.0.0.1:35496 teleportUser:alice@example.com regular/sshserver.go:1402
+DEBU [SUBSYSTEM] Starting subsystem trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35496] regular/proxy.go:208
+INFO [SUBSYSTEM] Connected to auth server: 127.0.0.1:45689 trace.fields:map[dst:127.0.0.1:42845 src:127.0.0.1:35496] regular/proxy.go:264
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:332558678869424854389830961952587614136) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:42805926237471168956368387632749724205) auth/middleware.go:592
+DEBU [AUTH:5]    Server certificate cert(83488680-4d12-4795-aa62-9b16700c0b54.localhost issued by localhost:332558678869424854389830961952587614136). auth/middleware.go:297
+WARN             "Failed to find roles or traits in x509 identity for alice@example.com. Fetching\tfrom backend. If the identity provider allows username changes, this can potentially allow an attacker to change the role of the existing user." services/role.go:934
+DEBU [PROXY]     Client 127.0.0.1:35496 disconnected. id:11 local:127.0.0.1:42845 login:root remote:127.0.0.1:35496 teleportUser:alice@example.com regular/sshserver.go:1254
+DEBU [NODE]      Subsystem proxySubsys(cluster=default/localhost, host=, port=) finished with result: read tcp 127.0.0.1:49964->127.0.0.1:45689: use of closed network connection. regular/sshserver.go:1412
+DEBU [SSH:PROXY] Closed connection 127.0.0.1:35496. sshutils/server.go:464
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+DEBU [KEYSTORE]  Returning Teleport TLS certificate "/root/.tsh/keys/127.0.0.1/alice@example.com-x509.pem" valid until "2026-12-06 03:10:10 +0000 UTC". client/keystore.go:318
+DEBU [KEYSTORE]  Reading certificates from path "/root/.tsh/keys/127.0.0.1/alice@example.com-ssh/localhost-cert.pub". client/keystore.go:341
+> Profile URL:        https://127.0.0.1:38245
+  Logged in as:       alice@example.com
+  Cluster:            localhost
+  Roles:              admin
+  Logins:             root
+  Kubernetes:         disabled
+  Valid until:        2026-12-06 03:10:10 +0000 UTC [valid for 1h0m0s]
+  Extensions:         permit-agent-forwarding, permit-port-forwarding, permit-pty
+
+DEBU             Closing. reversetunnel/rc_manager.go:147
+INFO [AUDIT:6]   Shutting down. service/service.go:1966
+INFO [AUDIT:6]   Exited. service/service.go:1968
+INFO [AUDIT:6]   File uploader is shutting down. service/service.go:1992
+DEBU [AUDIT]     Uploader is exiting. events/uploader.go:158
+INFO [AUDIT:6]   File uploader has shut down. service/service.go:1994
+INFO [PROXY:SER] Shutting down immediately. service/service.go:2852
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [SESSION:P] Closing Session Registry. srv/sess.go:121
+DEBU [BUFFER]    Removed watcher 0xc0003fa150 via external close. backend/buffer.go:254
+DEBU [BUFFER]    Could not find watcher Watcher(name=2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost, prefixes=/authorities, capacity=8192, size=0). backend/buffer.go:257
+INFO [AUTH:5]    Shutting down immediately. service/service.go:1402
+INFO [PROXY:SER] Exited. service/service.go:2888
+DEBU [AUTH:BEAT] Heartbeat exited. srv/heartbeat.go:269
+DEBU [PROXY:6]   Closing. reversetunnel/srv.go:376
+DEBU [BUFFER]    Removed watcher 0xc0003ac3f0 via external close. backend/buffer.go:254
+WARN [PROXY:6]   Re-init the watcher on error: context is closing. services/proxywatcher.go:189
+DEBU [PROXY:6]   Reloading Linear(attempt=0, duration=0s). services/proxywatcher.go:191
+DEBU [BUFFER]    Could not find watcher Watcher(name=, prefixes=/authorities, capacity=1024, size=0). backend/buffer.go:257
+DEBU [PROXY:6]   Closed, returning from update loop. services/proxywatcher.go:200
+DEBU [SSH:PROXY] Server 127.0.0.1:38245 has closed. sshutils/server.go:375
+INFO [PROXY:SER] Exited. service/service.go:2661
+DEBU [BUFFER]    Removed watcher 0xc00095a380 via external close. backend/buffer.go:254
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [BUFFER]    Could not find watcher Watcher(name=2ea5cac1-f150-4cc3-9b3a-832e91d9dbde.localhost, prefixes=/proxies, capacity=8192, size=0). backend/buffer.go:257
+DEBU [PROXY:BEA] Heartbeat exited. srv/heartbeat.go:269
+DEBU [SSH:PROXY] Server 127.0.0.1:42845 has closed. sshutils/server.go:375
+DEBU [DB:PROXY]  Database proxy exited. db/proxyserver.go:123
+INFO [AUTH:5]    Exited. service/service.go:1412
+WARN [AUTH:5]    TLS server exited with error: http: Server closed. service/service.go:1294
+--- PASS: TestRelogin (1.14s)
+=== RUN   TestMakeClient
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+DEBU [CLIENT]    Skipping connection to the local ssh-agent. client/keyagent.go:138
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+DEBU [CLIENT]    Skipping connection to the local ssh-agent. client/keyagent.go:138
+INFO [CLIENT]    No teleport login given. defaulting to root client/api.go:1007
+DEBU [CLIENT]    Skipping connection to the local ssh-agent. client/keyagent.go:138
+INFO             Generating new host UUID: 2f832187-119d-42c7-9ea1-986f16c9dfb9. service/service.go:617
+DEBU [SQLITE]    Connected to: file:/tmp/TestMakeClient2753536750/001/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+DEBU [SQLITE]    Connected to: file:/tmp/TestMakeClient2753536750/001/backend/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [AUTH]      Cluster configuration: ClusterName(localhost). auth/init.go:280
+INFO [AUTH]      Updating cluster configuration: StaticTokens([ProvisionToken(Roles=[Proxy], Expires=2026-12-06 02:11:10.375908065 +0000 UTC m=+65.100618509)]). auth/init.go:286
+INFO [AUTH]      Updating auth preference: AuthPreference(Type="local",SecondFactor="otp"). auth/init.go:502
+INFO [AUTH]      Created namespace: "default". auth/init.go:298
+INFO [AUTH]      Created default admin role: "admin". auth/init.go:307
+INFO [AUTH]      First start: generating user certificate authority. auth/init.go:317
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+INFO [KEYGEN]    Stopping key precomputation routine. native/native.go:139
+INFO [AUTH]      First start: generating host certificate authority. auth/init.go:377
+INFO [AUTH]      Migrate: Adding JWT key to existing cluster "localhost". auth/init.go:446
+DEBU [AUTH]      Migrations: skipping local cluster cert authority "localhost". auth/init.go:1185
+INFO [AUTH]      Auth server is running periodic operations. auth/init.go:477
+DEBU [AUTH]      Ticking with period: 19s. auth/auth.go:301
+DEBU [KEYGEN]    Generated SSH host certificate for role Admin with principals: [2f832187-119d-42c7-9ea1-986f16c9dfb9 localhost]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc000d8c020 1.3.9999.1.7=#13096c6f63616c686f7374,CN=2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost,O=Admin,POSTALCODE=null,STREET= 2036-12-03 02:10:10.782101615 +0000 UTC [localhost *.teleport.cluster.local teleport.cluster.local]}. common_name:2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost dns_names:[localhost *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:10.782101615 +0000 UTC org:[Admin] org_unit:[] tlsca/ca.go:600
+INFO [PROC:7]    Admin has obtained credentials to connect to cluster. service/connect.go:385
+INFO [PROC:7]    The process has successfully wrote credentials and state of Admin to disk. service/connect.go:426
+INFO [PROC:7]    Service auth is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [AUTH]      GRPC(SERVER): keep alive 1m0s count: 3. auth/grpcserver.go:2492
+WARN [AUTH:7]    Configuration setting auth_service/advertise_ip is not set. guessing 127.0.0.1:42983. service/service.go:1339
+DEBU [AUTH:BEAT] Starting Auth heartbeat with announce period: 1m0s, keep-alive period 5m1.948614146s, poll period: 5s srv/heartbeat.go:143
+INFO [AUTH:7]    Auth service 7.0.0-dev: is starting on 127.0.0.1:42983. utils/cli.go:235
+[AUTH]         Auth service 7.0.0-dev: is starting on 127.0.0.1:42983.
+INFO [PROC:7]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO             Generating new host UUID: d00c7c81-a8d1-4791-8dd7-1c8200d87063. service/service.go:617
+DEBU [SQLITE]    Connected to: file:/tmp/TestMakeClient2753536750/002/proc/sqlite.db?_busy_timeout=10000&_sync=OFF, poll stream period: 1s lite/lite.go:172
+DEBU [SQLITE]    Synchronous: 0, busy timeout: 10000 lite/lite.go:217
+DEBU [KEYGEN]    SSH cert authority is going to pre-compute 25 keys. native/native.go:99
+WARN             No TLS Keys provided, using self signed certificate. service/service.go:3306
+WARN             Generating self signed key and cert to /tmp/TestMakeClient2753536750/002/webproxy_key.pem /tmp/TestMakeClient2753536750/002/webproxy_cert.pem. service/service.go:3324
+INFO [PROC:8]    Joining the cluster with a secure token. service/connect.go:356
+DEBU [AUTH]      Registering node to the cluster. auth-servers:[{127.0.0.1:42983 tcp }] auth/register.go:125
+INFO [AUTH]      Attempting registration with auth server. auth/register.go:145
+WARN [AUTH]      Joining cluster without validating the identity of the Auth Server. This may open you up to a Man-In-The-Middle (MITM) attack if an attacker can gain privileged network access. To remedy this, use the CA pin value provided when join token was generated to validate the identity of the Auth Server. auth/register.go:250
+DEBU [AUTH:7]    Client "127.0.0.1:57958" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH:7]    Client "127.0.0.1:57972" sent "teleport.cluster.local" in SNI, which causes this auth server to send all known CAs in TLS handshake. If this client is version 4.2 or older, this is expected; if this client is version 4.3 or above, please let us know at https://github.com/gravitational/teleport/issues/new auth/middleware.go:249
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+INFO [AUTH]      Node "localhost" [d00c7c81-a8d1-4791-8dd7-1c8200d87063] is trying to join with role: Proxy. auth/auth.go:1539
+DEBU [KEYGEN]    Generated SSH host certificate for role Proxy with principals: [d00c7c81-a8d1-4791-8dd7-1c8200d87063.localhost d00c7c81-a8d1-4791-8dd7-1c8200d87063 localhost.localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local]. native/native.go:232
+INFO [CA]        Generating TLS certificate {0x45102f0 0xc001485cc0 1.3.9999.1.7=#13096c6f63616c686f7374,CN=d00c7c81-a8d1-4791-8dd7-1c8200d87063.localhost,O=Proxy,POSTALCODE=null,STREET= 2036-12-03 02:10:10.965846036 +0000 UTC [localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local]}. common_name:d00c7c81-a8d1-4791-8dd7-1c8200d87063.localhost dns_names:[localhost localhost 127.0.0.1 ::1 remote.kube.proxy.teleport.cluster.local *.teleport.cluster.local teleport.cluster.local] locality:[] not_after:2036-12-03 02:10:10.965846036 +0000 UTC org:[Proxy] org_unit:[] tlsca/ca.go:600
+INFO [AUTH]      Node "localhost" [d00c7c81-a8d1-4791-8dd7-1c8200d87063] has joined the cluster. auth/auth.go:1573
+INFO [AUTH]      Successfully registered with auth server. auth/register.go:152
+INFO [PROC:8]    Proxy has obtained credentials to connect to cluster. service/connect.go:385
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+INFO [PROC:8]    The process has successfully wrote credentials and state of Proxy to disk. service/connect.go:426
+INFO [PROC:8]    Proxy: features loaded from auth server: Kubernetes:true App:true DB:true AccessControls:true AdvancedAccessWorkflows:true  service/connect.go:61
+INFO [PROC:8]    Service proxy:ssh is creating new listener on 127.0.0.1:0. service/signals.go:213
+INFO [PROC:8]    Service proxy:tunnel:web is creating new listener on 127.0.0.1:0. service/signals.go:213
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+INFO [PROXY:SER] Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Reverse tunnel service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Starting 7.0.0-dev: on 127.0.0.1:0 using no cache policy service/service.go:2495
+DEBU [SSH:PROXY] Listening on 127.0.0.1:34313. sshutils/server.go:370
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+INFO [PROXY:SER] Loading TLS certificate /tmp/TestMakeClient2753536750/002/webproxy_cert.pem and key /tmp/TestMakeClient2753536750/002/webproxy_key.pem. service/service.go:2611
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. utils/cli.go:235
+[PROXY]        Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0.
+INFO [PROXY:SER] Web proxy service 7.0.0-dev: is starting on 127.0.0.1:0. service/service.go:2655
+DEBU [TSH]       Extracted username "ekontsevoy" from the identity file ../../fixtures/certs/identities/key-cert-ca.pem. tsh/tsh.go:1622
+WARNING: the certificate has expired on 2017-06-11 07:27:06 +0000 UTC
+INFO [CLIENT]    no host login given. defaulting to root client/api.go:1017
+DEBU [TSH]       Pinging the proxy to fetch listening addresses for non-web ports. tsh/tsh.go:1785
+DEBU [CLIENT]    attempting to use loopback pool for local proxy addr: 127.0.0.1:34313 client/api.go:2691
+DEBU [CLIENT]    could not open any path in: /var/lib/teleport/webproxy_cert.pem client/api.go:2697
+DEBU [SSH:PROXY] Supported ciphers: ["aes128-gcm@openssh.com" "chacha20-poly1305@openssh.com" "aes128-ctr" "aes192-ctr" "aes256-ctr"]. sshutils/server.go:217
+DEBU [SSH:PROXY] Supported KEX algorithms: ["curve25519-sha256@libssh.org" "ecdh-sha2-nistp256" "ecdh-sha2-nistp384" "ecdh-sha2-nistp521"]. sshutils/server.go:227
+DEBU [SSH:PROXY] Supported MAC algorithms: ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-256"]. sshutils/server.go:237
+DEBU [PROXY:BEA] Starting Proxy heartbeat with announce period: 1m0s, keep-alive period 5m8.045802883s, poll period: 5s srv/heartbeat.go:143
+INFO [PROXY:AGE] Starting reverse tunnel agent pool. service/service.go:2725
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log. service/service.go:1926
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload. service/service.go:1926
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload/sessions. service/service.go:1926
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:38249. utils/cli.go:235
+[PROXY]        SSH proxy service 7.0.0-dev: is starting on 127.0.0.1:38249.
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload/sessions/default. service/service.go:1926
+INFO [PROXY:SER] SSH proxy service 7.0.0-dev: is starting on {127.0.0.1:38249 tcp } service/service.go:2700
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log. service/service.go:1926
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload. service/service.go:1926
+INFO [PROC:8]    The new service has started successfully. Starting syncing rotation status with period 10m0s. service/connect.go:438
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload/streaming. service/service.go:1926
+INFO [DB:SERVIC] Starting Database proxy server on 127.0.0.1:0. service/service.go:2818
+INFO [AUDIT:8]   Creating directory /tmp/TestMakeClient2753536750/002/log/upload/streaming/default. service/service.go:1926
+DEBU [DB:PROXY]  Started database proxy. db/proxyserver.go:115
+DEBU [SSH:PROXY] Listening on 127.0.0.1:38249. sshutils/server.go:370
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU [AUTH:7]    Server certificate cert(2f832187-119d-42c7-9ea1-986f16c9dfb9.localhost issued by localhost:218322640124095668694828793742423189488). auth/middleware.go:297
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:218322640124095668694828793742423189488) auth/middleware.go:592
+DEBU [AUTH]      ClientCertPool -> cert(localhost issued by localhost:249264319898371127559802443814993916897) auth/middleware.go:592
+DEBU             Closing. reversetunnel/rc_manager.go:147
+INFO [AUDIT:8]   File uploader is shutting down. service/service.go:1992
+INFO [AUDIT:8]   File uploader has shut down. service/service.go:1994
+INFO [AUDIT:8]   Shutting down. service/service.go:1966
+INFO [AUDIT:8]   Exited. service/service.go:1968
+INFO [PROXY:SER] Shutting down immediately. service/service.go:2852
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [AUDIT]     Uploader is exiting. events/uploader.go:158
+DEBU [SESSION:P] Closing Session Registry. srv/sess.go:121
+DEBU [AUTH:BEAT] Heartbeat exited. srv/heartbeat.go:269
+INFO [AUTH:7]    Shutting down immediately. service/service.go:1402
+INFO [PROXY:SER] Exited. service/service.go:2888
+DEBU [PROXY:8]   Closing. reversetunnel/srv.go:376
+WARN [PROC:7]    Sync rotation state cycle failed: context is closing, going to retry after ~10s. service/connect.go:455
+WARN [PROXY:8]   Re-init the watcher on error: context is closing. services/proxywatcher.go:189
+INFO [PROXY:SER] Exited. service/service.go:2661
+INFO [WEB]       Closing session cache. web/sessions.go:461
+DEBU [PROXY:BEA] Heartbeat exited. srv/heartbeat.go:269
+DEBU [PROXY:8]   Reloading Linear(attempt=0, duration=0s). services/proxywatcher.go:191
+DEBU [SSH:PROXY] Server 127.0.0.1:38249 has closed. sshutils/server.go:375
+DEBU [DB:PROXY]  Database proxy exited. db/proxyserver.go:123
+WARN [PROXY:8]   Re-init the watcher on error: rpc error: code = Canceled desc = context canceled. services/proxywatcher.go:189
+DEBU [SSH:PROXY] Server 127.0.0.1:34313 has closed. sshutils/server.go:375
+DEBU [PROXY:8]   Reloading Linear(attempt=1, duration=1s). services/proxywatcher.go:191
+DEBU [PROXY:8]   Closed, returning from update loop. services/proxywatcher.go:200
+INFO [AUTH:7]    Exited. service/service.go:1412
+WARN [AUTH:7]    TLS server exited with error: http: Server closed. service/service.go:1294
+--- PASS: TestMakeClient (0.61s)
+=== RUN   TestIdentityRead
+--- PASS: TestIdentityRead (0.00s)
+=== RUN   TestOptions
+=== PAUSE TestOptions
+=== RUN   TestFormatConnectCommand
+=== RUN   TestFormatConnectCommand/no_default_user/database_are_specified
+=== RUN   TestFormatConnectCommand/default_user_is_specified
+=== RUN   TestFormatConnectCommand/default_database_is_specified
+=== RUN   TestFormatConnectCommand/default_user/database_are_specified
+=== RUN   TestFormatConnectCommand/unsupported_database_protocol
+--- PASS: TestFormatConnectCommand (0.00s)
+    --- PASS: TestFormatConnectCommand/no_default_user/database_are_specified (0.00s)
+    --- PASS: TestFormatConnectCommand/default_user_is_specified (0.00s)
+    --- PASS: TestFormatConnectCommand/default_database_is_specified (0.00s)
+    --- PASS: TestFormatConnectCommand/default_user/database_are_specified (0.00s)
+    --- PASS: TestFormatConnectCommand/unsupported_database_protocol (0.00s)
+=== RUN   TestReadClusterFlag
+=== RUN   TestReadClusterFlag/nothing_set
+=== RUN   TestReadClusterFlag/TELEPORT_SITE_set
+=== RUN   TestReadClusterFlag/TELEPORT_CLUSTER_set
+=== RUN   TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_set,_prefer_TELEPORT_CLUSTER
+=== RUN   TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_and_CLI_flag_is_set,_prefer_CLI
+--- PASS: TestReadClusterFlag (0.00s)
+    --- PASS: TestReadClusterFlag/nothing_set (0.00s)
+    --- PASS: TestReadClusterFlag/TELEPORT_SITE_set (0.00s)
+    --- PASS: TestReadClusterFlag/TELEPORT_CLUSTER_set (0.00s)
+    --- PASS: TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_set,_prefer_TELEPORT_CLUSTER (0.00s)
+    --- PASS: TestReadClusterFlag/TELEPORT_SITE_and_TELEPORT_CLUSTER_and_CLI_flag_is_set,_prefer_CLI (0.00s)
+=== CONT  TestOptions
+=== RUN   TestOptions/Space_Delimited
+    tsh_test.go:536: 
+        	Error Trace:	tsh_test.go:536
+        	Error:      	Not equal: 
+        	            	expected: "no"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,2 +1,2 @@
+        	            	-(client.AgentForwardingMode) (len=2) "no"
+        	            	+(client.AgentForwardingMode) ""
+        	            	 
+        	Test:       	TestOptions/Space_Delimited
+=== RUN   TestOptions/Equals_Sign_Delimited
+    tsh_test.go:536: 
+        	Error Trace:	tsh_test.go:536
+        	Error:      	Not equal: 
+        	            	expected: "no"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,2 +1,2 @@
+        	            	-(client.AgentForwardingMode) (len=2) "no"
+        	            	+(client.AgentForwardingMode) ""
+        	            	 
+        	Test:       	TestOptions/Equals_Sign_Delimited
+=== RUN   TestOptions/Invalid_key
+=== RUN   TestOptions/Incomplete_option
+=== RUN   TestOptions/AddKeysToAgent_Invalid_Value
+=== RUN   TestOptions/Forward_Agent_Yes
+=== RUN   TestOptions/Forward_Agent_No
+=== RUN   TestOptions/Forward_Agent_Local
+=== RUN   TestOptions/Forward_Agent_InvalidValue
+--- FAIL: TestOptions (0.00s)
+    --- FAIL: TestOptions/Space_Delimited (0.00s)
+    --- FAIL: TestOptions/Equals_Sign_Delimited (0.00s)
+    --- PASS: TestOptions/Invalid_key (0.00s)
+    --- PASS: TestOptions/Incomplete_option (0.00s)
+    --- PASS: TestOptions/AddKeysToAgent_Invalid_Value (0.00s)
+    --- PASS: TestOptions/Forward_Agent_Yes (0.00s)
+    --- PASS: TestOptions/Forward_Agent_No (0.00s)
+    --- PASS: TestOptions/Forward_Agent_Local (0.00s)
+    --- PASS: TestOptions/Forward_Agent_InvalidValue (0.00s)
+FAIL
+FAIL	github.com/gravitational/teleport/tool/tsh	5.716s
+FAIL

@@ -1,0 +1,8 @@
+{
+  "tests": [
+    {
+      "name": "TestGetVersion",
+      "status": "PASSED"
+    }
+  ]
+}

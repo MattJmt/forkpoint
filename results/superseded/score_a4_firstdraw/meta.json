@@ -1,0 +1,42 @@
+{
+ "suite": "a4",
+ "run_at": "2026-12-05T20:59:43-05:00",
+ "repo_rev": "13ce65c",
+ "config_note": "fitted configuration from results/fit/config.json",
+ "config": {
+  "k": 5,
+  "method": "nw",
+  "min_gap": 3,
+  "patch_bonus": 0.0,
+  "reexplore_min": 3,
+  "reexplore_window": 15,
+  "rule": "max",
+  "signals": [
+   "actions",
+   "outcomes",
+   "file_state",
+   "phase"
+  ],
+  "test_file_factor": 0.5,
+  "weights": {
+   "budget": 2.0,
+   "edit_differs": 1.5,
+   "edit_fail_only": 3.0,
+   "edit_pass_only": 4.5,
+   "outcome_differs": 1.0,
+   "outcome_worse": 0.0,
+   "reexplore": 2.5,
+   "unmatched_first": 2.0,
+   "unmatched_later": 1.0
+  }
+ },
+ "primary": "first",
+ "n_cases": 12,
+ "roles": "accuracy: 12",
+ "cap_s": 600.0,
+ "notes": [
+  "labels: 0 of 12 pairs have a blind label; step accuracy is blank for the rest",
+  "model baselines: 0 of 12 pairs have results under /home/mj-seas/forkpoint/results/baseline",
+  "transplant: 0 of 12 pairs have graded results under /home/mj-seas/forkpoint/results/transplant"
+ ]
+}

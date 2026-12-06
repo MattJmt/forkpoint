@@ -1,0 +1,5 @@
+# go.flipt.io/flipt/internal/storage/fs/object [go.flipt.io/flipt/internal/storage/fs/object.test]
+internal/storage/fs/object/store.go:135:4: not enough arguments in call to NewFile
+	have (string, int64, *"gocloud.dev/blob".Reader, "time".Time)
+	want (string, int64, "io".ReadCloser, "time".Time, string)
+internal/storage/fs/object/file_test.go:29:26: undefined: storagefs.EtagInfo
