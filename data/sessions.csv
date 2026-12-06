@@ -6,3 +6,15 @@ a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,a3,3,run5_v3b
 a3-t2-run3_v2_expert_retry-vs-run1_v1,a3,2,run3_v2_expert_retry,run1_v1,manual,2026-12-05T20:11:55-05:00,2026-12-05T20:16:02-05:00,246.6,43,environment error,2,,9b4b5c5+dirty
 a3-t4-run2_v2-vs-run1_v1,a3,4,run2_v2,run1_v1,manual,2026-12-05T20:18:47-05:00,2026-12-05T20:24:30-05:00,343.1,109,incomplete fix,2,,9b4b5c5+dirty
 a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,a3,4,run3_v2_expert_retry,run5_v3b_compacted_handoff,manual,2026-12-05T20:24:54-05:00,2026-12-05T20:28:12-05:00,198.1,88,environment error,2,,9b4b5c5+dirty
+a4-t3-t1_think80_ref-vs-s1_nothink,a4,3,t1_think80_ref,s1_nothink,manual,2026-12-05T22:11:34-05:00,2026-12-05T22:12:56-05:00,82.7,73,budget exhausted,2,,13ce65c+dirty
+a4-t4-r1_thinkretry-vs-s2_nothink16,a4,4,r1_thinkretry,s2_nothink16,manual,2026-12-05T22:13:19-05:00,2026-12-05T22:15:51-05:00,152.0,43,wrong fix,2,,13ce65c+dirty
+a4-t6-s2_nothink16-vs-r1_thinkretry,a4,6,s2_nothink16,r1_thinkretry,manual,2026-12-05T22:16:41-05:00,2026-12-05T22:22:23-05:00,342.2,38,incomplete fix,2,,13ce65c+dirty
+a4-t7-w2_deep100-vs-s2_nothink16,a4,7,w2_deep100,s2_nothink16,manual,2026-12-06T00:03:46-05:00,2026-12-06T00:04:55-05:00,69.3,70,budget exhausted,2,,13ce65c+dirty
+a4-t9-r2_lb8-vs-w2_deep100,a4,9,r2_lb8,w2_deep100,manual,2026-12-06T00:05:23-05:00,2026-12-06T00:20:34-05:00,911.3,60,incomplete fix,2,,13ce65c+dirty
+a4-t10-w2_deep100-vs-b2_sprint,a4,10,w2_deep100,b2_sprint,manual,2026-12-06T00:23:25-05:00,2026-12-06T00:28:20-05:00,295.2,15,wrong localization,2,,13ce65c+dirty
+a4-t11-s1_nothink-vs-b1_fast,a4,11,s1_nothink,b1_fast,manual,2026-12-06T00:28:43-05:00,2026-12-06T00:30:23-05:00,100.2,70,budget exhausted,2,,13ce65c+dirty
+a4-t14-t2_nothink80_d29-vs-b2_sprint,a4,14,t2_nothink80_d29,b2_sprint,manual,2026-12-06T00:30:50-05:00,2026-12-06T00:32:08-05:00,78.0,4,wrong localization,2,,13ce65c+dirty
+a4-t17-s4_nothink32-vs-s2_nothink16,a4,17,s4_nothink32,s2_nothink16,manual,2026-12-06T00:32:25-05:00,2026-12-06T00:34:18-05:00,113.4,48,budget exhausted,1,,13ce65c+dirty
+a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,a4,18,t2_nothink80_d29,s3_nothink24_rep,manual,2026-12-06T00:34:55-05:00,2026-12-06T00:42:16-05:00,440.5,1,budget exhausted,1,,13ce65c+dirty
+a4-t20-s3_nothink24_rep-vs-s1_nothink,a4,20,s3_nothink24_rep,s1_nothink,manual,2026-12-06T00:43:02-05:00,2026-12-06T00:43:54-05:00,52.0,73,budget exhausted,2,,13ce65c+dirty
+a4-t21-b1_fast-vs-w2_deep100,a4,21,b1_fast,w2_deep100,manual,2026-12-06T00:44:23-05:00,2026-12-06T00:45:01-05:00,37.3,83,incomplete fix,2,,13ce65c+dirty

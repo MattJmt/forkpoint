@@ -1,0 +1,13 @@
+fail_trace,suite,task,fail_run,step,window_lo,window_hi,cause,pass_run_seen,labelled_at,note
+a4-t3-s1_nothink,a4,3,s1_nothink,73,71,73,budget exhausted,t1_think80_ref,2026-12-05T22:13:10-05:00,
+a4-t4-s2_nothink16,a4,4,s2_nothink16,43,41,45,wrong fix,r1_thinkretry,2026-12-05T22:16:13-05:00,
+a4-t6-r1_thinkretry,a4,6,r1_thinkretry,38,36,40,incomplete fix,s2_nothink16,2026-12-05T22:22:35-05:00,
+a4-t7-s2_nothink16,a4,7,s2_nothink16,70,68,70,budget exhausted,w2_deep100,2026-12-06T00:05:16-05:00,
+a4-t9-w2_deep100,a4,9,w2_deep100,60,58,62,incomplete fix,r2_lb8,2026-12-06T00:23:03-05:00,
+a4-t10-b2_sprint,a4,10,b2_sprint,15,13,15,wrong localization,w2_deep100,2026-12-06T00:28:35-05:00,
+a4-t11-b1_fast,a4,11,b1_fast,70,68,70,budget exhausted,s1_nothink,2026-12-06T00:30:40-05:00,
+a4-t14-b2_sprint,a4,14,b2_sprint,4,2,6,wrong localization,t2_nothink80_d29,2026-12-06T00:32:17-05:00,
+a4-t17-s2_nothink16,a4,17,s2_nothink16,48,46,48,budget exhausted,s4_nothink32,2026-12-06T00:34:44-05:00,
+a4-t18-s3_nothink24_rep,a4,18,s3_nothink24_rep,1,1,3,budget exhausted,t2_nothink80_d29,2026-12-06T00:42:55-05:00,
+a4-t20-s1_nothink,a4,20,s1_nothink,73,71,73,budget exhausted,s3_nothink24_rep,2026-12-06T00:44:06-05:00,
+a4-t21-w2_deep100,a4,21,w2_deep100,83,81,83,incomplete fix,b1_fast,2026-12-06T00:45:09-05:00,
