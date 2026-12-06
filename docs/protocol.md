@@ -28,11 +28,40 @@ post.
   | environment error | the sandbox, a tool or the API fails, and the failure decides the outcome |
   | hand-off failure | a change of model or a new attempt loses or repeats earlier progress |
 
+## How to find the decisive step
+
+The question for each failing run is: at which step did this run lose?
+
+1. **What differs in the result.** Read the gradings, then compare the two final patches. The
+   passing patch shows what a correct fix needed. Note what the failing patch lacks or does
+   differently.
+2. **Where that was decided.** In the failing run's step listing, find the steps that concern that
+   difference: the edits, the test commands and their results, the hand-offs and the stop reason.
+3. **The point of no return.** Take the earliest of those steps after which the run never puts the
+   problem right. A mistake that the run corrects later is not decisive.
+4. **Check against the passing run.** The step must explain the different outcome. A problem that
+   the passing run also had does not explain it.
+
+Which step to name, by cause:
+
+| Cause | Step to name |
+|---|---|
+| wrong localization | the first edit in the wrong place |
+| wrong fix | the edit that introduces the incorrect change that stays in the final patch |
+| incomplete fix | the last edit to the fix, after which the missing part is never added |
+| tests misread or not run | the test step whose result is misread or wrongly trusted; if no test runs after the last edit, the step that ends the attempt |
+| budget exhausted | the first step of the detour that uses up the budget; if there is no single detour, the last step of the attempt |
+| environment error | the step where the sandbox, a tool or the API fails |
+| hand-off failure | the first step after the hand-off that repeats or discards earlier work |
+
+If two steps qualify, name the earlier one. If two causes fit, pick the one that says what the
+passing run did differently, and give a lower confidence.
+
 ## Conditions
 
 | Condition | Allowed |
 |---|---|
-| manual | The files in `work/<pair>/` (raw traces, numbered step listings, final patches, gradings), an editor, grep, jq, diff. No language model, trace tool or Forkpoint output. |
+| manual | The files in `work/<pair>/` (raw traces, numbered step listings, final patches, gradings), an editor, grep, jq, diff, and `forkpoint show`, which prints one raw step in full. No language model, trace tool or Forkpoint output. |
 | opus | The above, plus Opus's answer for the pair from condition B2 below (both traces). |
 | forkpoint | The above, plus `forkpoint diff` (terminal report and HTML view). |
 | langsmith / langfuse / docent | The above, plus that tool with both traces loaded. |
@@ -49,7 +78,9 @@ The development set is fixed: 17 pairs from runs 1 to 5, with 7 distinct failing
 2. Run `python3 -m forkpoint session`. It writes the materials to `work/<pair>/` and waits.
    Opening the folder is not timed. The timer starts when you press Enter.
 3. Diagnose in one sitting. Stop the timer as soon as you can name the step and the cause.
-   Then record your confidence and a one-line reason.
+   Then record your confidence and a one-line reason. **Every manual session is capped at 10
+   minutes on the timer.** At the cap, stop and answer with the best guess so far, confidence 1,
+   and the word `capped` in the reason. Capped times are reported as censored at 10 minutes.
 4. Write the label next, without a timer. Check the answer as long as you need, then save it as
    it is or edit it.
 5. If a session is interrupted, press Ctrl-C (nothing is saved) and redo it later. Note the
@@ -180,3 +211,14 @@ medians.
   - Effort is set to `high` for every model, instead of the API default. The default for Opus 5.5
     and Haiku 5.5 is `medium`, which would have run the baseline below full strength.
   - Calls go through the Message Batches API.
+  - The section "How to find the decisive step" is added. It says which step to name for each
+    cause, so that labels follow one convention. It was written with the same AI assistant that
+    wrote Forkpoint's candidate rules, and after their first version existed. The conventions
+    follow from the definition of the decisive step, but this order is reported as a threat to
+    validity.
+  - The manual condition names `forkpoint show` as allowed. It prints raw steps and derives nothing.
+- 2026-12-05, before any session or result: a 10-minute cap on every manual session (development
+  and held-out), because of the labeller's time. A capped session records its best guess with
+  confidence 1 and `capped` in the reason; its time counts as censored at 10 minutes. The model
+  baselines will run as direct API calls rather than Message Batches, because a batch can take
+  up to 24 hours and the poster is on Dec 7. Prices differ (list rather than batch), tokens do not.
