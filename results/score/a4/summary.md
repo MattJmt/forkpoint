@@ -1,6 +1,6 @@
 # Scores: suite a4
 
-Run 2026-12-06T00:56:53-05:00 on commit 13ce65c+dirty; fitted configuration from /home/mj-seas/forkpoint/results/fit/config.json; primary aggregation over model samples: `first` (secondary: majority of 3, any of 3). 12 pair(s) scored: accuracy: 12.
+Run 2026-12-06T03:36:07-05:00 on commit d4f46ab; fitted configuration from /home/mj-seas/forkpoint/results/fit/config.json; primary aggregation over model samples: `first` (secondary: majority of 3, any of 3). 12 pair(s) scored: accuracy: 12.
 
 ## Headline (accuracy pairs; Wilson 95% intervals)
 
@@ -56,6 +56,6 @@ Blank cells: no label (step accuracy) or no causal file from the transplant chec
 
 | condition | n | capped | median time | correct |
 |---|---|---|---|---|
-| manual | 12 | 1 | 1.78 min | 100% (12) |
+| manual | 24 | 1 | 1.44 min | 100% (24) |
 
 Times are censored at the 10-minute cap; a capped session counts as 10 minutes. Correctness is against the blind label window where a label exists.

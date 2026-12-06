@@ -18,3 +18,15 @@ a4-t17-s4_nothink32-vs-s2_nothink16,a4,17,s4_nothink32,s2_nothink16,manual,2026-
 a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,a4,18,t2_nothink80_d29,s3_nothink24_rep,manual,2026-12-06T00:34:55-05:00,2026-12-06T00:42:16-05:00,440.5,1,budget exhausted,1,,13ce65c+dirty
 a4-t20-s3_nothink24_rep-vs-s1_nothink,a4,20,s3_nothink24_rep,s1_nothink,manual,2026-12-06T00:43:02-05:00,2026-12-06T00:43:54-05:00,52.0,73,budget exhausted,2,,13ce65c+dirty
 a4-t21-b1_fast-vs-w2_deep100,a4,21,b1_fast,w2_deep100,manual,2026-12-06T00:44:23-05:00,2026-12-06T00:45:01-05:00,37.3,83,incomplete fix,2,,13ce65c+dirty
+a4-t0-r1_thinkretry-vs-b1_fast,a4,0,r1_thinkretry,b1_fast,manual,2026-12-06T02:17:38-05:00,2026-12-06T02:19:49-05:00,130.4,76,wrong localization,2,,d4f46ab
+a4-t1-s3_nothink24_rep-vs-s2_nothink16,a4,1,s3_nothink24_rep,s2_nothink16,manual,2026-12-06T02:20:22-05:00,2026-12-06T02:21:42-05:00,80.1,70,budget exhausted,1,,d4f46ab
+a4-t2-r2_lb8-vs-t1_think80_ref,a4,2,r2_lb8,t1_think80_ref,manual,2026-12-06T02:22:11-05:00,2026-12-06T02:23:41-05:00,90.1,61,budget exhausted,1,,d4f46ab
+a4-t12-r1_thinkretry-vs-b2_sprint,a4,12,r1_thinkretry,b2_sprint,manual,2026-12-06T02:24:37-05:00,2026-12-06T02:25:42-05:00,64.9,2,wrong localization,2,,d4f46ab
+a4-t19-r1_thinkretry-vs-t2_nothink80_d29,a4,19,r1_thinkretry,t2_nothink80_d29,manual,2026-12-06T02:28:12-05:00,2026-12-06T02:29:30-05:00,77.8,26,wrong localization,2,,d4f46ab
+a4-t22-b2_sprint-vs-b1_fast,a4,22,b2_sprint,b1_fast,manual,2026-12-06T02:30:08-05:00,2026-12-06T02:30:55-05:00,46.3,83,budget exhausted,1,,d4f46ab
+a4-t1-s3_nothink24_rep-vs-t1_think80_ref,a4,1,s3_nothink24_rep,t1_think80_ref,manual,2026-12-06T02:31:24-05:00,2026-12-06T02:33:05-05:00,100.8,110,incomplete fix,2,,d4f46ab
+a4-t19-s1_nothink-vs-w2_deep100,a4,19,s1_nothink,w2_deep100,manual,2026-12-06T02:42:08-05:00,2026-12-06T02:42:44-05:00,36.0,74,wrong fix,2,,d4f46ab
+a4-t14-t1_think80_ref-vs-r1_thinkretry,a4,14,t1_think80_ref,r1_thinkretry,manual,2026-12-06T02:43:18-05:00,2026-12-06T02:43:57-05:00,39.9,77,incomplete fix,2,,d4f46ab
+a4-t19-t1_think80_ref-vs-b1_fast,a4,19,t1_think80_ref,b1_fast,manual,2026-12-06T02:44:28-05:00,2026-12-06T02:45:08-05:00,40.5,67,incomplete fix,2,,d4f46ab
+a4-t21-b1_fast-vs-t1_think80_ref,a4,21,b1_fast,t1_think80_ref,manual,2026-12-06T02:45:33-05:00,2026-12-06T02:47:06-05:00,92.3,73,incomplete fix,2,,d4f46ab
+a4-t2-s2_nothink16-vs-s4_nothink32,a4,2,s2_nothink16,s4_nothink32,manual,2026-12-06T02:52:01-05:00,2026-12-06T02:53:39-05:00,98.8,72,incomplete fix,2,,d4f46ab

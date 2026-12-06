@@ -301,3 +301,84 @@ medians.
   poster's example answer is produced with the frozen configuration and saved under
   `results/examples/`; the pair is the first held-out accuracy pair, in draw order, whose blind
   label is in Forkpoint's top 3 (a rule fixed before looking at the outputs).
+- 2026-12-06, after the held-out score, **exploratory and post-hoc (not a result):**
+  `scripts/exploratory_budget.py` → `results/exploratory/budget_rule.md`. Six of the twelve
+  held-out labels are "budget exhausted" at the failing run's last step. Forkpoint's budget
+  candidate exists on those pairs but (a) its frozen weight (2.0) ranks it below the three
+  file-state candidates at 4.5, and (b) the proposal's rule suppresses it when the passing run's
+  attempt also ran out of budget, which in the Assignment 4 harness happens often (a passing run
+  keeps iterating until the cap). Scoring both suites with the frozen configuration except budget
+  weight 5.0 gives held-out 5/12 (42%), development unchanged 9/17; additionally dropping the
+  suppression rule gives held-out 7/12 (58%, Wilson 32–81%) and development 11/17 (65%); the
+  rule change alone, with every frozen weight unchanged, gives held-out 6/12 (50%) and
+  development 10/17 (59%); the pre-registered sum rule gives 5/12 and 9/17. These
+  variants were chosen after seeing the held-out labels and scores, so they are reported as a
+  hypothesis for a pre-registered follow-up, not as Forkpoint's accuracy; the frozen result (4/12,
+  33%) stands. The ranking modules were not changed; the script appends the candidate and re-ranks
+  with the frozen `rank`.
+- 2026-12-06, ~02:30, **pre-registered follow-up (optional; written before any new label):**
+  Forkpoint v2 = the frozen configuration with one rule removed: the budget candidate is no longer
+  suppressed when the passing run's attempt also ended on a budget reason. No weight changes.
+  Rationale written here, before the test: in the Assignment 4 harness a passing run can hit the
+  iteration cap after its patch is already correct, so the passing run's cap is not evidence
+  against the failing run's budget exhaustion; and the labelling guide (written before the
+  held-out labels) defines budget exhaustion from the failing run alone. Test set, if run: one
+  accuracy pair for each of the 8 held-out tasks the draw did not use (t0, t1, t2, t12, t16, t19,
+  t22, t24): failing run and passing partner drawn with `random.Random(26802)` among runs with a
+  non-empty final patch, excluding `l9_lb1long`; labelled blind by the same labeller with the same
+  guide, cap and tool (`show` only), BEFORE v2 is run on them. Metric: top-3 for v1 (frozen) and
+  v2 on the 8 pairs, Wilson intervals, reported in the blog as a confirmatory test with n = 8;
+  the labeller will by then have seen the held-out results, which is disclosed. The frozen result
+  remains the pre-registered result; the poster shows only the frozen result.
+- 2026-12-06: **timing pilot deferred to after the poster.** It will be run, if at all, between
+  the poster session and the blog, with the frozen tool (v1) as the aid, by the labeller who by
+  then has seen the held-out results; the poster omits the pilot line. Pilot sessions measure
+  time only: the pilot pairs' failing runs have no blind label, so no accuracy is reported for
+  them.
+- 2026-12-06, ~05:40, **follow-up design fixed (supersedes the entry of ~02:30; written before
+  any follow-up label exists):**
+  - Forkpoint v2 = the frozen configuration with two rule changes and no weight change: (1) the
+    budget candidate is not suppressed when the passing run's attempt also ended on a budget reason
+    (rationale in the ~02:30 entry); (2) scores of several candidates at one step are summed (the
+    `rule-sum` ablation, in the protocol since the proposal), because independent signals pointing
+    at the same step are more evidence, not the same evidence. v2a = change (1) alone, secondary.
+  - Follow-up pairs, `scripts/draw_followup.py` → `data/followup_draw.csv`, seed 26802, two strata
+    among runs with a non-empty final patch, excluding `l9_lb1long` and already-labelled failing
+    runs: (a) `followup-random`, one pair per held-out task the main draw did not use, failing run
+    and passing partner uniform; (b) `followup-content`, every unlabelled failing run whose trace
+    ends on `done` (submitted on its own, not at a cap), passing partner uniform. Stratum (b)
+    exists because on capped runs the label is the last step by convention and no alignment can
+    add anything; the hypothesis that the passing run helps can only be tested on runs that stopped
+    by themselves.
+  - Labels: by the same labeller, blind (step listings and `show` only, no `diff`, no model
+    answer), same guide and cap, written to `data/labels_heldout.csv`, BEFORE v2 or any model is run
+    on these pairs. The labeller has seen the main held-out results by now, which is disclosed.
+  - Analysis, `scripts/score_followup.py` → `results/followup/`: top-3 (and top-1) for v1 (frozen),
+    v2, v2a, the plain text diff and Opus B2 (one headless call per pair, same prompts), on all
+    follow-up pairs and on stratum (b) alone, with Wilson intervals. Predictions: v2 > v1 on (a);
+    v1 > text diff on (b). The poster shows the frozen result only; the blog reports both.
+- 2026-12-06, ~06:20, during the follow-up labelling (4 of the random pairs labelled): **two
+  follow-up pairs excluded.** `a4-t16-w2_deep100-vs-e1_earlystop` and
+  `a4-t24-s3_nothink24_rep-vs-e1_earlystop` have a failing run with no tool calls at all (the
+  `e1_earlystop` run has empty traces for tasks 16–24, so there is no step to label and nothing
+  to align). They are marked `excluded` in `data/followup_draw.csv`; the draw order and seed are
+  unchanged, so the pairs labelled before this finding stand. Stratum (a) has 6 pairs; the
+  content stratum is unaffected. Rule added for any later draw: both traces need at least one
+  tool call.
+- 2026-12-06, ~06:35, during the follow-up labelling (6 random and 1 content pair labelled):
+  **content stratum reduced to one pair per task** for time: the first pair of each task in draw
+  order is labelled (8 tasks, 8 pairs); the other 5 (four more on t9, one more on t19) are
+  optional and, if labelled, reported separately as additional pairs on already-covered tasks.
+  Rule chosen before those labels exist.
+- 2026-12-06, ~07:30: **follow-up labelling finished at 12 pairs**: the 6 usable random pairs and
+  6 content-failure pairs on 5 tasks (t1, t2, t14, t19 twice, t21). The content pairs were not
+  taken in draw order: the labeller took t1, t14, both t19 pairs and t21, then t2. Tasks t6, t7
+  and t9 remain unlabelled for time. Scoring follows the ~05:40 design on the 12 labelled pairs;
+  Opus B2 answers were produced after the labels.
+- 2026-12-06, ~07:45, **post hoc, after all follow-up labels:** `scripts/pool_followup.py` pools the
+  main held-out pairs and the follow-up pairs (24 fresh labelled pairs) and adds two trivial
+  baselines that were not in the plan: "the last step of the failing run" (scored as a top-1
+  answer) and "the last three steps" (scored as a top-3 answer). They are reported because 13 of
+  the 24 labels fall within the last five steps of the failing run: under the labelling guide, a
+  run that stops at its budget or submits an incomplete fix is labelled at or near its end. Any
+  method's step accuracy on this harness has to be read against that baseline.

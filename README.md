@@ -80,6 +80,7 @@ blind label. `FORKPOINT_UNBLIND=1` overrides them for automated runs whose outpu
 | `results/transplant/<pair>/` | transplanted patches, grader logs, `results.json` |
 | `results/figures/` | figures (PNG and PDF), grayscale-safe |
 | `results/examples/` | the `forkpoint diff` answer shown on the poster |
+| `results/exploratory/` | post-hoc analyses written after the held-out score, labelled as such (`scripts/exploratory_budget.py`) |
 | `results/superseded/` | model answers, transplants and the pre-label score for the two held-out pairs replaced by the redraw (not scored) |
 | `results/environment.txt` | hardware, OS, Python, Docker and package versions of the run |
 

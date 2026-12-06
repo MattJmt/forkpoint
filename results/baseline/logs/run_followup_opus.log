@@ -1,0 +1,8 @@
+7 headless calls through `claude` 2.1.337 (Claude Code), concurrency 1
+  a4-t0-r1_thinkretry-vs-b1_fast opus B2 #1 [headless]: tool_use, 6 in / 1424 out, $1.540, parsed=yes, 22.1s
+  a4-t1-s3_nothink24_rep-vs-s2_nothink16 opus B2 #1 [headless]: tool_use, 2 in / 1206 out, $0.770, parsed=yes, 16.0s
+  a4-t2-r2_lb8-vs-t1_think80_ref opus B2 #1 [headless]: tool_use, 2 in / 951 out, $0.413, parsed=yes, 11.5s
+  a4-t12-r1_thinkretry-vs-b2_sprint opus B2 #1 [headless]: tool_use, 2 in / 1208 out, $0.374, parsed=yes, 14.8s
+  a4-t19-r1_thinkretry-vs-t2_nothink80_d29 opus B2 #1 [headless]: tool_use, 6 in / 1150 out, $1.326, parsed=yes, 17.4s
+  a4-t22-b2_sprint-vs-b1_fast opus B2 #1 [headless]: tool_use, 6 in / 1987 out, $1.771, parsed=yes, 24.8s
+  a4-t1-s3_nothink24_rep-vs-t1_think80_ref opus B2 #1 [headless]: tool_use, 6 in / 1314 out, $1.658, parsed=yes, 24.0s

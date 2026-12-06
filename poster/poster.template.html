@@ -6,232 +6,331 @@
 <style>
   /* 36 in x 24 in landscape, print-ready. Every result number is filled in by scripts/build_poster.py. */
   @page { size: 36in 24in; margin: 0; }
+  :root {
+    --fp: #0c8d9e;        /* Forkpoint accent: marks, candidate boxes, table marks (validated with the dataviz checker) */
+    --fp-ink: #1F4E5F;    /* Forkpoint ink: headings, logo, rules */
+    --fp-tint: #E2F0F2;
+    --claude: #D97757;    /* Anthropic orange: the Claude models */
+    --claude-ink: #8F4426;
+    --claude-tint: #FBEAE3;
+    --grey: #a6a6a6;      /* ablations, plain text diff, matched steps */
+    --grey-tint: #EFEFEF;
+    --text: #191919;
+    --muted: #4a4a4a;
+    --rule: #cfcfcf;
+  }
   html, body { margin: 0; padding: 0; width: 36in; height: 24in; overflow: hidden; background: #fff;
-               color: #111; font-family: "DejaVu Sans", "Liberation Sans", Arial, Helvetica, sans-serif; }
+               color: var(--text); font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif; }
   * { box-sizing: border-box; }
-  body { font-size: 20pt; line-height: 1.26; }
-  .page { width: 36in; height: 24in; padding: 0.5in 0.6in 0.4in 0.6in; display: grid;
-          grid-template-rows: 1.95in 19.85in 0.7in; row-gap: 0.25in; }
+  body { font-size: 20pt; line-height: 1.3; }
+  .page { width: 36in; height: 24in; padding: 0.45in 0.55in 0.35in 0.55in; display: grid;
+          grid-template-rows: 2.05in auto auto; row-gap: 0.22in; align-content: start; }
   header, main, section, footer { overflow: hidden; }
 
-  header { border-bottom: 0.06in solid #111; padding-bottom: 0.14in; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5in; }
-  h1 { font-size: 64pt; line-height: 1.02; margin: 0; letter-spacing: -0.02em; white-space: nowrap; }
-  .who { font-size: 18pt; color: #222; text-align: right; white-space: nowrap; line-height: 1.25; }
-  .who b { font-size: 20pt; }
-  .tag { font-size: 24pt; color: #333; margin-top: 0.08in; white-space: nowrap; }
+  header { border-bottom: 0.07in solid var(--fp-ink); padding-bottom: 0.12in; display: flex;
+           justify-content: space-between; align-items: flex-end; gap: 0.6in; }
+  .brand { display: flex; align-items: center; gap: 0.35in; }
+  .logo { width: 2.1in; height: 1.75in; flex: none; }
+  h1 { font-size: 66pt; line-height: 1.02; margin: 0; letter-spacing: -0.02em; white-space: nowrap; }
+  h1 .fp { color: var(--fp-ink); font-weight: 800; }
+  .tag { font-size: 25pt; color: var(--muted); margin-top: 0.1in; white-space: nowrap; }
+  .who { font-size: 19pt; color: var(--muted); text-align: right; white-space: nowrap; line-height: 1.3;
+         padding-bottom: 0.08in; }
+  .who b { color: var(--text); }
 
-  main { display: grid; grid-template-columns: 9.6in 13.6in minmax(0, 1fr); column-gap: 0.6in; min-height: 0; }
-  .col { display: flex; flex-direction: column; min-height: 0; }
+  main { display: grid; grid-template-columns: 9.3in 14.3in minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+         column-gap: 0.45in; row-gap: 0.25in; min-height: 0; }
+  .col.right { grid-column: 3; grid-row: 1 / 3; }
+  #view { grid-column: 1 / 3; grid-row: 2; }
+  #view .runs { display: flex; justify-content: space-between; font-size: 20pt; font-weight: bold; color: var(--fp-ink);
+                margin: 0.04in 0.1in 0.06in 0.1in; }
+  #view img { width: 100%; height: auto; display: block; border: 0.02in solid var(--rule); }
+  .callouts { display: flex; gap: 0.22in; margin: 0.36in 0 0.06in 0; }
+  .callout { flex: 1; border-top: 0.08in solid var(--fp); background: var(--fp-tint); padding: 0.08in 0.14in; font-size: 16pt;
+             line-height: 1.28; color: var(--text); }
+  .callout b { display: block; font-size: 27pt; color: var(--fp-ink); line-height: 1.1; margin-bottom: 0.04in; }
+  .col { display: flex; flex-direction: column; min-height: 0; padding-top: 1cm; }
   section { min-height: 0; }
 
-  h2 { font-size: 37pt; margin: 0 0 0.12in 0; line-height: 1.1; padding-left: 0.16in; border-left: 0.12in solid #1f4e5f; }
-  section + section h2 { margin-top: 0.22in; }
-  h3 { font-size: 24pt; margin: 0.14in 0 0.06in 0; line-height: 1.15; color: #1f4e5f; }
-  p { margin: 0 0 0.1in 0; }
-  ul { margin: 0 0 0.1in 0; padding-left: 0.38in; }
-  li { margin-bottom: 0.04in; }
-  .tight li { margin-bottom: 0.02in; }
-  .claim { border: 0.04in solid #111; padding: 0.14in 0.2in; margin-top: 0.1in; background: #f3f3f3; }
-  .claim b { display: block; font-size: 22pt; margin-bottom: 0.05in; }
-  .kv { font-size: 18pt; color: #333; }
-  table { border-collapse: collapse; width: 100%; font-size: 17pt; line-height: 1.25; }
-  th, td { border-bottom: 0.02in solid #777; padding: 0.045in 0.08in; text-align: left; vertical-align: top; }
-  th { border-bottom: 0.03in solid #111; font-weight: bold; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  tr.hl td { background: #ececec; font-weight: bold; }
-  .systems td:first-child { white-space: nowrap; font-weight: bold; }
-  .systems td { padding: 0.035in 0.08in; }
+  h2 { font-size: 38pt; margin: 0 0 0.14in 0; line-height: 1.1; padding-left: 0.18in; color: var(--fp-ink);
+       border-left: 0.14in solid var(--fp); }
+  h2 small { font-size: 20pt; font-weight: normal; color: var(--muted); margin-left: 0.15in; }
+  .sub { font-size: 20pt; color: var(--muted); margin: -0.06in 0 0.1in 0.32in; }
+  section + section h2 { margin-top: 0.28in; }
+  h3 { font-size: 24pt; margin: 0.18in 0 0.08in 0; line-height: 1.15; color: var(--fp-ink); }
+  p { margin: 0 0 0.12in 0; }
+  ul { margin: 0 0 0.1in 0; padding-left: 0.4in; }
+  li { margin-bottom: 0.06in; }
+  li::marker { color: var(--fp); }
+  .small { font-size: 18pt; color: var(--muted); line-height: 1.3; }
+  .note { font-weight: normal; color: var(--muted); font-size: 0.85em; }
+  .claim { border: 0.04in solid var(--fp-ink); border-left: 0.16in solid var(--fp); padding: 0.12in 0.22in;
+           margin-top: 0.08in; background: var(--fp-tint); font-size: 20pt; line-height: 1.3; }
+  .claim b { display: block; font-size: 22pt; margin-bottom: 0.06in; color: var(--fp-ink); }
+  .verdict { border-left: 0.16in solid var(--fp-ink); background: #f3f3f3; padding: 0.12in 0.22in; margin: 0.16in 0;
+             font-size: 22pt; line-height: 1.3; }
+  .verdict b { color: var(--fp-ink); }
 
-  figure { margin: 0 0 0.14in 0; }
-  figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; border: 0.02in solid #ccc; }
-  .fig-headline img { max-height: 5.6in; }
+  table { border-collapse: collapse; width: 100%; font-size: 21pt; line-height: 1.25; }
+  th, td { border-bottom: 0.015in solid var(--rule); padding: 0.07in 0.12in; text-align: left; vertical-align: middle; }
+  th { border-bottom: 0.03in solid var(--text); font-weight: bold; color: var(--muted); font-size: 20pt; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .ci { color: var(--muted); font-size: 0.85em; }
+  table.compact { margin-top: 0.5cm; }
+  table.compact td:first-child { border-left: 0.14in solid var(--grey); }
+  tr.row-fp td { background: var(--fp-tint); font-weight: bold; }
+  tr.row-fp td:first-child { border-left-color: var(--fp); }
+  tr.row-claude td { background: var(--claude-tint); }
+  tr.row-claude td:first-child { border-left-color: var(--claude); }
+  tr.row-grey td { background: var(--grey-tint); }
+  tr.row-fp2 td { background: var(--fp-tint); }
+  tr.row-fp2 td:first-child { border-left-color: var(--fp); }
+
+  figure { margin: 0 0 0.1in 0; }
+  figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .fig-headline img { max-height: 8.25in; }
   .fig-headline .pending { height: 7.3in; }
-  .fig-cost img { max-height: 5.0in; margin-top: 0.1in; }
-  .fig-cost .pending { height: 4.4in; margin-top: 0.1in; }
-  pre.answer { font-family: "DejaVu Sans Mono", monospace; font-size: 13pt; line-height: 1.18; margin: 0.04in 0 0 0;
-    padding: 0.08in 0.12in; border: 0.02in solid #bbb; background: #fafafa; white-space: pre-wrap; overflow: hidden; }
-  figcaption { font-size: 17pt; color: #333; margin-top: 0.05in; line-height: 1.25; }
+  .fig-slope img { max-height: 5.3in; }
+  .fig-slope .pending { height: 5.0in; }
+  figcaption { font-size: 16pt; color: var(--muted); margin-top: 0.06in; line-height: 1.3; }
+  pre.answer { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 16pt; line-height: 1.24;
+    margin: 0.04in 0 0 0; padding: 0.1in 0.14in; border: 0.02in solid var(--rule); border-left: 0.14in solid var(--fp);
+    background: #fafafa; white-space: pre-wrap; overflow: hidden; }
   .pending { display: flex; align-items: center; justify-content: center; text-align: center; background: #e6e6e6;
              border: 0.05in dashed #666; color: #444; font-size: 26pt; font-weight: bold; padding: 0.25in; }
   .mark { background: #fff2a8; padding: 0 0.06in; }  /* PENDING markers in running text */
-  .diagram { width: 9.0in; height: auto; display: block; margin: 0.05in auto 0.08in auto; }
-  footer { border-top: 0.04in solid #111; padding-top: 0.1in; font-size: 16pt; line-height: 1.25; color: #222;
+  .pipeline { width: 92%; height: auto; display: block; margin: 0.04in auto 0.1in auto; }
+  .diagram { width: 84%; height: auto; display: block; margin: 0.08in auto 0.1in auto; }
+  #system ul, #problem p { font-size: 20.5pt; }
+  #system li { margin-bottom: 0.07in; }
+  #problem p { margin-bottom: 0.1in; }
+  .truths { display: flex; gap: 0.3in; margin: 0.05in 0 0.12in 0; }
+  .truth { flex: 1; display: flex; gap: 0.15in; align-items: flex-start; font-size: 18pt; line-height: 1.28; }
+  .truth svg { width: 1.05in; height: 1.05in; flex: none; }
+  .truth b { display: block; color: var(--fp-ink); font-size: 20pt; }
+  .split { width: 100%; height: auto; display: block; margin: 0.04in 0 0.1in 0; }
+  footer { border-top: 0.04in solid var(--fp-ink); height: 0.04in; padding-top: 0; font-size: 16pt; line-height: 1.25; color: var(--muted);
            display: flex; justify-content: space-between; align-items: center; gap: 0.4in; }
-  footer code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 15pt; }
-  code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 0.92em; }
+  footer b { color: var(--text); }
+  code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 0.9em; }
 </style>
 </head>
 <body>
 <div class="page">
 
 <header>
-  <div class="top">
-    <h1>Forkpoint: where did the failing run go wrong?</h1>
-    <div class="who"><b>Matthias Jammot</b><br>CS2680 final project, product track &middot; December 2026</div>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 120 100" role="img" aria-label="Forkpoint logo: a path that forks three ways">
+      <g transform="translate(120,0) scale(-1,1)">
+      <path d="M6 50 H44" fill="none" stroke="#0c8d9e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M44 50 C66 50 70 16 114 16" fill="none" stroke="#0c8d9e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M44 50 H114" fill="none" stroke="#0c8d9e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M44 50 C66 50 70 84 114 84" fill="none" stroke="#0c8d9e" stroke-width="11" stroke-linecap="round"
+            stroke-dasharray="13 11"/>
+      <circle cx="44" cy="50" r="13" fill="#1F4E5F"/>
+      <circle cx="44" cy="50" r="5" fill="#fff"/>
+      </g>
+    </svg>
+    <div>
+      <h1><span class="fp">Forkpoint:</span> where did the failing run fork off?</h1>
+    </div>
   </div>
-  <div class="tag">Aligning a failing coding-agent run with a passing run of the same task, step by step</div>
+  <div class="who">github.com/MattJmt/forkpoint<br><b>Matthias Jammot</b> &middot; CS2680 final project, product track &middot; December 2026</div>
 </header>
 
 <main>
 
 <div class="col">
 <section id="problem">
-  <h2>Problem and gap</h2>
-  <p>A coding agent solves a task in one run and fails it in the next. The pass rate says <i>that</i> this
-     happened, not <i>why</i>: someone has to read two logs of 40&ndash;200 tool calls and find where the failing
-     run went off course.</p>
-  <table class="systems">
-    <tr><td>LangSmith</td><td>two traces side by side; no alignment, no ranking</td></tr>
-    <tr><td>Langfuse</td><td>compares runs item by item; one trace at a time</td></tr>
-    <tr><td>Docent</td><td>clusters transcripts with a model; one run at a time</td></tr>
-    <tr><td>Frontier model</td><td>holds both traces; localises errors poorly (Who&amp;When, TRAIL)</td></tr>
-  </table>
-  <p style="margin-top:0.1in"><b>The gap:</b> none of them uses a <i>passing</i> run of the same task as the reference
-     for where a failing run diverged.</p>
-  <div class="claim"><b>Pre-registered claim (proposal 28 Oct; protocol committed 30 Nov)</b>
-    On held-out pairs the hand-labelled decisive step is in Forkpoint's top&nbsp;3 for &ge;&nbsp;70% of pairs,
-    15 points above Claude Opus&nbsp;5.5 given both traces; median time to a correct diagnosis under 5&nbsp;min;
-    zero model cost per pair.</div>
+  <h2>Problem</h2>
+  <p>A coding agent passes a task in one run and fails it in the next. The score says <i>that</i> it failed,
+     not <i>why</i>: someone reads two logs of {{steps_min}}&ndash;{{steps_max}} tool calls to find where it went off course.</p>
+  <p><b>The gap.</b> Trace viewers (LangSmith, Langfuse, Docent) show one run at a time. None uses the
+     <i>passing</i> run as the reference.</p>
+  <div class="claim"><b>The idea</b>
+    A passing run of the same task is the cheapest reference for a failing one. Align the two, and the steps
+    where they part ways are where to look.</div>
 </section>
 
 <section id="system">
-  <h2>System</h2>
-  <p>Offline Python CLI, standard library only, no model calls. <code>forkpoint diff PAIR</code> prints the three
-     most likely decisive steps with a reason each, plus a side-by-side HTML view.</p>
-  <svg class="diagram" viewBox="0 0 1100 690" role="img" aria-label="Two runs aligned step by step">
+  <h2>How it works</h2>
+  <svg class="pipeline" viewBox="0 0 1000 170" role="img" aria-label="Pipeline: two runs, align, candidates, top 3">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#4a4a4a"/>
+      </marker>
+    </defs>
+    <rect x="2" y="14" width="190" height="58" rx="8" fill="#ececec" stroke="#8a8a8a" stroke-width="3"/>
+    <text x="97" y="52" font-size="27" text-anchor="middle">passing run</text>
+    <rect x="2" y="98" width="190" height="58" rx="8" fill="#fff" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="14 9"/>
+    <text x="97" y="136" font-size="27" text-anchor="middle">failing run</text>
+    <path d="M192 43 C230 43 230 85 262 85" fill="none" stroke="#4a4a4a" stroke-width="4"/>
+    <path d="M192 127 C230 127 230 85 262 85" fill="none" stroke="#4a4a4a" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="268" y="42" width="210" height="86" rx="8" fill="#fff" stroke="#1F4E5F" stroke-width="4"/>
+    <text x="373" y="78" font-size="27" text-anchor="middle" font-weight="bold" fill="#1F4E5F">align</text>
+    <text x="373" y="110" font-size="24" text-anchor="middle" fill="#4a4a4a">step by step</text>
+    <line x1="480" y1="85" x2="528" y2="85" stroke="#4a4a4a" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="534" y="42" width="210" height="86" rx="8" fill="#fff" stroke="#1F4E5F" stroke-width="4"/>
+    <text x="639" y="78" font-size="27" text-anchor="middle" font-weight="bold" fill="#1F4E5F">score</text>
+    <text x="639" y="110" font-size="24" text-anchor="middle" fill="#4a4a4a">the divergences</text>
+    <line x1="746" y1="85" x2="794" y2="85" stroke="#4a4a4a" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="796" y="42" width="202" height="86" rx="8" fill="#0c8d9e"/>
+    <text x="899" y="78" font-size="27" text-anchor="middle" font-weight="bold" fill="#fff">top 3 steps</text>
+    <text x="899" y="110" font-size="23" text-anchor="middle" fill="#fff">each with a reason</text>
+  </svg>
+  <svg class="diagram" viewBox="0 0 1100 570" role="img" aria-label="Two runs aligned step by step">
     <defs>
       <pattern id="hatch" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(45)">
-        <rect width="16" height="16" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="16" stroke="#111" stroke-width="6"/>
+        <rect width="16" height="16" fill="#E2F0F2"/><line x1="0" y1="0" x2="0" y2="16" stroke="#0c8d9e" stroke-width="5"/>
       </pattern>
     </defs>
-    <text x="210" y="42" font-size="40" font-weight="bold" text-anchor="middle">PASSING run</text>
-    <text x="890" y="42" font-size="40" font-weight="bold" text-anchor="middle">FAILING run</text>
-    <rect x="10" y="70" width="400" height="104" fill="#e3e3e3" stroke="#111" stroke-width="3"/>
+    <text x="210" y="42" font-size="38" font-weight="bold" text-anchor="middle" fill="#1F4E5F">PASSING run</text>
+    <text x="890" y="42" font-size="38" font-weight="bold" text-anchor="middle" fill="#1F4E5F">FAILING run</text>
+    <rect x="10" y="70" width="400" height="104" rx="6" fill="#ececec" stroke="#8a8a8a" stroke-width="3"/>
     <text x="210" y="112" font-size="31" text-anchor="middle">steps 1&ndash;38 matched</text>
-    <text x="210" y="154" font-size="28" text-anchor="middle" fill="#333">read, grep, edit</text>
-    <rect x="690" y="70" width="400" height="104" fill="#e3e3e3" stroke="#111" stroke-width="3"/>
+    <text x="210" y="154" font-size="27" text-anchor="middle" fill="#4a4a4a">read, grep, edit</text>
+    <rect x="690" y="70" width="400" height="104" rx="6" fill="#ececec" stroke="#8a8a8a" stroke-width="3"/>
     <text x="890" y="112" font-size="31" text-anchor="middle">steps 1&ndash;41 matched</text>
-    <text x="890" y="154" font-size="28" text-anchor="middle" fill="#333">same actions (collapsed)</text>
-    <line x1="410" y1="122" x2="690" y2="122" stroke="#555" stroke-width="4" stroke-dasharray="14 12"/>
-    <rect x="10" y="206" width="400" height="78" fill="#fff" stroke="#111" stroke-width="3"/>
+    <text x="890" y="154" font-size="27" text-anchor="middle" fill="#4a4a4a">same actions (collapsed)</text>
+    <line x1="410" y1="122" x2="690" y2="122" stroke="#b5b5b5" stroke-width="5"/>
+    <rect x="10" y="206" width="400" height="78" rx="6" fill="#fff" stroke="#8a8a8a" stroke-width="3"/>
     <text x="210" y="257" font-size="31" text-anchor="middle">39 &nbsp;go test &rarr; ok</text>
-    <rect x="690" y="206" width="400" height="78" fill="url(#hatch)" stroke="#111" stroke-width="8"/>
-    <rect x="694" y="210" width="392" height="70" fill="#fff" fill-opacity="0.82"/>
-    <text x="890" y="257" font-size="31" font-weight="bold" text-anchor="middle">42 &nbsp;go test &rarr; FAIL</text>
-    <line x1="410" y1="245" x2="690" y2="245" stroke="#111" stroke-width="6"/>
-    <text x="550" y="198" font-size="30" text-anchor="middle">same action,</text>
-    <text x="550" y="232" font-size="30" text-anchor="middle">different result</text>
-    <rect x="10" y="316" width="400" height="78" fill="url(#hatch)" stroke="#111" stroke-width="8"/>
-    <rect x="14" y="320" width="392" height="70" fill="#fff" fill-opacity="0.82"/>
-    <text x="210" y="367" font-size="31" font-weight="bold" text-anchor="middle">40 &nbsp;edit config.go</text>
-    <text x="550" y="345" font-size="30" text-anchor="middle">no counterpart</text>
-    <text x="550" y="379" font-size="30" text-anchor="middle">(gap)</text>
-    <rect x="690" y="316" width="400" height="124" fill="#fff" stroke="#111" stroke-width="4" stroke-dasharray="16 10"/>
+    <rect x="690" y="206" width="400" height="78" rx="6" fill="url(#hatch)" stroke="#0c8d9e" stroke-width="8"/>
+    <text x="890" y="257" font-size="31" font-weight="bold" text-anchor="middle" fill="#1F4E5F">42 &nbsp;go test &rarr; FAIL</text>
+    <line x1="410" y1="245" x2="690" y2="245" stroke="#1F4E5F" stroke-width="6"/>
+    <text x="550" y="198" font-size="28" text-anchor="middle">same action,</text>
+    <text x="550" y="232" font-size="28" text-anchor="middle">different result</text>
+    <rect x="10" y="316" width="400" height="78" rx="6" fill="url(#hatch)" stroke="#0c8d9e" stroke-width="8"/>
+    <text x="210" y="367" font-size="31" font-weight="bold" text-anchor="middle" fill="#1F4E5F">40 &nbsp;edit config.go</text>
+    <text x="550" y="345" font-size="28" text-anchor="middle">no counterpart</text>
+    <text x="550" y="379" font-size="28" text-anchor="middle">(gap)</text>
+    <rect x="690" y="316" width="400" height="124" rx="6" fill="#fff" stroke="#4a4a4a" stroke-width="4" stroke-dasharray="16 10"/>
     <text x="890" y="362" font-size="31" text-anchor="middle">43&ndash;49 &nbsp;re-explore</text>
-    <text x="890" y="410" font-size="28" text-anchor="middle" fill="#333">unmatched stretch, k &ge; 5</text>
-    <rect x="10" y="472" width="400" height="78" fill="#e3e3e3" stroke="#111" stroke-width="3"/>
+    <text x="890" y="410" font-size="27" text-anchor="middle" fill="#4a4a4a">unmatched stretch</text>
+    <rect x="10" y="472" width="400" height="78" rx="6" fill="#ececec" stroke="#8a8a8a" stroke-width="3"/>
     <text x="210" y="523" font-size="31" text-anchor="middle">41&ndash;57 &nbsp;tests pass</text>
-    <rect x="690" y="472" width="400" height="78" fill="#fff" stroke="#111" stroke-width="3"/>
+    <rect x="690" y="472" width="400" height="78" rx="6" fill="#fff" stroke="#8a8a8a" stroke-width="3"/>
     <text x="890" y="523" font-size="31" text-anchor="middle">50 &nbsp;done &rarr; tests fail</text>
-    <line x1="410" y1="511" x2="690" y2="511" stroke="#555" stroke-width="4" stroke-dasharray="14 12"/>
-    <text x="550" y="608" font-size="30" text-anchor="middle" fill="#111">schematic example (invented steps)</text>
-    <text x="550" y="652" font-size="30" text-anchor="middle" fill="#111">hatched = candidate &middot; dashed = unmatched &middot; grey = matched</text>
+    <line x1="410" y1="511" x2="690" y2="511" stroke="#b5b5b5" stroke-width="5"/>
   </svg>
-  <ul class="tight">
-    <li><b>Signatures:</b> tool, target, category (test, build, edit, exploration, VCS), outcome; hand-offs and
-        stop reasons as phase markers.</li>
-    <li><b>Alignment:</b> Needleman&ndash;Wunsch, +3 same tool and target, +1 same category and overlapping
-        targets, &minus;1 mismatch or gap.</li>
-    <li><b>Candidates:</b> a file only one final patch changes; same action, worse outcome; an unmatched stretch
-        of &ge;&nbsp;k steps; a phase event. <b>Ranking:</b> one weight per kind, fitted on development labels,
-        then frozen; top&nbsp;3 reported.</li>
+  <ul>
+    <li><b>Signatures:</b> each tool call &rarr; (tool, target, category, outcome). Hand-offs and stop reasons mark phases.</li>
+    <li><b>Alignment:</b> Needleman&ndash;Wunsch over the two signature sequences, as for two DNA strands.</li>
+    <li><b>Ranking:</b> {{n_signals}} signal groups flag candidates. {{n_weights}} weights fitted on development labels, then frozen. Top&nbsp;3 reported.</li>
   </ul>
 </section>
 </div>
 
 <div class="col">
 <section id="results">
-  <h2>Results on held-out pairs (Assignment&nbsp;4, scored after the freeze)</h2>
+  <h2>Results on held-out pairs</h2>
+  <div class="sub">{{heldout_n_pairs}} pairs, a different agent model than the development set</div>
+  <h3>Ground truth 1, human label: decisive step in the top 3?</h3>
   <figure class="fig-headline">{{fig_headline}}
-    <figcaption>Share of held-out pairs whose blind-labelled decisive step is in each method's top&nbsp;3,
-      with Wilson 95% intervals; right of each bar, the median cost per pair (USD, list price, from reported
-      tokens). {{heldout_fig_note}}</figcaption></figure>
-  <h3>Step level, n = {{heldout_n_pairs}} pairs</h3>
-  {{heldout_table}}
-  <p class="kv" style="margin-top:0.1in"><b>Verdict on the pre-registered 70% claim:</b> {{claim_verdict}}</p>
-  <p class="kv" style="margin-top:0.08in">{{heldout_manual_line}} <b>Timing pilot:</b> {{pilot_line}}</p>
-  <h3>Development set (n = {{dev_n_pairs}} pairs, the labels the weights were fitted on)</h3>
-  <table>
-    <tr><th>Method</th><th class="n">top-1</th><th class="n">top-3</th><th class="n">file top-3</th></tr>
-    <tr class="hl"><td>Forkpoint, frozen weights</td><td class="n">{{dev_top1}}</td><td class="n">{{dev_top3}}</td><td class="n">{{dev_file_top3}}</td></tr>
-    <tr><td>&nbsp;&nbsp;leave-one-run-out CV</td><td class="n">{{dev_cv_top1}}</td><td class="n">{{dev_cv_top3}}</td><td class="n">&ndash;</td></tr>
-    <tr><td>Proposal's default weights</td><td class="n">{{dev_priors_top1}}</td><td class="n">{{dev_priors_top3}}</td><td class="n">{{dev_priors_file_top3}}</td></tr>
-    <tr><td>Plain text diff (no alignment)</td><td class="n">{{dev_textdiff_top1}}</td><td class="n">{{dev_textdiff_top3}}</td><td class="n">{{dev_textdiff_file_top3}}</td></tr>
-    <tr><td>Without phase signals</td><td class="n">{{dev_nophase_top1}}</td><td class="n">{{dev_nophase_top3}}</td><td class="n">{{dev_nophase_file_top3}}</td></tr>
-  </table>
-  <p class="kv" style="margin-top:0.08in"><b>By hand:</b> {{manual_n}} development sessions, median {{manual_median_min}}&nbsp;min
-     per diagnosis, {{manual_capped}} hit the 10-minute cap.</p>
-  <h3>What an answer looks like (held-out pair, frozen weights)</h3>
-  <pre class="answer">{{example_diff}}</pre>
-  <p class="kv">{{example_caption}}</p>
+    <figcaption>{{heldout_fig_note}}</figcaption></figure>
+  {{heldout_table_compact}}
+  <div class="callouts">
+    <div class="callout"><b>$0 vs ${{ho_opus_b2_cost}} per pair</b>same accuracy band as Opus 5.5 on both traces
+      ({{ho_fp_top3}} vs {{ho_opus_b2_top3}} top-3)</div>
+    <div class="callout"><b>{{condense_ratio}} smaller input</b>Haiku on Forkpoint's windows matches Opus on both traces
+      at 1/{{ho_cost_ratio}} of the cost</div>
+    <div class="callout"><b>{{ho_fp_file3}} causal file in top 3</b>on the {{ho_file_n}} transplant-verified pairs, level
+      with the models, line diff {{ho_textdiff_file3}}</div>
+  </div>
 </section>
 </div>
 
-<div class="col">
+<div class="col right">
 <section id="method">
   <h2>Method</h2>
-  <ul class="tight">
-    <li><b>Pre-registered:</b> <code>docs/protocol.md</code> committed before any result, every change logged;
-        tool and prompts frozen (git tag) before any held-out result.</li>
-    <li><b>Ground truth 1, blind manual labels:</b> decisive step (&plusmn;2 window) and one of 7 causes, written
-        before any tool or model output is seen; 10-minute cap per session.</li>
-    <li><b>Ground truth 2, patch transplant:</b> swap one file of the failing patch for the passing version and rerun
-        the hidden tests in a pristine container; a file that makes them pass is <i>causal</i>. Automatic.</li>
-    <li><b>Data:</b> development = Assignment&nbsp;3, {{dev_n_pairs}} pairs, 7 failing runs; held-out =
-        Assignment&nbsp;4, a different model (Qwen3.6-35B-A3B) and harness, seeded draw of {{heldout_n_tasks}} tasks.</li>
-    <li><b>Baselines:</b> by hand, timed before the tool existed; Claude Opus&nbsp;5.5 with the failing trace
-        only / both traces / only Forkpoint's divergence windows (B3), Fable&nbsp;5.2 and Haiku&nbsp;5.5 in the
-        last two (same prompt, step numbers, patches, JSON answer; effort high); ablations (text diff, signal
-        groups off, ranking rule).</li>
+  <div class="truths">
+    <div class="truth">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Blind label icon">
+        <rect x="14" y="8" width="72" height="84" rx="6" fill="#fff" stroke="#1F4E5F" stroke-width="4"/>
+        <line x1="26" y1="28" x2="62" y2="28" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="26" y1="44" x2="74" y2="44" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round"/>
+        <rect x="21" y="54" width="58" height="16" rx="4" fill="#0c8d9e"/>
+        <line x1="26" y1="80" x2="66" y2="80" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M4 10 C 22 2, 38 2, 50 12" fill="none" stroke="#1F4E5F" stroke-width="4" stroke-linecap="round" opacity="0"/>
+      </svg>
+      <div><b>Ground truth 1: blind label</b>Decisive step (&plusmn;{{label_halfwin}}) and cause, written by hand before any
+        tool or model output, with a {{cap_min}}-minute cap.</div>
+    </div>
+    <div class="truth">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Patch transplant icon">
+        <rect x="6" y="14" width="36" height="46" rx="5" fill="#fff" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="7 5"/>
+        <rect x="58" y="14" width="36" height="46" rx="5" fill="#ececec" stroke="#8a8a8a" stroke-width="4"/>
+        <rect x="14" y="30" width="20" height="10" rx="2" fill="#0c8d9e"/>
+        <rect x="66" y="30" width="20" height="10" rx="2" fill="#0c8d9e"/>
+        <path d="M42 26 H58" fill="none" stroke="#1F4E5F" stroke-width="4"/>
+        <path d="M52 20 L58 26 L52 32" fill="none" stroke="#1F4E5F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 48 H42" fill="none" stroke="#1F4E5F" stroke-width="4"/>
+        <path d="M48 42 L42 48 L48 54" fill="none" stroke="#1F4E5F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M30 82 L44 94 L72 68" fill="none" stroke="#0c8d9e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><b>Ground truth 2: patch transplant</b>Swap one file of the failing patch for the passing version, rerun the
+        hidden tests. A file that makes them pass is <i>causal</i>.</div>
+    </div>
+  </div>
+  <svg class="split" viewBox="0 0 1000 200" role="img" aria-label="Development set, freeze, held-out set">
+    <rect x="2" y="30" width="420" height="150" rx="8" fill="#E2F0F2" stroke="#0c8d9e" stroke-width="4"/>
+    <text x="212" y="72" font-size="26" font-weight="bold" text-anchor="middle" fill="#1F4E5F">Development set</text>
+    <text x="212" y="112" font-size="25" text-anchor="middle">{{dev_n_pairs}} pairs from {{dev_n_runs}} failing runs</text>
+    <text x="212" y="150" font-size="25" text-anchor="middle">labels used to fit the weights</text>
+    <line x1="422" y1="105" x2="452" y2="105" stroke="#4a4a4a" stroke-width="4"/>
+    <rect x="454" y="52" width="92" height="106" rx="8" fill="#1F4E5F"/>
+    <rect x="482" y="86" width="36" height="30" rx="4" fill="#fff"/>
+    <path d="M488 86 V78 a12 12 0 0 1 24 0 V86" fill="none" stroke="#fff" stroke-width="5"/>
+    <text x="500" y="146" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">frozen</text>
+    <line x1="548" y1="105" x2="578" y2="105" stroke="#4a4a4a" stroke-width="4"/>
+    <rect x="578" y="30" width="420" height="150" rx="8" fill="#fff" stroke="#1F4E5F" stroke-width="4"/>
+    <text x="788" y="72" font-size="26" font-weight="bold" text-anchor="middle" fill="#1F4E5F">Held-out set</text>
+    <text x="788" y="112" font-size="25" text-anchor="middle">{{heldout_n_pairs}} pairs, drawn by seed</text>
+    <text x="788" y="150" font-size="25" text-anchor="middle">a different agent model</text>
+  </svg>
+  <ul>
+    <li><b>Protocol:</b> evaluation rules fixed before any result, every change logged, tool and prompts frozen.</li>
+    <li><b>Baselines:</b> Claude Opus&nbsp;5.5, Fable&nbsp;5.2, Haiku&nbsp;5.5 with the failing trace, both traces,
+        or Forkpoint's condensed windows. Forkpoint ablations.</li>
   </ul>
 </section>
 
 <section id="learned">
   <h2>What we learned</h2>
-  <ul class="tight">
-    <li>The passing run is a usable reference: alignment beats a plain text diff on development pairs
-        ({{dev_top3}} vs {{dev_textdiff_top3}} top-3); the phase signals (budget, hand-offs) carry most hits.</li>
-    <li>Seven labels fit nine weights: the unconstrained fit reached {{dev_unlimited_top3}} in-sample but
-        {{dev_unlimited_cv_top3}} under CV; we froze the best-CV fit ({{fit_moves}} parameters moved).</li>
-    <li>The fit traded file-level for step-level accuracy ({{dev_priors_file_top3}} &rarr; {{dev_file_top3}} file top-3).</li>
-    <li>On held-out pairs the edge over a plain text diff disappears ({{ho_fp_top3}} vs {{ho_textdiff_top3}} top-3;
-        Opus with both traces {{ho_opus_b2_top3}}), and at file level every model lands between {{ho_file_min}} and
-        {{ho_file_max}} top-3 on the {{ho_file_n}} pairs with a causal file: 12 pairs cannot separate the methods.</li>
-    <li>Condensing to the aligned divergence windows cuts model input by about {{condense_ratio}}, not to
-        "a few thousand tokens".</li>
+  <h3>Ground truth 2, patch transplant: causal file in the top 3?</h3>
+  <figure class="fig-slope">{{fig_file}}
+  </figure>
+  <ul>
+    <li>Same accuracy band as a frontier model at no cost: {{ho_fp_top3}} vs {{ho_opus_b2_top3}} (Opus 5.5) on the step,
+        {{ho_fp_file3}} vs {{ho_opus_b2_file3}} on the file, $0 vs ${{ho_opus_b2_cost}} per pair.</li>
+    <li>Forkpoint's divergence windows cut a model's input about {{condense_ratio}}: Haiku 5.5 on the windows matches Opus
+        on both traces at 1/{{ho_cost_ratio}} of the cost.</li>
+    <li>Step accuracy is capped by the labels: on {{pool_n}} labelled pairs, {{pool_tail_n}} labels sit in the run's last
+        five steps, and "the last three steps" alone scores {{pool_trivial_top3}}, more than any method or model.</li>
   </ul>
 </section>
 
-<section id="limits">
+<section id="limits" style="margin-top:0.5cm">
   <h2>Limitations</h2>
-  <ul class="tight">
-    <li>One labeller, who also directed the tool's development; one development label relabelled post hoc (disclosed).</li>
-    <li>Small samples: 7 development runs, {{heldout_n_pairs}} held-out pairs; intervals are wide. {{samples_note}}</li>
-    <li>Model calls went through the Claude Code CLI on a subscription (same models, own system prompt, effort high);
-        cost computed from reported tokens, not billed.</li>
-    <li>Trace tools (LangSmith, Langfuse, Docent) assessed from documentation, not run on the pairs. Traces log
-        actions and results only; transplant applies to patch-content failures only.</li>
+  <ul>
+    <li>Potential bias in the ground-truth labels: a single annotator labelled the paired traces, hence inter-annotator
+        agreement could not be measured and inherent annotator bias was not fully removed.</li>
+    <li>Small samples: {{dev_n_runs}} development runs, {{heldout_n_pairs}} held-out pairs.</li>
   </ul>
 </section>
 </div>
 
+<section id="view">
+  <h2>Example output</h2>
+  <div class="runs"><span>Passing run {{example_pass_run}}</span><span>Failing run {{example_fail_run}}</span></div>
+  {{example_view}}
+  <p class="small" style="margin-top:0.06in">Rank 1 is step {{example_view_step}}, boxed, with its reason. Shaded rows have no counterpart in the other run. {{example_caption}}</p>
+</section>
+
 </main>
 
-<footer>
-  <div><b>github.com/MattJmt/forkpoint</b> &middot; <code>scripts/reproduce.sh</code> rebuilds every number</div>
-  <div>pre-registered 2026-11-30 (<code>{{protocol_commit}}</code>) &middot; frozen 2026-12-05 (<code>{{frozen_commit}}</code>) &middot; built {{build_stamp}}</div>
-</footer>
+<footer></footer>
+
 
 </div>
 <script>

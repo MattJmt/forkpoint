@@ -1,0 +1,175 @@
+suite,variant,pair,label,cause,top3,hit
+a3,frozen,a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,frozen,a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,frozen,a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,100;21;114,1
+a3,frozen,a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,83;96;26,0
+a3,frozen,a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,frozen,a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,frozen,a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,frozen,a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;48;89,1
+a3,frozen,a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;89;12,1
+a3,frozen,a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;76;12,0
+a3,frozen,a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;44;89,1
+a3,frozen,a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,65;110;19,1
+a3,frozen,a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,82;110;23,1
+a3,frozen,a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,104;130;41,0
+a3,frozen,a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,114;130;23,0
+a3,frozen,a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,136;144;8,0
+a3,frozen,a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,92;144;47,0
+a3,no suppression (rule change only),a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,no suppression (rule change only),a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,no suppression (rule change only),a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,100;21;114,1
+a3,no suppression (rule change only),a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,83;96;26,0
+a3,no suppression (rule change only),a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,no suppression (rule change only),a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,no suppression (rule change only),a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,no suppression (rule change only),a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;48;89,1
+a3,no suppression (rule change only),a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;89;12,1
+a3,no suppression (rule change only),a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;76;89,1
+a3,no suppression (rule change only),a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;44;89,1
+a3,no suppression (rule change only),a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,65;110;19,1
+a3,no suppression (rule change only),a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,82;110;23,1
+a3,no suppression (rule change only),a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,104;130;41,0
+a3,no suppression (rule change only),a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,114;130;23,0
+a3,no suppression (rule change only),a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,136;144;8,0
+a3,no suppression (rule change only),a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,92;144;47,0
+a3,budget 5.0,a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,budget 5.0,a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,budget 5.0,a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,114;100;21,1
+a3,budget 5.0,a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,83;96;26,0
+a3,budget 5.0,a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,budget 5.0,a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,budget 5.0,a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,budget 5.0,a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;48,1
+a3,budget 5.0,a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;12,1
+a3,budget 5.0,a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;76;12,0
+a3,budget 5.0,a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;44,1
+a3,budget 5.0,a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,142;65;110,1
+a3,budget 5.0,a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,82;110;23,1
+a3,budget 5.0,a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,164;104;130,0
+a3,budget 5.0,a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,164;114;130,0
+a3,budget 5.0,a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,194;136;144,0
+a3,budget 5.0,a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,194;92;144,0
+a3,budget 5.0 + no suppression,a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,budget 5.0 + no suppression,a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,budget 5.0 + no suppression,a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,114;100;21,1
+a3,budget 5.0 + no suppression,a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,114;83;96,1
+a3,budget 5.0 + no suppression,a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,budget 5.0 + no suppression,a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,budget 5.0 + no suppression,a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,budget 5.0 + no suppression,a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;48,1
+a3,budget 5.0 + no suppression,a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;12,1
+a3,budget 5.0 + no suppression,a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;76,1
+a3,budget 5.0 + no suppression,a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,89;55;44,1
+a3,budget 5.0 + no suppression,a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,142;65;110,1
+a3,budget 5.0 + no suppression,a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,142;82;110,1
+a3,budget 5.0 + no suppression,a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,164;104;130,0
+a3,budget 5.0 + no suppression,a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,164;114;130,0
+a3,budget 5.0 + no suppression,a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,194;136;144,0
+a3,budget 5.0 + no suppression,a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,194;92;144,0
+a3,rule-sum (pre-registered ablation),a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,rule-sum (pre-registered ablation),a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,rule-sum (pre-registered ablation),a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,100;21;114,1
+a3,rule-sum (pre-registered ablation),a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,83;96;26,0
+a3,rule-sum (pre-registered ablation),a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,rule-sum (pre-registered ablation),a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,rule-sum (pre-registered ablation),a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,rule-sum (pre-registered ablation),a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;48;89,1
+a3,rule-sum (pre-registered ablation),a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;89;12,1
+a3,rule-sum (pre-registered ablation),a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;76;12,0
+a3,rule-sum (pre-registered ablation),a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;44;89,1
+a3,rule-sum (pre-registered ablation),a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,65;110;19,1
+a3,rule-sum (pre-registered ablation),a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,82;76;110,1
+a3,rule-sum (pre-registered ablation),a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,104;130;41,0
+a3,rule-sum (pre-registered ablation),a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,114;111;130,0
+a3,rule-sum (pre-registered ablation),a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,136;194;144,0
+a3,rule-sum (pre-registered ablation),a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,92;194;123,0
+a3,rule-sum + no suppression,a3-t1-run1_v1-vs-run2_v2,69,incomplete fix,77;47;33,0
+a3,rule-sum + no suppression,a3-t1-run3_v2_expert_retry-vs-run2_v2,69,incomplete fix,67;82;63,1
+a3,rule-sum + no suppression,a3-t1-run1_v1-vs-run5_v3b_compacted_handoff,114,budget exhausted,100;21;114,1
+a3,rule-sum + no suppression,a3-t1-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,114,budget exhausted,83;96;26,0
+a3,rule-sum + no suppression,a3-t2-run2_v2-vs-run1_v1,43,environment error,42;19;54,1
+a3,rule-sum + no suppression,a3-t2-run3_v2_expert_retry-vs-run1_v1,43,environment error,41;19;71,1
+a3,rule-sum + no suppression,a3-t2-run5_v3b_compacted_handoff-vs-run1_v1,43,environment error,48;19;27,0
+a3,rule-sum + no suppression,a3-t3-run1_v1-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;48;89,1
+a3,rule-sum + no suppression,a3-t3-run2_v2-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;89;12,1
+a3,rule-sum + no suppression,a3-t3-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;76;89,1
+a3,rule-sum + no suppression,a3-t3-run5_v3b_compacted_handoff-vs-run4_v3a_fresh_handoff_stopped,89,budget exhausted,55;44;89,1
+a3,rule-sum + no suppression,a3-t4-run2_v2-vs-run1_v1,109,incomplete fix,65;110;19,1
+a3,rule-sum + no suppression,a3-t4-run3_v2_expert_retry-vs-run1_v1,109,incomplete fix,82;76;110,1
+a3,rule-sum + no suppression,a3-t4-run2_v2-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,104;130;41,0
+a3,rule-sum + no suppression,a3-t4-run3_v2_expert_retry-vs-run4_v3a_fresh_handoff_stopped,66,wrong localization,114;111;130,0
+a3,rule-sum + no suppression,a3-t4-run2_v2-vs-run5_v3b_compacted_handoff,88,environment error,136;194;144,0
+a3,rule-sum + no suppression,a3-t4-run3_v2_expert_retry-vs-run5_v3b_compacted_handoff,88,environment error,92;194;123,0
+a4,frozen,a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,46;54;60,0
+a4,frozen,a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,24;7;44,1
+a4,frozen,a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,frozen,a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,46;12;70,1
+a4,frozen,a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,35;45;29,0
+a4,frozen,a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,frozen,a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,26;40,0
+a4,frozen,a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,21;17;24,0
+a4,frozen,a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,22;34;38,0
+a4,frozen,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,43;46;18,0
+a4,frozen,a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,23;28;42,0
+a4,frozen,a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0
+a4,no suppression (rule change only),a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,46;54;60,0
+a4,no suppression (rule change only),a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,24;73;7,0
+a4,no suppression (rule change only),a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,no suppression (rule change only),a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,46;12;70,1
+a4,no suppression (rule change only),a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,35;45;29,0
+a4,no suppression (rule change only),a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,no suppression (rule change only),a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,70;26;40,1
+a4,no suppression (rule change only),a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,21;30;17,0
+a4,no suppression (rule change only),a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,22;48;34,1
+a4,no suppression (rule change only),a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,43;46;18,0
+a4,no suppression (rule change only),a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,23;73;28,1
+a4,no suppression (rule change only),a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0
+a4,budget 5.0,a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,73;46;54,1
+a4,budget 5.0,a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,24;7;44,1
+a4,budget 5.0,a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,budget 5.0,a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,70;46;12,1
+a4,budget 5.0,a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,35;45;29,0
+a4,budget 5.0,a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,budget 5.0,a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,26;40,0
+a4,budget 5.0,a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,21;17;24,0
+a4,budget 5.0,a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,22;34;38,0
+a4,budget 5.0,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,43;46;18,0
+a4,budget 5.0,a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,23;28;42,0
+a4,budget 5.0,a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0
+a4,budget 5.0 + no suppression,a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,73;46;54,1
+a4,budget 5.0 + no suppression,a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,73;24;7,0
+a4,budget 5.0 + no suppression,a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,budget 5.0 + no suppression,a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,70;46;12,1
+a4,budget 5.0 + no suppression,a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,75;35;45,0
+a4,budget 5.0 + no suppression,a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,budget 5.0 + no suppression,a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,70;26;40,1
+a4,budget 5.0 + no suppression,a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,30;21;17,0
+a4,budget 5.0 + no suppression,a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,48;22;34,1
+a4,budget 5.0 + no suppression,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,48;43;18,0
+a4,budget 5.0 + no suppression,a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,73;23;28,1
+a4,budget 5.0 + no suppression,a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0
+a4,rule-sum (pre-registered ablation),a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,73;46;54,1
+a4,rule-sum (pre-registered ablation),a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,24;7;44,1
+a4,rule-sum (pre-registered ablation),a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,rule-sum (pre-registered ablation),a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,46;12;70,1
+a4,rule-sum (pre-registered ablation),a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,45;35;29,0
+a4,rule-sum (pre-registered ablation),a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,rule-sum (pre-registered ablation),a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,26;40,0
+a4,rule-sum (pre-registered ablation),a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,21;17;24,0
+a4,rule-sum (pre-registered ablation),a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,22;34;38,0
+a4,rule-sum (pre-registered ablation),a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,43;46;18,0
+a4,rule-sum (pre-registered ablation),a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,23;28;42,0
+a4,rule-sum (pre-registered ablation),a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0
+a4,rule-sum + no suppression,a4-t3-t1_think80_ref-vs-s1_nothink,73,budget exhausted,73;46;54,1
+a4,rule-sum + no suppression,a4-t4-r1_thinkretry-vs-s2_nothink16,43,wrong fix,24;73;7,0
+a4,rule-sum + no suppression,a4-t6-s2_nothink16-vs-r1_thinkretry,38,incomplete fix,48;23;39,1
+a4,rule-sum + no suppression,a4-t7-w2_deep100-vs-s2_nothink16,70,budget exhausted,46;12;70,1
+a4,rule-sum + no suppression,a4-t9-r2_lb8-vs-w2_deep100,60,incomplete fix,45;35;29,0
+a4,rule-sum + no suppression,a4-t10-w2_deep100-vs-b2_sprint,15,wrong localization,15,1
+a4,rule-sum + no suppression,a4-t11-s1_nothink-vs-b1_fast,70,budget exhausted,70;26;40,1
+a4,rule-sum + no suppression,a4-t14-t2_nothink80_d29-vs-b2_sprint,4,wrong localization,21;30;17,0
+a4,rule-sum + no suppression,a4-t17-s4_nothink32-vs-s2_nothink16,48,budget exhausted,22;48;34,1
+a4,rule-sum + no suppression,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,1,budget exhausted,43;48;18,0
+a4,rule-sum + no suppression,a4-t20-s3_nothink24_rep-vs-s1_nothink,73,budget exhausted,23;73;28,1
+a4,rule-sum + no suppression,a4-t21-b1_fast-vs-w2_deep100,83,incomplete fix,56;27;42,0

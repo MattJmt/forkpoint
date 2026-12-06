@@ -1,2 +1,2 @@
 condition,n,n_capped,median_s,median_censored,median_minutes,min_s,max_s,correct_hits,correct_n,correct_rate,correct_lo,correct_hi
-manual,12,1,106.8,0,1.78,37.3,911.3,12,12,1.0,0.7575,1.0
+manual,24,1,86.4,0,1.44,36.0,911.3,24,24,1.0,0.862,1.0

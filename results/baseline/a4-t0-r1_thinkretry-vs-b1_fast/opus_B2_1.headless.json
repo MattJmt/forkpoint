@@ -1,0 +1,328 @@
+{
+ "pair": "a4-t0-r1_thinkretry-vs-b1_fast",
+ "suite": "a4",
+ "task": 0,
+ "pass_run": "r1_thinkretry",
+ "fail_run": "b1_fast",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "model_used": "claude-opus-5-5",
+ "condition": "B2",
+ "sample": 1,
+ "mode": "headless",
+ "transport": "headless",
+ "effort": "high (--effort)",
+ "max_tokens": null,
+ "timestamp": "2026-12-06T02:39:59-05:00",
+ "repo_rev": "d4f46ab",
+ "prompt_sha": "c2bc8bd072693d97",
+ "n_fail": 97,
+ "n_pass": 80,
+ "wall_s": 22.1,
+ "error": "",
+ "input_tokens": 6,
+ "output_tokens": 1424,
+ "cache_creation_tokens": 189419,
+ "cache_read_tokens": 188371,
+ "cost_usd": 1.539664,
+ "cost_cli_usd": 1.6750437,
+ "stop_reason": "tool_use",
+ "parsed_ok": true,
+ "parse_problem": "",
+ "answer": {
+  "candidates": [
+   {
+    "step": 58,
+    "cause": "wrong fix",
+    "reason": "At this step the run changed `methods` in `setDefaults` to the type `map[string]map[string]any` and passed it to `viper.SetDefault`. The likely reason the defaults then vanish is that viper does not look inside nested maps of that type, so per-method values such as cleanup and the Kubernetes defaults are never found during unmarshal. Later tests showed nil cleanup schedules, and this type is still in the final patch."
+   },
+   {
+    "step": 88,
+    "cause": "wrong fix",
+    "reason": "Faced with the missing cleanup defaults, the run made `setDefaults` apply a cleanup schedule and the method-specific defaults to every method, enabled or not. That breaks the rule that a disabled Kubernetes method stays empty with no schedule, and it leaves the real type problem in place."
+   },
+   {
+    "step": 97,
+    "cause": "budget exhausted",
+    "reason": "The run hit its time limit while TestLoad was still failing (the strip-session case, and the advanced ENV case at its last full run). It never found that the map type was the cause and never reached a passing state."
+   }
+  ]
+ },
+ "raw": {
+  "duration_api_ms": 22477,
+  "stop_reason": "tool_use",
+  "session_id": "ddb0710b-3174-41e0-b0b2-fbfc388a9847",
+  "total_cost_usd": 1.6750437,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 189419,
+   "cache_read_input_tokens": 188371,
+   "output_tokens": 1424,
+   "output_tokens_details": {
+    "thinking_tokens": 630
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 189419,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 416,
+     "cache_read_input_tokens": 188371,
+     "cache_creation_input_tokens": 1048,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1048
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 186907,
+    "outputTokens": 24,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0935135,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 6,
+    "outputTokens": 1424,
+    "cacheReadInputTokens": 188371,
+    "cacheCreationInputTokens": 189419,
+    "webSearchRequests": 0,
+    "costUSD": 1.5815302,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 630,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 189419,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"candidates\":[{\"step\":58,\"cause\":\"wrong fix\",\"reason\":\"At this step the run changed `methods` in `setDefaults` to the type `map[string]map[string]any` and passed it to `viper.SetDefault`. The likely reason the defaults then vanish is that viper does not look inside nested maps of that type, so per-method values such as cleanup and the Kubernetes defaults are never found during unmarshal. Later tests showed nil cleanup schedules, and this type is still in the final patch.\"},{\"step\":88,\"cause\":\"wrong fix\",\"reason\":\"Faced with the missing cleanup defaults, the run made `setDefaults` apply a cleanup schedule and the method-specific defaults to every method, enabled or not. That breaks the rule that a disabled Kubernetes method stays empty with no schedule, and it leaves the real type problem in place.\"},{\"step\":97,\"cause\":\"budget exhausted\",\"reason\":\"The run hit its time limit while TestLoad was still failing (the strip-session case, and the advanced ENV case at its last full run). It never found that the map type was the cause and never reached a passing state.\"}]}",
+  "structured_output": {
+   "candidates": [
+    {
+     "step": 58,
+     "cause": "wrong fix",
+     "reason": "At this step the run changed `methods` in `setDefaults` to the type `map[string]map[string]any` and passed it to `viper.SetDefault`. The likely reason the defaults then vanish is that viper does not look inside nested maps of that type, so per-method values such as cleanup and the Kubernetes defaults are never found during unmarshal. Later tests showed nil cleanup schedules, and this type is still in the final patch."
+    },
+    {
+     "step": 88,
+     "cause": "wrong fix",
+     "reason": "Faced with the missing cleanup defaults, the run made `setDefaults` apply a cleanup schedule and the method-specific defaults to every method, enabled or not. That breaks the rule that a disabled Kubernetes method stays empty with no schedule, and it leaves the real type problem in place."
+    },
+    {
+     "step": 97,
+     "cause": "budget exhausted",
+     "reason": "The run hit its time limit while TestLoad was still failing (the strip-session case, and the advanced ENV case at its last full run). It never found that the map type was the cause and never reached a passing state."
+    }
+   ]
+  },
+  "ttft_ms": 13412,
+  "type": "result",
+  "duration_ms": 21537,
+  "uuid": "47b1b85c-6a3d-42f9-81aa-13eceed6b544",
+  "ttft_stream_ms": 7582,
+  "time_to_request_ms": 101,
+  "time_to_request_phases_ms": {
+   "other": 4,
+   "system_prompt": 33,
+   "resume_other": 1,
+   "process_user_input": 3,
+   "input_attachments": 13,
+   "input_hooks": 2,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 3,
+   "init_frame_send": 2,
+   "engine_pickup": 1,
+   "loop_entry": 21,
+   "message_prep": 1,
+   "model_config_wait": 1,
+   "autocompact": 4,
+   "request_announcements": 4,
+   "query_setup": 1,
+   "model_gates": 0,
+   "tool_schema_build": 2,
+   "message_normalization": 1,
+   "client_creation": 1,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 51,
+  "time_to_request_cpu_ms": 169,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+   "slowest_producer": "session_settings",
+   "slowest_producer_ms": 10,
+   "cpu_ms": 25,
+   "major_faults": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 9,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 1,
+   "new_schemas": 1
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 1,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 7582,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-08T02:09:05.296Z"
+ },
+ "stderr": "",
+ "models_in_usage": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "side_calls": {
+  "claude-haiku-5-5": {
+   "inputTokens": 186907,
+   "outputTokens": 24,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0935135,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "model_usage": {
+  "inputTokens": 6,
+  "outputTokens": 1424,
+  "cacheReadInputTokens": 188371,
+  "cacheCreationInputTokens": 189419,
+  "webSearchRequests": 0,
+  "costUSD": 1.5815302,
+  "contextWindow": 1000000,
+  "maxOutputTokens": 128000,
+  "thinkingTokens": 630,
+  "cacheCreationEphemeral5mInputTokens": 0,
+  "cacheCreationEphemeral1hInputTokens": 189419,
+  "canonicalModel": "claude-opus-5-5",
+  "provider": "firstParty",
+  "costBasis": "list"
+ },
+ "duration_api_ms": 22477,
+ "num_turns": 3,
+ "rate_limited": false,
+ "cli_version": "2.1.337 (Claude Code)",
+ "system_prompt": "replaced: --system-prompt (Claude Code's default not sent)",
+ "retries": [],
+ "wall_total_s": 22.1,
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "claude-opus-5-5",
+  "--tools",
+  "",
+  "--no-session-persistence",
+  "--output-format",
+  "json",
+  "--json-schema",
+  "{\"type\": \"object\", \"properties\": {\"candidates\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"step\": {\"type\": \"integer\"}, \"cause\": {\"type\": \"string\", \"enum\": [\"wrong localization\", \"incomplete fix\", \"wrong fix\", \"tests misread or not run\", \"budget exhausted\", \"environment error\", \"hand-off failure\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"step\", \"cause\", \"reason\"], \"additionalProperties\": false}}}, \"required\": [\"candidates\"], \"additionalProperties\": false}",
+  "--system-prompt",
+  "<prompts/system.txt>",
+  "--effort",
+  "high"
+ ],
+ "model_ok": true
+}

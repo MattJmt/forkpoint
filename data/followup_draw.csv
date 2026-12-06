@@ -1,0 +1,22 @@
+task,role,pair,fail_run,pass_run,seed,drawn_at,excluded
+0,followup-random,a4-t0-r1_thinkretry-vs-b1_fast,b1_fast,r1_thinkretry,26802,2026-12-06T02:15:40-05:00,
+1,followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,s2_nothink16,s3_nothink24_rep,26802,2026-12-06T02:15:40-05:00,
+2,followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,t1_think80_ref,r2_lb8,26802,2026-12-06T02:15:40-05:00,
+12,followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,b2_sprint,r1_thinkretry,26802,2026-12-06T02:15:40-05:00,
+16,followup-random,a4-t16-w2_deep100-vs-e1_earlystop,e1_earlystop,w2_deep100,26802,2026-12-06T02:15:40-05:00,failing trace has no tool calls
+19,followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,t2_nothink80_d29,r1_thinkretry,26802,2026-12-06T02:15:40-05:00,
+22,followup-random,a4-t22-b2_sprint-vs-b1_fast,b1_fast,b2_sprint,26802,2026-12-06T02:15:40-05:00,
+24,followup-random,a4-t24-s3_nothink24_rep-vs-e1_earlystop,e1_earlystop,s3_nothink24_rep,26802,2026-12-06T02:15:40-05:00,failing trace has no tool calls
+1,followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,t1_think80_ref,s3_nothink24_rep,26802,2026-12-06T02:15:40-05:00,
+2,followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,s4_nothink32,s2_nothink16,26802,2026-12-06T02:15:40-05:00,
+6,followup-content,a4-t6-w2_deep100-vs-t2_nothink80_d29,t2_nothink80_d29,w2_deep100,26802,2026-12-06T02:15:40-05:00,
+7,followup-content,a4-t7-t2_nothink80_d29-vs-s4_nothink32,s4_nothink32,t2_nothink80_d29,26802,2026-12-06T02:15:40-05:00,
+9,followup-content,a4-t9-r2_lb8-vs-s1_nothink,s1_nothink,r2_lb8,26802,2026-12-06T02:15:40-05:00,
+9,followup-content,a4-t9-r2_lb8-vs-s2_nothink16,s2_nothink16,r2_lb8,26802,2026-12-06T02:15:40-05:00,
+9,followup-content,a4-t9-b2_sprint-vs-s3_nothink24_rep,s3_nothink24_rep,b2_sprint,26802,2026-12-06T02:15:40-05:00,
+9,followup-content,a4-t9-b2_sprint-vs-s4_nothink32,s4_nothink32,b2_sprint,26802,2026-12-06T02:15:40-05:00,
+9,followup-content,a4-t9-b2_sprint-vs-t2_nothink80_d29,t2_nothink80_d29,b2_sprint,26802,2026-12-06T02:15:40-05:00,
+14,followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,r1_thinkretry,t1_think80_ref,26802,2026-12-06T02:15:40-05:00,
+19,followup-content,a4-t19-t1_think80_ref-vs-b1_fast,b1_fast,t1_think80_ref,26802,2026-12-06T02:15:40-05:00,
+19,followup-content,a4-t19-s1_nothink-vs-w2_deep100,w2_deep100,s1_nothink,26802,2026-12-06T02:15:40-05:00,
+21,followup-content,a4-t21-b1_fast-vs-t1_think80_ref,t1_think80_ref,b1_fast,26802,2026-12-06T02:15:40-05:00,

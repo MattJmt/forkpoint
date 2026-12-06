@@ -1,7 +1,7 @@
 {
  "suite": "a4",
- "run_at": "2026-12-06T00:56:53-05:00",
- "repo_rev": "13ce65c+dirty",
+ "run_at": "2026-12-06T03:36:07-05:00",
+ "repo_rev": "d4f46ab",
  "config_note": "fitted configuration from /home/mj-seas/forkpoint/results/fit/config.json",
  "config": {
   "k": 5,

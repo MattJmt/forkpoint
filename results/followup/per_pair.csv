@@ -1,0 +1,61 @@
+role,pair,method,label,cause,top3,top1_hit,top3_hit
+followup-random,a4-t0-r1_thinkretry-vs-b1_fast,v1 frozen,76,wrong localization,22;39;29,0,0
+followup-random,a4-t0-r1_thinkretry-vs-b1_fast,v2 (sum + no suppression),76,wrong localization,22;39;97,0,0
+followup-random,a4-t0-r1_thinkretry-vs-b1_fast,v2a (no suppression only),76,wrong localization,22;39;97,0,0
+followup-random,a4-t0-r1_thinkretry-vs-b1_fast,plain text diff,76,wrong localization,16;1;22,0,0
+followup-random,a4-t0-r1_thinkretry-vs-b1_fast,Opus 5.5 B2,76,wrong localization,58;88;97,0,0
+followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,v1 frozen,70,budget exhausted,50;47;18,0,0
+followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,v2 (sum + no suppression),70,budget exhausted,50;47;18,0,0
+followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,v2a (no suppression only),70,budget exhausted,50;47;18,0,0
+followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,plain text diff,70,budget exhausted,35;8;38,0,0
+followup-random,a4-t1-s3_nothink24_rep-vs-s2_nothink16,Opus 5.5 B2,70,budget exhausted,67;48;70,0,1
+followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,v1 frozen,61,budget exhausted,29;61;19,0,1
+followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,v2 (sum + no suppression),61,budget exhausted,29;61;19,0,1
+followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,v2a (no suppression only),61,budget exhausted,29;61;19,0,1
+followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,plain text diff,61,budget exhausted,10;61;19,0,1
+followup-random,a4-t2-r2_lb8-vs-t1_think80_ref,Opus 5.5 B2,61,budget exhausted,22;33;50,0,0
+followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,v1 frozen,2,wrong localization,10;17,0,0
+followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,v2 (sum + no suppression),2,wrong localization,10;17,0,0
+followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,v2a (no suppression only),2,wrong localization,10;17,0,0
+followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,plain text diff,2,wrong localization,1;17;10,1,1
+followup-random,a4-t12-r1_thinkretry-vs-b2_sprint,Opus 5.5 B2,2,wrong localization,17;16;5,0,0
+followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,v1 frozen,26,wrong localization,81;37;110,0,0
+followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,v2 (sum + no suppression),26,wrong localization,81;37;110,0,0
+followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,v2a (no suppression only),26,wrong localization,81;37;110,0,0
+followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,plain text diff,26,wrong localization,81;1;110,0,0
+followup-random,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,Opus 5.5 B2,26,wrong localization,45;69;80,0,0
+followup-random,a4-t22-b2_sprint-vs-b1_fast,v1 frozen,83,budget exhausted,20;83;36,0,1
+followup-random,a4-t22-b2_sprint-vs-b1_fast,v2 (sum + no suppression),83,budget exhausted,63;20;83,0,1
+followup-random,a4-t22-b2_sprint-vs-b1_fast,v2a (no suppression only),83,budget exhausted,20;83;36,0,1
+followup-random,a4-t22-b2_sprint-vs-b1_fast,plain text diff,83,budget exhausted,8;83;36,0,1
+followup-random,a4-t22-b2_sprint-vs-b1_fast,Opus 5.5 B2,83,budget exhausted,36;80;40,0,0
+followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,v1 frozen,110,incomplete fix,39;32;23,0,0
+followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,v2 (sum + no suppression),110,incomplete fix,39;32;23,0,0
+followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,v2a (no suppression only),110,incomplete fix,39;32;23,0,0
+followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,plain text diff,110,incomplete fix,47;8;23,0,0
+followup-content,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,Opus 5.5 B2,110,incomplete fix,62;60;23,0,0
+followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,v1 frozen,72,incomplete fix,12;31;35,0,0
+followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,v2 (sum + no suppression),72,incomplete fix,12;31;35,0,0
+followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,v2a (no suppression only),72,incomplete fix,12;31;35,0,0
+followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,plain text diff,72,incomplete fix,6;31;35,0,0
+followup-content,a4-t2-s2_nothink16-vs-s4_nothink32,Opus 5.5 B2,72,incomplete fix,31;72;84,0,1
+followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,v1 frozen,77,incomplete fix,79;22;29,1,1
+followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,v2 (sum + no suppression),77,incomplete fix,79;22;29,1,1
+followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,v2a (no suppression only),77,incomplete fix,79;22;29,1,1
+followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,plain text diff,77,incomplete fix,79;3;29,1,1
+followup-content,a4-t14-t1_think80_ref-vs-r1_thinkretry,Opus 5.5 B2,77,incomplete fix,84;33;79,0,1
+followup-content,a4-t19-t1_think80_ref-vs-b1_fast,v1 frozen,67,incomplete fix,33;36,0,0
+followup-content,a4-t19-t1_think80_ref-vs-b1_fast,v2 (sum + no suppression),67,incomplete fix,33;36,0,0
+followup-content,a4-t19-t1_think80_ref-vs-b1_fast,v2a (no suppression only),67,incomplete fix,33;36,0,0
+followup-content,a4-t19-t1_think80_ref-vs-b1_fast,plain text diff,67,incomplete fix,7;33;36,0,0
+followup-content,a4-t19-t1_think80_ref-vs-b1_fast,Opus 5.5 B2,67,incomplete fix,59;54;68,0,1
+followup-content,a4-t19-s1_nothink-vs-w2_deep100,v1 frozen,74,wrong fix,68;43;57,0,0
+followup-content,a4-t19-s1_nothink-vs-w2_deep100,v2 (sum + no suppression),74,wrong fix,68;43;57,0,0
+followup-content,a4-t19-s1_nothink-vs-w2_deep100,v2a (no suppression only),74,wrong fix,68;43;57,0,0
+followup-content,a4-t19-s1_nothink-vs-w2_deep100,plain text diff,74,wrong fix,7;43;29,0,0
+followup-content,a4-t19-s1_nothink-vs-w2_deep100,Opus 5.5 B2,74,wrong fix,56;50;77,0,0
+followup-content,a4-t21-b1_fast-vs-t1_think80_ref,v1 frozen,73,incomplete fix,63;28;51,0,0
+followup-content,a4-t21-b1_fast-vs-t1_think80_ref,v2 (sum + no suppression),73,incomplete fix,63;28;51,0,0
+followup-content,a4-t21-b1_fast-vs-t1_think80_ref,v2a (no suppression only),73,incomplete fix,63;28;51,0,0
+followup-content,a4-t21-b1_fast-vs-t1_think80_ref,plain text diff,73,incomplete fix,7;28;51,0,0
+followup-content,a4-t21-b1_fast-vs-t1_think80_ref,Opus 5.5 B2,73,incomplete fix,57;32;58,0,0
