@@ -1,0 +1,4 @@
+# Recorded data and generated outputs: keep them out of GitHub's language statistics.
+data/** linguist-vendored
+results/** linguist-generated
+poster/** linguist-generated

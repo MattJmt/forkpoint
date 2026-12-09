@@ -79,11 +79,15 @@ rather than downloading a zip: `diff` checks for the `frozen` git tag before it 
 Other things to try:
 
 ```bash
-python3 -m forkpoint pairs --suite a4 --list                 # every held-out pair
-python3 -m forkpoint show a4-t4-s2_nothink16 --step 24       # one step in full
-python3 -m forkpoint diff a4-t4-r1_thinkretry-vs-s2_nothink16 --method textdiff       # the line-diff ablation
-python3 -m forkpoint diff a4-t4-r1_thinkretry-vs-s2_nothink16 --without file_state   # one signal group off
-python3 -m unittest discover tests                           # the test suite
+# every held-out pair
+python3 -m forkpoint pairs --suite a4 --list
+# one step of the failing run in full
+python3 -m forkpoint show a4-t4-s2_nothink16 --step 24
+# the line-diff ablation, and one signal group switched off
+python3 -m forkpoint diff a4-t4-r1_thinkretry-vs-s2_nothink16 --method textdiff
+python3 -m forkpoint diff a4-t4-r1_thinkretry-vs-s2_nothink16 --without file_state
+# the test suite
+python3 -m unittest discover tests
 ```
 
 ## Reproduce the results
@@ -91,7 +95,8 @@ python3 -m unittest discover tests                           # the test suite
 Every table and figure can be rebuilt from the recorded data in `data/` and `results/`:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt   # matplotlib, pillow, anthropic
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/requirements.txt    # matplotlib, pillow, anthropic
 bash scripts/reproduce.sh
 ```
 
@@ -133,10 +138,17 @@ for example a wrapper around the official SWE-bench Pro evaluation.
 Forkpoint reads runs from `data/runs/<suite>/<run>/`. To add your own, make one folder per run:
 
 ```
-data/runs/mine/good/run.json             {"suite": "mine", "run": "good", "tasks": {"1": {"instance": "my-task", "outcome": "PASS"}}}
-data/runs/mine/good/trace_1.jsonl.gz     the trace of task 1, gzipped JSON lines
-data/runs/mine/good/patch_1.diff         the final patch (optional, used by the file-state signals)
-data/runs/mine/bad/...                   the same for a run with "outcome": "FAIL"
+data/runs/mine/good/run.json            the run's outcome on each task (below)
+data/runs/mine/good/trace_1.jsonl.gz    the trace of task 1, gzipped JSON lines
+data/runs/mine/good/patch_1.diff        the final patch (optional, for the file-state signals)
+data/runs/mine/bad/...                  the same for a run that failed
+```
+
+`run.json` needs only the suite, the run name, and each task's instance and outcome:
+
+```json
+{"suite": "mine", "run": "good",
+ "tasks": {"1": {"instance": "my-task", "outcome": "PASS"}}}
 ```
 
 Then run `python3 -m forkpoint diff mine-t1-good-vs-bad --html out.html`. A pair id is
@@ -145,8 +157,8 @@ Then run `python3 -m forkpoint diff mine-t1-good-vs-bad --html out.html`. A pair
 Each line of a trace is one event. Only two kinds are required:
 
 ```json
-{"event": "tool_call", "tool_name": "bash", "arguments": {"command": "go test ./lib/benchmark"}}
-{"event": "tool_result", "tool_name": "bash", "result": "--- FAIL: TestLinear ...", "is_error": false}
+{"event": "tool_call", "tool_name": "bash", "arguments": {"command": "go test ./..."}}
+{"event": "tool_result", "tool_name": "bash", "result": "FAIL ...", "is_error": false}
 ```
 
 Optional events are `{"event": "run_end", "reason": "max_iterations"}`, which the budget signal uses
@@ -199,7 +211,7 @@ python3 -m forkpoint pairs                  # development pairs (--suite a4 --li
 python3 -m forkpoint plan                   # the 7 development sessions and their progress
 python3 -m forkpoint session [PAIR]         # timed by-hand diagnosis, then the label
 python3 -m forkpoint show a3-t4-run1_v1 --step 12
-python3 -m forkpoint diff PAIR [--html out.html]   # top 3 steps with the frozen weights, side-by-side view
+python3 -m forkpoint diff PAIR [--html out.html]   # top 3 steps, and the side-by-side view
 python3 -m forkpoint draw --seed 2680       # the held-out draw (refuses to overwrite)
 python3 -m forkpoint transplant PAIR --grade --controls   # which differing file is causal
 python3 -m forkpoint fit                    # fit the ranking weights on the development labels
