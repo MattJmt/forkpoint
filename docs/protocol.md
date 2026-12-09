@@ -382,3 +382,19 @@ medians.
   the 24 labels fall within the last five steps of the failing run: under the labelling guide, a
   run that stops at its budget or submits an incomplete fix is labelled at or near its end. Any
   method's step accuracy on this harness has to be read against that baseline.
+- 2026-12-06, ~22:00, before any pilot session: **two pilot pairs redrawn.** Session 2
+  (`a4-t17-t2_nothink80_d29-vs-e1_earlystop`) has a failing run with no tool calls (the
+  `e1_earlystop` gap found during the follow-up), and session 11
+  (`a4-t14-t2_nothink80_d29-vs-r1_thinkretry`) has a failing run that was diagnosed by hand in the
+  follow-up, so it would not be a fresh diagnosis. The failing run of each was redrawn with
+  `random.Random(26803)`, uniformly among the task's failing runs with a non-empty patch, at least
+  one tool call and no label; the passing partner, the order and the condition are unchanged:
+  t17 → `s1_nothink`, t14 → `s2_nothink16`. The previous files are kept as
+  `data/pilot_assignment_v2.csv` and `data/heldout_draw_v2.csv`. One Opus B2 answer was produced
+  for the new t14 pair, as the aid of session 11. No pilot label is saved (time only).
+- 2026-12-06, 22:40: **timing pilot finished**, 12 of 12 sessions (22:16–22:40), 4 per condition, none
+  capped, no label saved. `scripts/score_pilot.py` → `results/pilot/`: median 63 s by hand, 59 s with
+  the Opus answer, 75 s with Forkpoint. By then the labeller had seen the held-out and follow-up
+  results, including that most labels are near the end of the run, and 10 of the 12 pilot answers
+  are in the last five steps. `forkpoint score` now leaves pilot sessions out of its timing table, so
+  that the by-hand labelling times are not mixed with the pilot's `manual` condition.

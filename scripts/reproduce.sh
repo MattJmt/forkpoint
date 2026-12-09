@@ -101,6 +101,19 @@ else
   SKIPPED+=("figures: matplotlib not installed in .venv (pip install -r scripts/requirements.txt)")
 fi
 
+if [ "$SUITE" = a4 ]; then
+  echo "== follow-up pairs, timing pilot, blog figures"
+  $PY scripts/score_followup.py
+  $PY scripts/pool_followup.py
+  $PY scripts/score_pilot.py
+  $PY scripts/exploratory_labels.py
+  if [ -x "$VENV_PY" ] && $VENV_PY -c "import matplotlib, PIL" 2>/dev/null; then
+    $VENV_PY scripts/blog_figures.py
+  else
+    SKIPPED+=("blog figures: matplotlib or Pillow not installed in .venv")
+  fi
+fi
+
 echo "== done"
 if [ "${#SKIPPED[@]}" -gt 0 ]; then
   printf 'skipped:\n'; printf '  - %s\n' "${SKIPPED[@]}"

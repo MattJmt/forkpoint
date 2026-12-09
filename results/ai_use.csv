@@ -1,0 +1,5 @@
+model,requests,output_tokens
+claude-fable-5-1,466,820526
+claude-fable-5-2,54,178336
+claude-opus-5-5,29,36852
+claude-haiku-5-5,7,13309

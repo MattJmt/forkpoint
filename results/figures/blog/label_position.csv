@@ -1,0 +1,25 @@
+set,pair,steps_in_failing_run,label_step,steps_before_end,cause,last_three_steps_hit,matched_share
+held-out,a4-t3-t1_think80_ref-vs-s1_nothink,73,73,0,budget exhausted,1,0.411
+held-out,a4-t4-r1_thinkretry-vs-s2_nothink16,73,43,30,wrong fix,0,0.425
+held-out,a4-t6-s2_nothink16-vs-r1_thinkretry,111,38,73,incomplete fix,0,0.351
+held-out,a4-t7-w2_deep100-vs-s2_nothink16,70,70,0,budget exhausted,1,0.243
+held-out,a4-t9-r2_lb8-vs-w2_deep100,75,60,15,incomplete fix,0,0.56
+held-out,a4-t10-w2_deep100-vs-b2_sprint,15,15,0,wrong localization,1,1.0
+held-out,a4-t11-s1_nothink-vs-b1_fast,70,70,0,budget exhausted,1,0.543
+held-out,a4-t14-t2_nothink80_d29-vs-b2_sprint,30,4,26,wrong localization,0,0.733
+held-out,a4-t17-s4_nothink32-vs-s2_nothink16,48,48,0,budget exhausted,1,0.688
+held-out,a4-t18-t2_nothink80_d29-vs-s3_nothink24_rep,48,1,47,budget exhausted,0,0.604
+held-out,a4-t20-s3_nothink24_rep-vs-s1_nothink,73,73,0,budget exhausted,1,0.466
+held-out,a4-t21-b1_fast-vs-w2_deep100,83,83,0,incomplete fix,1,0.506
+follow-up,a4-t0-r1_thinkretry-vs-b1_fast,97,76,21,wrong localization,0,0.464
+follow-up,a4-t1-s3_nothink24_rep-vs-s2_nothink16,70,70,0,budget exhausted,1,0.443
+follow-up,a4-t2-r2_lb8-vs-t1_think80_ref,61,61,0,budget exhausted,1,0.492
+follow-up,a4-t12-r1_thinkretry-vs-b2_sprint,17,2,15,wrong localization,0,0.647
+follow-up,a4-t19-r1_thinkretry-vs-t2_nothink80_d29,110,26,84,wrong localization,0,0.345
+follow-up,a4-t22-b2_sprint-vs-b1_fast,83,83,0,budget exhausted,1,0.41
+follow-up,a4-t1-s3_nothink24_rep-vs-t1_think80_ref,114,110,4,incomplete fix,1,0.377
+follow-up,a4-t2-s2_nothink16-vs-s4_nothink32,97,72,25,incomplete fix,0,0.278
+follow-up,a4-t14-t1_think80_ref-vs-r1_thinkretry,98,77,21,incomplete fix,0,0.398
+follow-up,a4-t19-t1_think80_ref-vs-b1_fast,68,67,1,incomplete fix,1,0.809
+follow-up,a4-t19-s1_nothink-vs-w2_deep100,77,74,3,wrong fix,1,0.571
+follow-up,a4-t21-b1_fast-vs-t1_think80_ref,100,73,27,incomplete fix,0,0.48

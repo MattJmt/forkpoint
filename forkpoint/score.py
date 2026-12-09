@@ -430,7 +430,10 @@ def run(args) -> None:
     rows, more = score_cases(cases, cfg, args.primary)
     notes += more
     from .session import sessions
-    timing = timing_rows(suite, labels, sessions(), by_id)
+    # timing-pilot sessions are summarised on their own (scripts/score_pilot.py), not mixed with the labelling sessions
+    pilot_csv = REPO / "data" / "pilot_assignment.csv"
+    pilot = {r["pair"] for r in csv.DictReader(open(pilot_csv))} if pilot_csv.exists() else set()
+    timing = timing_rows(suite, labels, [s for s in sessions() if s["pair"] not in pilot], by_id)
     summary = summarize(rows, args.primary)
     meta = {"suite": suite, "run_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "repo_rev": repo_rev(), "config_note": cfg_note, "config": json.loads(cfg.to_json()), "primary": args.primary,

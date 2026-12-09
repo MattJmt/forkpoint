@@ -1,0 +1,4 @@
+condition,n,capped,median_s,min_s,max_s
+manual,4,0,63.2,57.0,292.2
+opus,4,0,59.0,31.8,105.1
+forkpoint,4,0,74.9,53.7,112.0

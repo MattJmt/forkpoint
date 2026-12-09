@@ -1,6 +1,6 @@
 # Scores: suite a4
 
-Run 2026-12-06T03:36:07-05:00 on commit d4f46ab; fitted configuration from /home/mj-seas/forkpoint/results/fit/config.json; primary aggregation over model samples: `first` (secondary: majority of 3, any of 3). 12 pair(s) scored: accuracy: 12.
+Run 2026-12-06T22:42:00-05:00 on commit 9a2a41b+dirty; fitted configuration from /home/mj-seas/forkpoint/results/fit/config.json; primary aggregation over model samples: `first` (secondary: majority of 3, any of 3). 12 pair(s) scored: accuracy: 12.
 
 ## Headline (accuracy pairs; Wilson 95% intervals)
 
