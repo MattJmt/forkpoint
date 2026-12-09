@@ -41,16 +41,20 @@ against my own blind labels and a file-swap test that the hidden tests decide.
   line diff in place of the alignment also gets 4 of 12.
 - **File that caused the failure in the top 3** (7 pairs where swapping one file fixes the run):
   Forkpoint, Opus and Fable 5.2 all get 5 of 7, the line diff 4, Haiku 5.5 on Forkpoint's windows 6.
+  In 4 of the 7 pairs only one file differs, and on the other 3 just listing the differing files would
+  get at least 2 of 3, the same as Forkpoint and every Claude model.
 - **Forkpoint's windows** (only the stretches where the runs diverge) make the prompt about nine times
   smaller. Haiku on the windows found as many steps as Opus on both full traces, for $0.003 instead of
   $1.30 per pair.
-- **Always answering "the last three steps"** gets 7 of 12 (58%), and 13 of 24 on all fresh pairs. Many
-  runs ran out of budget, and the labelling rules put that failure at the last step.
+- **Always answering "the last three steps"** gets 7 of 12 (58%), more than any method, and 13 of 24 on
+  all fresh pairs. It was added after seeing the labels. Many runs ran out of budget, and the labelling
+  rules put that failure at the last step, which favors late guesses.
 - **By hand was already fast:** a median of 1.8 minutes per held-out pair. In a 12-session timing pilot
   the medians were 63 s by hand, 59 s with Opus's answer and 75 s with Forkpoint's output.
 - **The labels are a rough target.** On the 7 file-swap pairs, Forkpoint missed my label 4 times but
   still named the causal file in 3 of them, and Opus missed it 5 times and named the file in all 5
-  (post hoc, `results/exploratory/label_vs_file.md`).
+  (post hoc, `results/exploratory/label_vs_file.md`). Further checks are in
+  `results/exploratory/review_checks.md`.
 - **A rule change made after the results** raised the score from 33% to 58% on the same pairs, but got
   3 of 12 on 12 new pairs, the same as the frozen version. All numbers above are for the frozen version.
 
@@ -224,6 +228,7 @@ python3 -m forkpoint pilot                  # next timing-pilot session with its
 python3 scripts/score_followup.py           # the 12 follow-up pairs, then scripts/pool_followup.py
 python3 scripts/score_pilot.py              # time per condition in the timing pilot
 python3 scripts/exploratory_labels.py       # labelled step vs causal file (post hoc)
+python3 scripts/exploratory_review.py       # checks asked for in the review of the blog post (post hoc)
 .venv/bin/python scripts/build_poster.py    # poster/poster.pdf from results/
 bash scripts/reproduce.sh                   # tests, draw, fit, score, figures, environment record
 python3 -m unittest discover tests
@@ -246,7 +251,7 @@ the `frozen` tag exists. `pilot` refuses until every held-out accuracy pair has 
 | `results/figures/blog/` | the blog post's figures and the label positions behind them |
 | `results/followup/` | the 12 follow-up pairs, and all 24 fresh pairs pooled with the "last three steps" guess (`scripts/draw_followup.py`, `score_followup.py`, `pool_followup.py`) |
 | `results/pilot/` | timing pilot: minutes per session and per condition |
-| `results/exploratory/` | post-hoc analyses written after the held-out score, labelled as such (`scripts/exploratory_budget.py`, `scripts/exploratory_labels.py`) |
+| `results/exploratory/` | post-hoc analyses written after the held-out score, labelled as such (`scripts/exploratory_budget.py`, `scripts/exploratory_labels.py`, `scripts/exploratory_review.py`) |
 | `results/examples/` | the `forkpoint diff` answer shown on the poster |
 | `results/superseded/` | model answers, transplants and the pre-label score for the two held-out pairs replaced by the redraw (not scored) |
 | `results/ai_use.csv` | Claude Code requests and output tokens used to build the project |

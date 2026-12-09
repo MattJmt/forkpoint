@@ -43,7 +43,7 @@ TEXT, GRID = "#191919", "#d9d9d9"
 POSTER_FAMILY = {"forkpoint": (FP, FP_INK, ""), "opus": (CLAUDE, CLAUDE_INK, "//"),
                  "fable": (CLAUDE, CLAUDE_INK, "xx"), "haiku": (CLAUDE, CLAUDE_INK, "..")}
 POSTER_LABEL = {"forkpoint": "Forkpoint (alignment)", "forkpoint:textdiff": "Forkpoint (line diff)",
-                "forkpoint:priors": "Forkpoint, unfitted weights"}
+                "forkpoint:priors": "Forkpoint, unfitted weights", "trivial:last3": "Always the last three steps"}
 
 
 def read(path: Path) -> list[dict]:
@@ -69,6 +69,8 @@ def poster_style(method: str):
     fam, _, rest = method.partition(":")
     if method == "forkpoint:textdiff":          # still Forkpoint: teal, hatched to tell the alignment apart
         return FP, "#ffffff", "//"
+    if fam == "trivial":                        # a guess with no tool (blog only): dark grey
+        return GREY_INK, GREY_INK, ""
     if fam == "forkpoint" and rest:
         return GREY, GREY_INK, ""
     return POSTER_FAMILY.get(fam, (GREY, GREY_INK, ""))
@@ -140,15 +142,18 @@ def fig_top3(summary: list[dict], out: Path, poster: bool = False) -> None:
                 if fam in present:
                     fill, ink, hatch = poster_style(fam)
                     handles.append(Patch(facecolor=fill, edgecolor=ink, hatch=hatch, linewidth=0, label=model))
-            if any(":" in r["method"] for r in rows):
+            if any(r["method"].startswith("forkpoint:") for r in rows):
                 handles.append(Patch(facecolor=GREY, label="Forkpoint ablation"))
+            if any(r["method"].startswith("trivial:") for r in rows):
+                handles.append(Patch(facecolor=GREY_INK, label="Trivial guess, added after the results"))
             ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 0.985), bbox_transform=fig.transFigure,
                       ncol=3 if len(handles) > 4 else len(handles), frameon=False,
                       handlelength=1.7, handleheight=1.3, columnspacing=1.2, borderaxespad=0.3,
                       fontsize=plt.rcParams["font.size"] * 0.85)
             ax.set_xlabel("Blind-labelled decisive step in the top 3 (% of held-out pairs, Wilson 95% intervals)")
             ax.xaxis.set_label_coords(0.36, -0.085)          # shifted left of centre, as laid out on the poster
-            ax.text(0.99, 0.52, "Cost: median per pair, list price", rotation=90, transform=ax.transAxes,
+            low = any(r["method"].startswith("trivial:") for r in rows)   # keep clear of the top bar's cost tag
+            ax.text(0.99, 0.42 if low else 0.52, "Cost: median per pair, list price", rotation=90, transform=ax.transAxes,
                     ha="right", va="center", color=TEXT, fontsize=plt.rcParams["xtick.labelsize"])
             ax.grid(axis="x", color=GRID, linewidth=1)
             for side in ("top", "right"):

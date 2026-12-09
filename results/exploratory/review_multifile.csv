@@ -1,0 +1,10 @@
+method,name,pairs,file_top3,file_top1
+forkpoint,Forkpoint (alignment),3,2,2
+forkpoint:textdiff,Forkpoint (line diff),3,1,0
+opus:B1,"Opus 5.5, failing run only",3,2,2
+opus:B2,"Opus 5.5, both runs",3,2,2
+opus:B3,"Opus 5.5, windows",3,2,2
+fable:B2,"Fable 5.2, both runs",3,2,2
+fable:B3,"Fable 5.2, windows",3,2,2
+haiku:B2,"Haiku 5.5, both runs",3,2,2
+haiku:B3,"Haiku 5.5, windows",3,2,2

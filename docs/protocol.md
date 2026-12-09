@@ -398,3 +398,10 @@ medians.
   results, including that most labels are near the end of the run, and 10 of the 12 pilot answers
   are in the last five steps. `forkpoint score` now leaves pilot sessions out of its timing table, so
   that the by-hand labelling times are not mixed with the pilot's `manual` condition.
+- 2026-12-09: **revision of the blog post after the instructor's review**, after the deadline. Post hoc,
+  no change to Forkpoint, the labels or any pre-registered result. `scripts/exploratory_labels.py` and
+  `scripts/exploratory_review.py` → `results/exploratory/`: the labelled step against the causal file,
+  the causal file on the 3 pairs whose patches differ in more than one file (with the trivial answer that
+  lists the differing files), top-1 next to top-3, the cost of the windows split into prompt size and
+  model price, and the prompt-size ratio. The blog's step chart now also shows the "last three steps"
+  guess, marked as added after the results (`scripts/blog_figures.py`). The poster figures are unchanged.

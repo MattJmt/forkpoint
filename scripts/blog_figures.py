@@ -7,7 +7,8 @@ In the post (the cover, then the four pictures of the poster):
   cover.webp           two runs drawn as a DNA helix that forks (illustration, not data, needs Chrome)
   how_it_works.webp    the "How it works" diagram, from poster/poster.template.html (schematic, needs Chrome)
   example_output.webp  the side-by-side view of results/examples/
-  top3_by_method.svg   labelled step in the top 3, with cost per pair (results/score/a4/summary.csv)
+  top3_by_method.svg   labelled step in the top 3, with cost per pair (results/score/a4/summary.csv), plus the
+                       "last three steps" guess, added after the results (label_position.csv)
   file_top3.svg        causal file in the top 3 (results/score/a4/summary.csv)
 Behind numbers in the text:
   top3_heldout.svg     the first chart with the "last three steps" guess added
@@ -156,17 +157,23 @@ def fig_pilot() -> None:
     save(fig, "pilot_times.svg")
 
 
-def poster_plots() -> None:
-    """The two result charts of the poster, as SVG: same data, same drawing code."""
+def poster_plots(pos: list[dict]) -> None:
+    """The two result charts of the poster, as SVG: same data, same drawing code. The step chart also
+    shows the "last three steps" guess (post hoc), so that the chart and the text tell the same story."""
     def save_svg(fig, out, name):
         fig.savefig(OUT / f"{name.replace('_poster', '')}.svg", bbox_inches="tight", metadata={"Date": None})
         plt.close(fig)
         print(f"wrote results/figures/blog/{name.replace('_poster', '')}.svg")
     original, figures.save = figures.save, save_svg
     summary = rows_of("results/score/a4/summary.csv")
+    held = [r["last_three_steps_hit"] for r in pos if r["set"] == "held-out"]
+    guess = Proportion(sum(held), len(held))
+    lo, hi = guess.wilson()
+    trivial = {"method": "trivial:last3", "headline": "1", "top3_rate": guess.hits / guess.n, "top3_lo": lo, "top3_hi": hi,
+               "top3_n": guess.n, "median_cost_usd": 0}
     try:
         with plt.rc_context({"svg.hashsalt": "forkpoint"}):
-            figures.fig_top3(summary, OUT, poster=True)
+            figures.fig_top3(summary + [trivial], OUT, poster=True)
             figures.fig_file_top3(summary, OUT)
     finally:
         figures.save = original
@@ -286,7 +293,7 @@ if __name__ == "__main__":
         fig_top3(positions)
         fig_positions(positions)
         fig_pilot()
-    poster_plots()
+    poster_plots(positions)
     cover()
     how_it_works()
     example_output()

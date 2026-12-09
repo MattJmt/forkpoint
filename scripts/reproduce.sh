@@ -107,6 +107,7 @@ if [ "$SUITE" = a4 ]; then
   $PY scripts/pool_followup.py
   $PY scripts/score_pilot.py
   $PY scripts/exploratory_labels.py
+  $PY scripts/exploratory_review.py
   if [ -x "$VENV_PY" ] && $VENV_PY -c "import matplotlib, PIL" 2>/dev/null; then
     $VENV_PY scripts/blog_figures.py
   else
